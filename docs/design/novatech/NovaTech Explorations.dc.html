@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/casinoshka-design-system-292b41a5-68ad-4204-a0ed-9840771f422d/colors_and_type.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<script src="_ds/casinoshka-design-system-292b41a5-68ad-4204-a0ed-9840771f422d/_ds_bundle.js"></script>
+<style>
+  :root{
+    --font-display:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-num:'Manrope',system-ui,sans-serif;
+  }
+  html,body{margin:0}
+  body{background:#E7E5DF;font-family:var(--font-ui);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
+  ::selection{background:#D4AF37;color:#15140f}
+</style>
+</helmet>
+
+<div style="padding:0 0 80px;color:#1a1a1a">
+
+  <!-- ===================== BRIEF ===================== -->
+  <section style="max-width:1180px;margin:0 auto;padding:48px 44px 8px">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
+      <div style="display:flex;align-items:center;gap:11px">
+        <div style="width:34px;height:34px;border-radius:9px;background:#101012;display:flex;align-items:center;justify-content:center">
+          <span style="font-family:var(--font-display);font-weight:700;font-size:19px;color:#F6F1E4;line-height:1">N</span>
+        </div>
+        <div style="font-family:var(--font-display);font-weight:600;font-size:21px;letter-spacing:.5px;color:#101012">NovaTech</div>
+      </div>
+      <div style="height:18px;width:1px;background:rgba(0,0,0,.18)"></div>
+      <div style="font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(0,0,0,.5)">Design Explorations</div>
+    </div>
+    <h1 style="font-family:var(--font-display);font-weight:600;font-size:40px;line-height:1.05;letter-spacing:-.01em;margin:0 0 14px;max-width:760px">Premium technology for modern living</h1>
+    <p style="font-size:15.5px;line-height:1.65;color:rgba(0,0,0,.62);max-width:680px;margin:0 0 24px">
+      A premium dark-first storefront for <b style="color:#101012">NovaTech</b>. I've taken the bound design system's bones — near-black surfaces, gold as a precious accent, the Manrope / Inter pairing, and its spacing, radii &amp; shadow scales — and <b style="color:#101012">neutralised the casino felt-green into a clean charcoal</b>, dialling gold back to a single quiet accent, with a clean modern sans type system in place of the dramatic serif. The result reads like Apple-grade minimalism with a boutique-electronics warmth (B&amp;O / Nothing), not iGaming.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 10px;max-width:760px">
+      <span style="font-size:12.5px;font-weight:600;color:#101012;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:999px;padding:7px 14px">Charcoal, not felt-green</span>
+      <span style="font-size:12.5px;font-weight:600;color:#101012;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:999px;padding:7px 14px">Gold used sparingly</span>
+      <span style="font-size:12.5px;font-weight:600;color:#101012;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:999px;padding:7px 14px">Manrope display · Inter UI</span>
+      <span style="font-size:12.5px;font-weight:600;color:#101012;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:999px;padding:7px 14px">EUR · EN / UA</span>
+      <span style="font-size:12.5px;font-weight:600;color:#101012;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:999px;padding:7px 14px">React/Next + styled-components ready</span>
+    </div>
+    <p style="font-size:13.5px;line-height:1.6;color:rgba(0,0,0,.5);max-width:680px;margin:22px 0 0">
+      Below: the foundations, then 3 directions each for the <b>home hero</b>, <b>listing filter layout</b>, and <b>product card</b>. Reference any by its id (e.g. <b>1b</b>) in chat. The full clickable store — all 7 screens, responsive, with every empty/loading/error state — is delivered separately as <b>NovaTech Store</b>.
+    </p>
+  </section>
+
+  <!-- ===================== FOUNDATIONS ===================== -->
+  <section style="max-width:1180px;margin:0 auto;padding:34px 44px 12px;border-top:1px solid rgba(0,0,0,.1);margin-top:34px">
+    <div style="display:flex;align-items:baseline;gap:11px;margin-bottom:22px">
+      <span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10px;padding:3px 8px;background:#1a1a1a;color:#fff;border-radius:5px">F</span>
+      <span style="font-weight:600;font-size:13.5px;color:#101012">Foundations · the NovaTech system</span>
+    </div>
+
+    <div style="background:#0D0D0F;border-radius:18px;padding:34px 36px;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px">
+
+        <!-- Color + type -->
+        <div>
+          <div style="font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-400);margin-bottom:14px">Palette</div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:8px">
+            <div style="text-align:center"><div style="width:62px;height:50px;border-radius:10px;background:#0D0D0F;border:1px solid rgba(255,255,255,.12)"></div><div style="font-size:10px;color:var(--fg-3);margin-top:6px;font-family:ui-monospace,monospace">#0D0D0F</div></div>
+            <div style="text-align:center"><div style="width:62px;height:50px;border-radius:10px;background:#17161A;border:1px solid rgba(255,255,255,.08)"></div><div style="font-size:10px;color:var(--fg-3);margin-top:6px;font-family:ui-monospace,monospace">surface</div></div>
+            <div style="text-align:center"><div style="width:62px;height:50px;border-radius:10px;background:#221F26;border:1px solid rgba(255,255,255,.08)"></div><div style="font-size:10px;color:var(--fg-3);margin-top:6px;font-family:ui-monospace,monospace">raised</div></div>
+            <div style="text-align:center"><div style="width:62px;height:50px;border-radius:10px;background:linear-gradient(135deg,#F1DA8C,#D4AF37 60%,#A8801F)"></div><div style="font-size:10px;color:var(--fg-3);margin-top:6px;font-family:ui-monospace,monospace">gold</div></div>
+            <div style="text-align:center"><div style="width:62px;height:50px;border-radius:10px;background:#F6F1E4"></div><div style="font-size:10px;color:var(--fg-3);margin-top:6px;font-family:ui-monospace,monospace">ivory</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--fg-3);line-height:1.5;margin-top:10px">Gold appears once per view — a focal CTA, an active state, a price accent. Everywhere else: ivory on charcoal.</div>
+
+          <div style="font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-400);margin:26px 0 14px">Type</div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1;color:var(--fg-1);letter-spacing:-.03em">Manrope</div>
+          <div style="font-size:12px;color:var(--fg-3);margin:5px 0 16px">Display · hero headlines &amp; section titles · full Cyrillic</div>
+          <div style="font-family:var(--font-ui);font-weight:600;font-size:21px;color:var(--fg-1)">Inter</div>
+          <div style="font-size:12px;color:var(--fg-3);margin-top:5px">UI · nav, body, prices, labels, tables · full Cyrillic</div>
+        </div>
+
+        <!-- Components -->
+        <div>
+          <div style="font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-400);margin-bottom:14px">Buttons</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px">
+            <button style="font-family:var(--font-ui);font-weight:600;font-size:13.5px;border:none;border-radius:999px;padding:11px 22px;background:#F6F1E4;color:#15140f;cursor:pointer">Add to cart</button>
+            <button style="font-family:var(--font-ui);font-weight:700;font-size:13.5px;border:none;border-radius:999px;padding:11px 22px;background:linear-gradient(135deg,#F1DA8C,#D4AF37 60%,#A8801F);color:#1A1206;cursor:pointer;box-shadow:0 0 0 1px rgba(212,175,55,.4),0 8px 22px rgba(212,175,55,.16)">Checkout</button>
+            <button style="font-family:var(--font-ui);font-weight:600;font-size:13.5px;border-radius:999px;padding:10px 20px;background:transparent;color:var(--fg-1);border:1px solid rgba(255,255,255,.18);cursor:pointer">Secondary</button>
+            <button style="font-family:var(--font-ui);font-weight:600;font-size:13.5px;border:none;border-radius:999px;padding:10px 14px;background:transparent;color:var(--fg-2);cursor:pointer">Ghost</button>
+          </div>
+          <div style="font-size:12px;color:var(--fg-3);line-height:1.5">Light solid is the workhorse CTA; gold is reserved for the single most important action (checkout).</div>
+
+          <div style="font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-400);margin:26px 0 12px">Inputs &amp; badges</div>
+          <div style="display:flex;flex-direction:column;gap:9px;max-width:330px">
+            <input placeholder="Email address" style="background:#121115;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;color:var(--fg-1);font-family:var(--font-ui);font-size:14px;outline:none">
+            <div style="background:#121115;border:1px solid #E5484D;border-radius:12px;padding:12px 14px;color:#F0A0A2;font-family:var(--font-ui);font-size:14px">Password — too short</div>
+            <div style="font-size:11.5px;color:#E5484D;margin-top:-3px">Use at least 8 characters.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <span style="font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(212,175,55,.14);color:var(--gold-300);border:1px solid rgba(212,175,55,.3)">New</span>
+            <span style="font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:#E5484D;color:#fff">−15%</span>
+            <span style="font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--fg-2)">Sold out</span>
+            <span style="font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(24,154,94,.16);color:#5FD79E;border:1px solid rgba(24,154,94,.3)">In stock</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TURN 1 — HERO ===================== -->
+  <section style="max-width:1280px;margin:0 auto;padding:40px 44px 12px;border-top:1px solid rgba(0,0,0,.1);margin-top:40px">
+    <div style="display:flex;align-items:baseline;gap:11px;margin-bottom:6px">
+      <span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10px;padding:3px 8px;background:#1a1a1a;color:#fff;border-radius:5px">1</span>
+      <span style="font-weight:600;font-size:13.5px;color:#101012">Home hero — 3 directions</span>
+    </div>
+    <p style="font-size:13px;color:rgba(0,0,0,.5);margin:0 0 24px;max-width:620px">From calm editorial to image-forward. Each sits on the same charcoal base.</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start">
+
+      <!-- 1a Editorial split -->
+      <div id="1a" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">1a</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Editorial split — calm, Bodoni-led</span></div>
+        <div style="width:600px;max-width:90vw;background:#0D0D0F;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)">
+          <div style="height:46px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:18px;padding:0 22px">
+            <span style="font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--fg-1);letter-spacing:.5px">NovaTech</span>
+            <span style="font-size:11px;color:var(--fg-3)">Phones</span><span style="font-size:11px;color:var(--fg-3)">Laptops</span><span style="font-size:11px;color:var(--fg-3)">Audio</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--fg-2)">EUR · EN</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:center">
+            <div style="padding:40px 30px">
+              <div style="font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-400);margin-bottom:14px">New · Aura Series</div>
+              <div style="font-family:var(--font-display);font-weight:600;font-size:38px;line-height:1.0;letter-spacing:-.01em;color:var(--fg-1)">Sound, perfected in silence.</div>
+              <div style="font-size:13px;line-height:1.6;color:var(--fg-2);margin:16px 0 22px;max-width:230px">Adaptive noise cancellation and 40-hour battery, wrapped in machined aluminium.</div>
+              <div style="display:flex;gap:10px;align-items:center">
+                <button style="font-family:var(--font-ui);font-weight:600;font-size:12.5px;border:none;border-radius:999px;padding:11px 20px;background:#F6F1E4;color:#15140f">Shop Aura</button>
+                <span style="font-size:12.5px;color:var(--fg-2)">From €349</span>
+              </div>
+            </div>
+            <div style="height:280px;background:radial-gradient(120% 100% at 70% 25%,#23222A,#0D0D0F 70%);display:flex;align-items:center;justify-content:center;position:relative">
+              <svg width="150" height="150" viewBox="0 0 120 120" fill="none" stroke="#CFCabc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:.92"><path d="M24 64v-6a36 36 0 0 1 72 0v6"/><rect x="16" y="62" width="20" height="34" rx="9" fill="#17161A"/><rect x="84" y="62" width="20" height="34" rx="9" fill="#17161A"/></svg>
+              <div style="position:absolute;bottom:14px;right:16px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-3)">Aura One</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1b Full-bleed featured -->
+      <div id="1b" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">1b</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Full-bleed product — Nothing-style mono</span></div>
+        <div style="width:600px;max-width:90vw;background:#0D0D0F;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)">
+          <div style="height:46px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:18px;padding:0 22px">
+            <span style="font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--fg-1);letter-spacing:.5px">NovaTech</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--fg-2)">EUR · EN</span>
+          </div>
+          <div style="height:330px;position:relative;background:radial-gradient(130% 90% at 50% 0%,#1b1a20,#0D0D0F 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px">
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--fg-3);margin-bottom:8px">Flagship · Nova Phone 7</div>
+            <svg width="92" height="180" viewBox="0 0 70 140" fill="none" stroke="#D9D4C7" stroke-width="2.2" style="margin:6px 0 4px"><rect x="6" y="4" width="58" height="132" rx="14"/><rect x="14" y="16" width="42" height="92" rx="4" stroke="rgba(217,212,199,.4)"/><circle cx="35" cy="122" r="4" stroke="rgba(217,212,199,.5)"/></svg>
+            <div style="font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.05;color:var(--fg-1);margin-top:6px">The camera, reimagined.</div>
+            <div style="display:flex;gap:12px;align-items:center;margin-top:18px">
+              <button style="font-family:var(--font-ui);font-weight:600;font-size:12.5px;border:none;border-radius:999px;padding:11px 22px;background:#F6F1E4;color:#15140f">Pre-order</button>
+              <button style="font-family:var(--font-ui);font-weight:600;font-size:12.5px;border-radius:999px;padding:10px 20px;background:transparent;color:var(--fg-1);border:1px solid rgba(255,255,255,.2)">Learn more</button>
+            </div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold-500),transparent);opacity:.6"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1c Category-forward -->
+      <div id="1c" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">1c</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Category-forward — Samsung-store structure</span></div>
+        <div style="width:600px;max-width:90vw;background:#0D0D0F;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)">
+          <div style="height:46px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:18px;padding:0 22px">
+            <span style="font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--fg-1);letter-spacing:.5px">NovaTech</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--fg-2)">EUR · EN</span>
+          </div>
+          <div style="padding:28px 26px 26px">
+            <div style="font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.05;color:var(--fg-1);max-width:380px">Everything that powers a modern life.</div>
+            <div style="font-size:12.5px;color:var(--fg-2);margin:10px 0 20px">Shop by category</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+              <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 12px;text-align:center"><svg width="30" height="30" viewBox="0 0 70 140" fill="none" stroke="var(--fg-2)" stroke-width="3" style="margin-bottom:8px"><rect x="6" y="4" width="58" height="132" rx="14"/></svg><div style="font-size:11px;font-weight:600;color:var(--fg-1)">Phones</div></div>
+              <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 12px;text-align:center"><svg width="34" height="30" viewBox="0 0 120 90" fill="none" stroke="var(--fg-2)" stroke-width="4" style="margin-bottom:8px"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg><div style="font-size:11px;font-weight:600;color:var(--fg-1)">Laptops</div></div>
+              <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 12px;text-align:center"><svg width="30" height="30" viewBox="0 0 120 120" fill="none" stroke="var(--fg-2)" stroke-width="4" style="margin-bottom:8px"><path d="M30 60v-4a30 30 0 0 1 60 0v4"/><rect x="22" y="58" width="16" height="28" rx="7"/><rect x="82" y="58" width="16" height="28" rx="7"/></svg><div style="font-size:11px;font-weight:600;color:var(--fg-1)">Audio</div></div>
+              <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 12px;text-align:center"><svg width="26" height="30" viewBox="0 0 90 120" fill="none" stroke="var(--fg-2)" stroke-width="4" style="margin-bottom:8px"><rect x="24" y="30" width="42" height="60" rx="9"/><path d="M34 30l3-16h16l3 16M34 90l3 16h16l3-16"/></svg><div style="font-size:11px;font-weight:600;color:var(--fg-1)">Watches</div></div>
+            </div>
+            <div style="margin-top:14px;background:linear-gradient(100deg,#1a1920,#0D0D0F);border:1px solid rgba(212,175,55,.18);border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between">
+              <div><div style="font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-400)">Trade-in</div><div style="font-size:13px;color:var(--fg-1);margin-top:3px">Up to €420 off a new device</div></div>
+              <span style="font-size:18px;color:var(--gold-400)">→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <p style="font-size:12.5px;color:rgba(0,0,0,.5);margin:26px 0 0">Try next: "build the store with hero <b>1a</b>" · "make <b>1b</b> a two-product split" · "give me a darker, image-only <b>1d</b>"</p>
+  </section>
+
+  <!-- ===================== TURN 2 — FILTER LAYOUT ===================== -->
+  <section style="max-width:1320px;margin:0 auto;padding:40px 44px 12px;border-top:1px solid rgba(0,0,0,.1);margin-top:40px">
+    <div style="display:flex;align-items:baseline;gap:11px;margin-bottom:6px">
+      <span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10px;padding:3px 8px;background:#1a1a1a;color:#fff;border-radius:5px">2</span>
+      <span style="font-weight:600;font-size:13.5px;color:#101012">Product listing — filter layout, 3 directions</span>
+    </div>
+    <p style="font-size:13px;color:rgba(0,0,0,.5);margin:0 0 24px;max-width:640px">How filters meet the grid on desktop. All three collapse to a bottom drawer on mobile.</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start">
+
+      <!-- 2a Left sidebar -->
+      <div id="2a" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">2a</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Sticky left sidebar — classic, scannable</span></div>
+        <div style="width:620px;max-width:92vw;background:#0D0D0F;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06);padding:22px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px"><div style="font-family:var(--font-display);font-weight:600;font-size:22px;color:var(--fg-1)">Laptops</div><div style="font-size:11px;color:var(--fg-3)">128 products</div></div>
+          <div style="display:grid;grid-template-columns:160px 1fr;gap:22px">
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div><div style="font-size:11px;font-weight:700;color:var(--fg-1);margin-bottom:9px">Category</div>
+                <div style="display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:var(--fg-2)"><span style="color:var(--fg-1)"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--gold-500);margin-right:7px;vertical-align:-1px"></span>Ultrabooks</span><span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid rgba(255,255,255,.25);margin-right:7px;vertical-align:-1px"></span>Gaming</span><span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid rgba(255,255,255,.25);margin-right:7px;vertical-align:-1px"></span>Creator</span></div>
+              </div>
+              <div><div style="font-size:11px;font-weight:700;color:var(--fg-1);margin-bottom:11px">Price</div>
+                <div style="height:3px;background:rgba(255,255,255,.12);border-radius:3px;position:relative"><div style="position:absolute;left:18%;right:32%;height:3px;background:var(--gold-500);border-radius:3px"></div><div style="position:absolute;left:18%;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#F6F1E4"></div><div style="position:absolute;left:68%;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#F6F1E4"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--fg-3);margin-top:9px"><span>€500</span><span>€2,400</span></div>
+              </div>
+              <div><div style="font-size:11px;font-weight:700;color:var(--fg-1);margin-bottom:9px">Rating</div><div style="font-size:13px;color:var(--gold-400)">★★★★<span style="color:rgba(255,255,255,.2)">★</span> <span style="font-size:10.5px;color:var(--fg-3)">&amp; up</span></div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:78px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="48" height="36" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="3"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:9px 10px"><div style="font-size:11px;font-weight:600;color:var(--fg-1)">Nova Book Air</div><div style="font-size:11px;color:var(--fg-2);margin-top:2px">€1,199</div></div></div>
+              <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:78px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="48" height="36" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="3"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:9px 10px"><div style="font-size:11px;font-weight:600;color:var(--fg-1)">Nova Book Pro</div><div style="font-size:11px;color:var(--fg-2);margin-top:2px">€1,899</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2b Top filter bar -->
+      <div id="2b" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">2b</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Top bar + active chips — airy, Apple-like</span></div>
+        <div style="width:620px;max-width:92vw;background:#0D0D0F;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06);padding:22px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px"><div style="font-family:var(--font-display);font-weight:600;font-size:22px;color:var(--fg-1)">Laptops</div><div style="font-size:11px;color:var(--fg-3)">128 products</div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
+            <span style="font-size:11.5px;font-weight:600;color:var(--fg-1);background:#1c1b20;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px">Category ▾</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--fg-1);background:#1c1b20;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px">Price ▾</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--fg-1);background:#1c1b20;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px">Brand ▾</span>
+            <span style="margin-left:auto;font-size:11.5px;font-weight:600;color:var(--fg-2);background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px">Sort · Featured ▾</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:16px">
+            <span style="font-size:11px;font-weight:600;color:#15140f;background:var(--gold-400);border-radius:999px;padding:5px 10px">Ultrabooks ✕</span>
+            <span style="font-size:11px;font-weight:600;color:var(--fg-1);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px">€500–€1,500 ✕</span>
+            <span style="font-size:11px;font-weight:600;color:var(--fg-1);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px">Nova ✕</span>
+            <span style="font-size:11px;color:var(--fg-3);text-decoration:underline;text-underline-offset:2px">Clear all</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+            <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:66px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="42" height="32" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="3.4"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:8px 9px"><div style="font-size:10.5px;font-weight:600;color:var(--fg-1)">Nova Book Air</div><div style="font-size:10.5px;color:var(--fg-2)">€1,199</div></div></div>
+            <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:66px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="42" height="32" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="3.4"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:8px 9px"><div style="font-size:10.5px;font-weight:600;color:var(--fg-1)">Nova Book 14</div><div style="font-size:10.5px;color:var(--fg-2)">€1,099</div></div></div>
+            <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:66px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="42" height="32" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="3.4"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:8px 9px"><div style="font-size:10.5px;font-weight:600;color:var(--fg-1)">Nova Book Pro</div><div style="font-size:10.5px;color:var(--fg-2)">€1,899</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2c Off-canvas compact -->
+      <div id="2c" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">2c</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Slide-in panel — max grid, same on mobile</span></div>
+        <div style="width:620px;max-width:92vw;background:#0D0D0F;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06);padding:22px;position:relative">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <button style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-ui);font-weight:600;font-size:12px;color:var(--fg-1);background:#1c1b20;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span style="background:var(--gold-500);color:#15140f;border-radius:999px;font-size:10px;padding:1px 6px;margin-left:2px">3</span></button>
+            <span style="font-size:11px;color:var(--fg-3)">128 products · <span style="color:var(--fg-2)">Featured ▾</span></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px">
+            <span style="font-size:11px;font-weight:600;color:var(--fg-1);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px">Ultrabooks ✕</span>
+            <span style="font-size:11px;font-weight:600;color:var(--fg-1);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px">€500–€1,500 ✕</span>
+            <span style="font-size:11px;font-weight:600;color:var(--fg-1);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px">★ 4+ ✕</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+            <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:11px;overflow:hidden"><div style="height:58px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="36" height="28" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="4"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:7px 8px"><div style="font-size:9.5px;font-weight:600;color:var(--fg-1)">Book Air</div><div style="font-size:9.5px;color:var(--fg-2)">€1,199</div></div></div>
+            <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:11px;overflow:hidden"><div style="height:58px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="36" height="28" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="4"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:7px 8px"><div style="font-size:9.5px;font-weight:600;color:var(--fg-1)">Book 14</div><div style="font-size:9.5px;color:var(--fg-2)">€1,099</div></div></div>
+            <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:11px;overflow:hidden"><div style="height:58px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="36" height="28" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="4"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:7px 8px"><div style="font-size:9.5px;font-weight:600;color:var(--fg-1)">Book Pro</div><div style="font-size:9.5px;color:var(--fg-2)">€1,899</div></div></div>
+            <div style="background:#17161A;border:1px solid rgba(255,255,255,.07);border-radius:11px;overflow:hidden"><div style="height:58px;background:radial-gradient(120% 100% at 60% 25%,#26242c,#141318);display:flex;align-items:center;justify-content:center"><svg width="36" height="28" viewBox="0 0 120 90" fill="none" stroke="#BDB8AC" stroke-width="4"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M10 76h100l-8-14H18z"/></svg></div><div style="padding:7px 8px"><div style="font-size:9.5px;font-weight:600;color:var(--fg-1)">Studio 16</div><div style="font-size:9.5px;color:var(--fg-2)">€2,299</div></div></div>
+          </div>
+          <div style="position:absolute;top:0;bottom:0;left:0;width:200px;background:#121115;border-right:1px solid rgba(255,255,255,.1);box-shadow:18px 0 40px rgba(0,0,0,.5);padding:20px 18px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><span style="font-size:13px;font-weight:700;color:var(--fg-1)">Filters</span><span style="font-size:16px;color:var(--fg-3)">✕</span></div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--fg-1);margin-bottom:8px">Category</div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:11px;color:var(--fg-2)"><span style="color:var(--fg-1)"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--gold-500);margin-right:7px"></span>Ultrabooks</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.25);margin-right:7px"></span>Gaming</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.25);margin-right:7px"></span>Creator</span></div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--fg-1);margin:18px 0 11px">Price</div>
+            <div style="height:3px;background:rgba(255,255,255,.12);border-radius:3px;position:relative"><div style="position:absolute;left:10%;right:38%;height:3px;background:var(--gold-500)"></div><div style="position:absolute;left:10%;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#F6F1E4"></div><div style="position:absolute;left:62%;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#F6F1E4"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <p style="font-size:12.5px;color:rgba(0,0,0,.5);margin:26px 0 0">Try next: "use <b>2a</b> for the store" · "combine <b>2a</b> sidebar with <b>2b</b>'s chips" · "make <b>2c</b>'s panel wider"</p>
+  </section>
+
+  <!-- ===================== TURN 3 — PRODUCT CARD ===================== -->
+  <section style="max-width:1280px;margin:0 auto;padding:40px 44px 12px;border-top:1px solid rgba(0,0,0,.1);margin-top:40px">
+    <div style="display:flex;align-items:baseline;gap:11px;margin-bottom:6px">
+      <span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10px;padding:3px 8px;background:#1a1a1a;color:#fff;border-radius:5px">3</span>
+      <span style="font-weight:600;font-size:13.5px;color:#101012">Product card — 3 directions</span>
+    </div>
+    <p style="font-size:13px;color:rgba(0,0,0,.5);margin:0 0 24px;max-width:640px">Each shown on the charcoal grid. Hover lifts the card and reveals the action.</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start">
+
+      <!-- 3a Minimal -->
+      <div id="3a" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">3a</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Minimal — restraint first</span></div>
+        <div style="background:#0D0D0F;border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)">
+          <div style="width:236px;background:#141317;border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden">
+            <div style="height:180px;background:radial-gradient(120% 100% at 60% 22%,#26242c,#121116);display:flex;align-items:center;justify-content:center"><svg width="74" height="74" viewBox="0 0 120 120" fill="none" stroke="#C7C2B6" stroke-width="2.6" stroke-linecap="round"><path d="M30 60v-4a30 30 0 0 1 60 0v4"/><rect x="22" y="58" width="16" height="30" rx="7" fill="#1b1a1f"/><rect x="82" y="58" width="16" height="30" rx="7" fill="#1b1a1f"/></svg></div>
+            <div style="padding:16px 16px 18px"><div style="font-size:14px;font-weight:600;color:var(--fg-1)">Aura One Headphones</div><div style="font-size:11.5px;color:var(--fg-3);margin-top:3px">Over-ear · ANC</div><div style="font-size:16px;font-weight:600;color:var(--fg-1);margin-top:12px">€349</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3b Detailed -->
+      <div id="3b" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">3b</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Detailed — badge, rating, swatches, CTA</span></div>
+        <div style="background:#0D0D0F;border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)">
+          <div style="width:248px;background:#141317;border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(212,175,55,.08)">
+            <div style="height:180px;position:relative;background:radial-gradient(120% 100% at 60% 22%,#26242c,#121116);display:flex;align-items:center;justify-content:center">
+              <span style="position:absolute;top:12px;left:12px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(212,175,55,.16);color:var(--gold-300);border:1px solid rgba(212,175,55,.3)">New</span>
+              <span style="position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C7C2B6" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+              <svg width="74" height="74" viewBox="0 0 120 120" fill="none" stroke="#C7C2B6" stroke-width="2.6" stroke-linecap="round"><path d="M30 60v-4a30 30 0 0 1 60 0v4"/><rect x="22" y="58" width="16" height="30" rx="7" fill="#1b1a1f"/><rect x="82" y="58" width="16" height="30" rx="7" fill="#1b1a1f"/></svg>
+            </div>
+            <div style="padding:14px 15px 16px">
+              <div style="font-size:14px;font-weight:600;color:var(--fg-1)">Aura One Headphones</div>
+              <div style="display:flex;align-items:center;gap:5px;margin-top:6px"><span style="font-size:11px;color:var(--gold-400)">★★★★★</span><span style="font-size:11px;color:var(--fg-3)">4.8 (212)</span></div>
+              <div style="display:flex;gap:6px;margin-top:11px"><span style="width:15px;height:15px;border-radius:50%;background:#1c1b20;border:1px solid rgba(255,255,255,.3)"></span><span style="width:15px;height:15px;border-radius:50%;background:#C7C2B6"></span><span style="width:15px;height:15px;border-radius:50%;background:#3a5a78"></span></div>
+              <div style="display:flex;align-items:baseline;gap:8px;margin-top:12px"><span style="font-size:17px;font-weight:600;color:var(--fg-1)">€349</span><span style="font-size:12px;color:var(--fg-3);text-decoration:line-through">€399</span></div>
+              <button style="width:100%;margin-top:13px;font-family:var(--font-ui);font-weight:600;font-size:13px;border:none;border-radius:999px;padding:11px;background:#F6F1E4;color:#15140f;cursor:pointer">Add to cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3c Image-forward -->
+      <div id="3c" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:10.5px;padding:3px 8px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:6px">3c</span><span style="font-size:12px;color:rgba(0,0,0,.6)">Image-forward — editorial, hover CTA</span></div>
+        <div style="background:#0D0D0F;border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)">
+          <div style="width:248px;border-radius:14px;overflow:hidden;position:relative;background:radial-gradient(130% 100% at 55% 18%,#2a2832,#100f14)">
+            <div style="height:260px;display:flex;align-items:center;justify-content:center"><svg width="86" height="86" viewBox="0 0 120 120" fill="none" stroke="#D2CDC0" stroke-width="2.4" stroke-linecap="round"><path d="M30 60v-4a30 30 0 0 1 60 0v4"/><rect x="22" y="58" width="16" height="30" rx="7" fill="rgba(0,0,0,.3)"/><rect x="82" y="58" width="16" height="30" rx="7" fill="rgba(0,0,0,.3)"/></svg></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;padding:18px 16px;background:linear-gradient(0deg,rgba(8,8,10,.92),transparent)">
+              <div style="font-size:14px;font-weight:600;color:var(--fg-1)">Aura One</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px"><span style="font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--gold-300)">€349</span><span style="font-size:11px;font-weight:600;color:#15140f;background:#F6F1E4;border-radius:999px;padding:7px 13px">View</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <p style="font-size:12.5px;color:rgba(0,0,0,.5);margin:26px 0 0">Try next: "use <b>3b</b> in the store" · "<b>3a</b> but with a wishlist heart" · "make <b>3c</b> the home featured row"</p>
+  </section>
+
+</div>
+</x-dc>
+</body>
+</html>
