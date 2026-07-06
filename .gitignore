@@ -16,6 +16,12 @@ node_modules/
 out/
 next-env.d.ts
 
+# TypeScript
+*.tsbuildinfo
+
+# Turbopack
+.turbo/
+
 # Builds
 build/
 dist/
