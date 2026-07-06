@@ -211,7 +211,8 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/mocks/handlers/*` (MSW v2 handlers per endpoint, reusing the Phase 6 fixtures)
 - `src/mocks/server.ts` (msw/node for Vitest), `src/mocks/browser.ts` (worker for browser-side test flows)
 - `playwright.config.ts` (chromium project, dev-server integration, `tests/e2e/` folder)
-- `tests/e2e/smoke.spec.ts` (boots the app, asserts `/en` renders)
+- `@axe-core/playwright` wired in with a shared `expectNoA11yViolations(page)` helper (a11y is a hard V1 requirement — `PROJECT_SPEC.md` §11)
+- `tests/e2e/smoke.spec.ts` (boots the app, asserts `/en` renders + passes the axe check)
 - `package.json` test scripts (`test`, `test:watch`, `test:coverage`, `test:e2e`, `test:e2e:ui`)
 
 **Acceptance criteria**
@@ -451,9 +452,12 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 **Goal:** Tighten and verify against the spec.
 
+Accessibility here is verification of a **hard V1 requirement (WCAG 2.2 AA — `PROJECT_SPEC.md` §11)**, not polish: serious a11y issues found in this phase are blockers.
+
 **Activities**
-- Run `axe-core` (or `@axe-core/playwright`) over all routes; fix violations.
-- Manually keyboard-test every route.
+- Run `axe-core` (via `@axe-core/playwright`) over all routes; fix violations.
+- Manually keyboard-test every route — explicitly covering keyboard-only operation of: header navigation, search/typeahead, product filters (desktop sidebar + mobile drawer), mobile menu, cart drawer, checkout forms, auth forms, profile/account navigation. Verify focus trap / Escape / focus-return / scroll lock in every overlay; no keyboard traps anywhere.
+- Screen-reader smoke pass (VoiceOver): landmarks, headings, form errors announced, toasts announced, cart badge labelled.
 - Run Lighthouse CI on Home, PDP, Listing, Cart; target ≥ 90 on perf/a11y/SEO/best-practices.
 - Cross-browser sanity in Chrome, Safari, Firefox, Edge; iOS Safari mobile; Chrome Android.
 - Verify all empty / loading / error states by toggling MSW failure flags.

@@ -15,7 +15,7 @@ A premium dark-first e-commerce demo store ("NovaTech", electronics) — Next.js
 ## Hard rules
 
 1. **Routing vs composition:** `src/app/` is routing only; page compositions live in **`src/views/`**. Never create `src/pages/` — Next.js would treat it as the Pages Router.
-2. **Theme tokens only** — no hardcoded colors/spacing/typography/shadows/radii/breakpoints. Tokens come from `docs/design/DESIGN_TOKENS.md` (NovaTech values, **not** the stale casinoshka DS in `docs/design/novatech/_ds/` — never import from there). Gold appears once per view (checkout CTA).
+2. **Styling is styled-components — LOCKED for V1 (2026-07-06).** Never replace or supplement it with CSS Modules, Tailwind, vanilla-extract, Emotion, or anything else; do not reopen the decision unless it becomes a real implementation blocker (then escalate, don't switch). Control the RSC trade-off with small client islands and careful `'use client'` boundaries. **Theme tokens only** — no hardcoded colors/spacing/typography/shadows/radii/breakpoints. Tokens come from `docs/design/DESIGN_TOKENS.md` (NovaTech values, **not** the stale casinoshka DS in `docs/design/novatech/_ds/` — never import from there). Gold appears once per view (checkout CTA).
 3. **i18n only** for user-facing text — `useTranslations`/`getTranslations`; every key added to **every** locale file (`__TODO__` placeholder allowed temporarily, never at QA). Locale routing: `localePrefix: 'always'` via next-intl `defineRouting` + `createNavigation`.
 4. **No Ant Design in V1.** Custom primitives in `src/shared/ui/` only; native `<select>`s.
 5. **No Axios.** The API layer is a typed `fetch` wrapper (`src/api/http.ts` → `apiFetch`); errors normalize to `ApiError`.
@@ -24,7 +24,8 @@ A premium dark-first e-commerce demo store ("NovaTech", electronics) — Next.js
 8. **Money is integer minor units (cents)** — integer math everywhere; `Intl.NumberFormat(locale)` divides by 100 at the display edge. EUR only.
 9. **Mocking:** runtime mock mode (`NEXT_PUBLIC_USE_MOCK_API=true`) uses the fixture-reading **adapter** in `src/mocks/adapter/` (works in RSC/build); **MSW is for tests**.
 10. Module boundaries: import other modules only via their `index.ts` barrel; no cross-module reach-arounds; modules never import from `src/views/`.
-11. No `any` / `@ts-ignore` / eslint-disable without a `// reason:` comment. Every data-fetching screen has loading + empty + error states. WCAG 2.1 AA.
+11. No `any` / `@ts-ignore` / eslint-disable without a `// reason:` comment. Every data-fetching screen has loading + empty + error states.
+12. **Accessibility is a hard V1 requirement — WCAG 2.2 AA** (`PROJECT_SPEC.md` §11; decision 2026-07-06). Serious a11y issues are **blockers**; no phase is approved with broken keyboard access, broken screen-reader basics, or broken focus management in drawers/modals/menus/filters/cart/checkout. Non-negotiables: semantic HTML + landmarks + heading order, skip-to-content link, visible focus everywhere, no keyboard traps, accessible names on icon-only buttons, labels + `aria-describedby`/`aria-invalid` on form errors, focus trap + Escape + focus-return + scroll lock in every overlay, AA contrast, never color-alone, announced toasts/async feedback, correct `alt` behavior, `prefers-reduced-motion` respected, correct `lang` per locale, ≥44px touch targets, understandable disabled states. Test with axe (zero serious/critical) + keyboard-only E2E on critical flows.
 
 ## Validation gates (all must pass before any change is "done")
 

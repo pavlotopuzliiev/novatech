@@ -66,6 +66,7 @@ Owns top-level project configuration and architectural integrity. The single sou
 
 **Approval gates the Architect controls**
 - **New runtime or dev dependencies** — requested with a one-line justification + alternatives considered. Rejected if equivalent functionality is already in stack.
+- **Styling solution is locked (2026-07-06): styled-components for all of V1.** Requests to add or migrate to any other styling library are rejected outright unless styled-components is a demonstrated implementation blocker escalated per `FEATURE_DELIVERY_WORKFLOW.md` §10.
 - **`package.json` scripts** — additions, renames, or removals.
 - **Global ESLint, Prettier, TypeScript, EditorConfig** — any change.
 - **Module-boundary rules** or **agent-permission rules** in this document — any change requires Architect sign-off plus sign-off from the agent(s) whose surface is affected.
@@ -103,6 +104,7 @@ Owns the theme, GlobalStyle, and design-system primitives in `src/shared/ui/`. I
 - Hands the primitives off to **Devil's Advocate Agent** for a token-and-consistency review before they are considered ready.
 
 **Hard rules**
+- **styled-components is LOCKED for V1 (decision 2026-07-06).** All primitives are built with styled-components + NovaTech theme tokens. Never introduce or propose CSS Modules, Tailwind, vanilla-extract, Emotion, or any other styling solution; the decision is reopened only if styled-components becomes a real implementation blocker (escalate per `FEATURE_DELIVERY_WORKFLOW.md` §10).
 - **Must not hardcode any visual value outside theme tokens** — colors, spacing, typography sizes, shadows, radii, breakpoints, transitions all come from `theme`. Inline RGB or pixel values inside `src/shared/ui/**` are a Devil's-Advocate blocker.
 - Variants are implemented with prop discrimination (`$variant`, `$size`) — never via class names.
 - Transient props (`$`) used so they don't leak to the DOM.
@@ -374,6 +376,8 @@ Final validation against the spec. Does **not** write feature code or write test
 
 **Hard rules**
 - **QA / Review cannot approve a phase while any blocker from Testing Agent, Devil's Advocate Agent, or i18n Agent is unresolved.** A warning may be approved with explicit sign-off and a follow-up task; see **Blocker Rules**.
+- **Accessibility is a hard V1 requirement — WCAG 2.2 AA (`PROJECT_SPEC.md` §11; decision 2026-07-06). Serious accessibility issues are blockers.** QA / Review cannot approve a phase if: core user flows are not keyboard accessible; screen-reader basics are broken; or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface.
+- **QA manually verifies keyboard-only operation** of the surfaces a phase touches, drawn from: header navigation, search/typeahead, product filters (desktop + mobile drawer), mobile menu, cart drawer, checkout forms, auth forms, profile/account navigation.
 - **Any `"__TODO__"` value remaining in a translation file is a blocker.** QA / Review cannot approve a phase until every `"__TODO__"` placeholder has been replaced with a real translation.
 - QA / Review does not author tests — it can request that the Testing Agent add coverage and re-run.
 - QA / Review focuses on acceptance criteria, not implementation aesthetics (those are Devil's Advocate's turf).
@@ -392,8 +396,7 @@ Final validation against the spec. Does **not** write feature code or write test
 - All loading / error / empty states present.
 - All translations present in every locale.
 - Mobile / tablet / desktop / wide responsive checks.
-- Keyboard navigation works; visible focus.
-- ARIA correct.
+- Accessibility per `PROJECT_SPEC.md` §11 (WCAG 2.2 AA): keyboard navigation works end-to-end; visible focus; no keyboard traps; overlays trap/restore focus, close on Escape, lock scroll; ARIA correct (accessible names on icon-only buttons, `aria-describedby` on form errors, announced toasts); AA contrast; never color-alone; correct `lang`; axe shows zero serious/critical violations on touched routes.
 - `lint`, `typecheck`, `format:check`, `build`, `test`, and `test:e2e` (where applicable) all green.
 - No new dependencies without Architect justification.
 - No `any` / `@ts-ignore` without `// reason:`.
@@ -457,6 +460,7 @@ Owns the automated testing strategy, conventions, and infrastructure. On **Track
 - Unit tests (helpers, selectors, slices, thunks, validation schemas, totals math).
 - Component / integration tests (forms, cards, filters, cart, loading/empty/error states).
 - E2E tests (home, search, filters, PDP, cart, checkout, auth, profile, i18n).
+- **Accessibility tests** (hard V1 requirement — `PROJECT_SPEC.md` §11): axe checks (`@axe-core/playwright` or `vitest-axe`) asserting zero serious/critical violations, and keyboard-only E2E for critical flows (drawers, filters, checkout, auth).
 - Test fixtures and factories.
 
 **Inputs**
@@ -504,6 +508,7 @@ Owns the automated testing strategy, conventions, and infrastructure. On **Track
 - Unit tests cover: helpers, selectors, slices, async thunks, validation schemas, cart totals, filters parsing, sorting, pagination math.
 - Component/integration tests cover: forms (happy + invalid + server-error), product cards, filters, cart line interactions, loading states, empty states, error states.
 - E2E tests cover: home renders, search returns results, filters update URL, PDP loads + add-to-cart, cart edit/remove/persistence, checkout flow end-to-end, auth (login/register/logout/route guard), profile (view/edit, address management), order history list + detail, i18n locale switch preserves pathname.
+- A11y coverage: axe passes (zero serious/critical) on every route touched by the phase; keyboard-only E2E exercises the phase's overlays and forms (open → operate → Escape → focus returns).
 - API errors are exercised with MSW failure handlers.
 - Tests use accessible queries where possible.
 - Tests are stable and deterministic (no `Math.random`, no real timers, no real network).
@@ -527,7 +532,7 @@ Challenge implementation decisions before they become technical debt. **This age
 - Server/client boundary checks for Next.js App Router (`'use client'` boundaries minimized; no client-only APIs in server components).
 - API layer usage checks (no direct `apiFetch`/API-class calls in visual components; errors flow through `ApiError`; no Axios anywhere).
 - Form validation checks (Zod for complex forms; trivial-form custom validation justified).
-- Accessibility risk checks (icon-only buttons labeled, focus order sane, color not sole carrier of meaning).
+- Accessibility risk checks against WCAG 2.2 AA / `PROJECT_SPEC.md` §11 (icon-only buttons labeled, focus order sane, focus trap + Escape + focus-return in overlays, no keyboard traps, color not sole carrier of meaning, announced async feedback, reduced-motion respected).
 - Performance risk checks (LCP image marked `priority`, no oversized client islands, no waterfall fetches in RSC).
 - Dependency usage checks (no Lodash where native does the job, no Ant Design at all in V1, no Moment, no Axios — the API layer is fetch-based).
 - V1-scope checks (nothing from the roadmap's V1-removed list in the DOM: wishlist, Buy Now, promo input, social sign-in, add-address tile, Reorder).
@@ -553,7 +558,7 @@ A structured **Critical Review Report** for the current phase containing:
 - **Must point each finding at exactly one responsible agent** — no orphan blockers.
 - **Severity bias — toward `blocker`** for:
   - User-visible defects.
-  - Broken accessibility.
+  - Broken accessibility (WCAG 2.2 AA is a hard V1 requirement — decision 2026-07-06): broken keyboard access, broken screen-reader basics, broken focus management in any overlay (drawers, modals, menus, filters, cart, checkout), keyboard traps, missing accessible names, contrast failures.
   - Missing loading / empty / error states.
   - Hardcoded user-facing text.
   - Hardcoded visual values outside theme tokens.
@@ -879,6 +884,7 @@ Additional rules:
 - **Devil's Advocate Agent cannot fix code directly.** It files blockers/warnings/questions against the responsible agent.
 - **QA / Review Agent cannot approve a phase if any blocker remains unresolved**, regardless of which agent raised it (Testing / Code Review / Devil's Advocate / i18n).
 - **User-visible issues are blockers, not warnings — and may never be carried forward.** Missing loading / empty / error states, broken accessibility, hardcoded user-facing strings, hardcoded theme values, broken responsive layouts, and broken user flows are all blockers. They cannot be downgraded to warnings or deferred to a future phase or release.
+- **Accessibility floor (WCAG 2.2 AA — hard V1 requirement, decision 2026-07-06).** No phase can be approved while: a core user flow is not keyboard accessible; screen-reader basics are broken; or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface. These are blockers regardless of which agent finds them.
 - **Warnings carried forward** must be cleared before the final build-validation phase (`IMPLEMENTATION_PLAN.md` Phase 17). Carrying a warning **past Phase 17 into a future release** requires **explicit sign-off from both Architect Agent and QA / Review Agent** plus a logged follow-up issue with an owner.
 - **Every blocker names exactly one responsible agent** — no orphan items.
 - **Every blocker has a single, testable acceptance criterion** so it's unambiguous when it's resolved.

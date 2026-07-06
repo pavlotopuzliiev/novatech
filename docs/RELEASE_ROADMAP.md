@@ -66,7 +66,7 @@ Ship a **complete, browsable, purchasable-on-mocks NovaTech store** in EN + UA, 
 - Mock API via the fixture-reading data adapter (~20 products, ~3 orders, 1 user), latency simulation, failure toggles; MSW v2 for tests (`TECHNICAL_ARCHITECTURE.md` §15).
 - Baseline SEO: per-page metadata, canonical, Open Graph, Twitter Card, `sitemap.xml`, `robots.txt`, Product JSON-LD on PDP, BreadcrumbList JSON-LD on listing pages, locale alternates.
 - Baseline performance: LCP ≤ 2.5s, TTI ≤ 3.5s, CLS ≤ 0.1 (mobile 4G simulated). Bundle budgets: initial JS ≤ 200 KB gz on Home, ≤ 250 KB gz on PDP.
-- Baseline a11y: WCAG 2.1 AA, keyboard navigation, focus trap in overlays, ARIA on icon-only buttons, contrast ≥ 4.5:1, skip-to-content link, `prefers-reduced-motion` honored across drawers/toasts/skeletons.
+- A11y — **hard V1 requirement (decision 2026-07-06): WCAG 2.2 AA**, keyboard navigation for all interactive elements (no keyboard traps), focus trap + Escape + focus-return + scroll lock in all overlays, ARIA on icon-only buttons, contrast ≥ 4.5:1, skip-to-content link, announced toasts/form errors, correct `lang` per locale, `prefers-reduced-motion` honored across drawers/toasts/skeletons. Serious a11y issues are blockers and cannot be deferred (`PROJECT_SPEC.md` §11).
 - Testing: Vitest + RTL unit and component tests (helpers, selectors, slices, thunks, Zod schemas, cart math, filter parse/serialize); Playwright E2E covering Home, Search, Filters, PDP, Add-to-cart, Cart, Checkout happy + declined-payment path, Auth (login + register + guard redirect), Profile view/edit, Order history, Locale switch.
 
 ### 1.3 Excluded from V1
@@ -348,7 +348,7 @@ Legend:
 | 63 | Testing: unit + component + E2E | **V1** | Med–High | See Testing Agent scope. |
 | 64 | Testing: visual regression | **V2** | Med | Once UI is stable. |
 | 65 | Testing: contract tests against real API | **V3** | Med | With real backend. |
-| 66 | A11y (WCAG 2.1 AA, focus trap, ARIA, skip-link) | **V1** | Med | Non-negotiable. |
+| 66 | A11y (WCAG 2.2 AA, focus trap, ARIA, skip-link) | **V1** | Med | Hard requirement — serious issues are blockers. |
 | 67 | Recently viewed products | **V2** | Low | localStorage-based. |
 | 68 | PWA (offline / install) | **Later** | High | Not in design. |
 | 69 | Compare products | **Later** | Med | Not in design. |

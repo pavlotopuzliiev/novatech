@@ -244,20 +244,38 @@ All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/
 
 ---
 
-## 11. Accessibility Requirements
+## 11. Accessibility Requirements — HARD V1 REQUIREMENT (decision 2026-07-06)
 
-- Target: WCAG 2.1 AA.
-- Semantic HTML — landmarks (`header`, `nav`, `main`, `footer`), headings in order.
-- Keyboard navigation across all interactive elements; visible focus states (never `outline: none` without replacement).
-- ARIA roles/labels for icon-only buttons, dialogs, modals.
-- Color contrast ≥ 4.5:1 for body text, ≥ 3:1 for large text and UI components.
+**Target: WCAG 2.2 AA.** Accessibility is not optional and cannot be deferred from V1. Serious accessibility issues are **blockers** (QA / Review and Devil's Advocate treat them as such — see `AGENTS_PLAN.md` Blocker Rules). **No phase can be approved if:** core user flows are not keyboard accessible, screen-reader basics are broken, or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface.
+
+### Structure & semantics
+- Semantic HTML first — landmarks (`header`, `nav`, `main`, `footer`), correct heading structure (one `h1`, no skipped levels).
 - "Skip to main content" link as the first focusable element.
-- Form labels programmatically associated; required fields marked.
-- Inline errors associated to inputs via `aria-describedby`; announced via `aria-live="polite"`.
-- `prefers-reduced-motion: reduce` disables non-essential motion.
-- Dialogs/drawers trap focus, restore focus on close.
-- Color is never the sole carrier of meaning.
-- Images have `alt`; decorative images use `alt=""`.
+- `<html lang>` correct per locale (`en` / `uk` routes).
+
+### Keyboard & focus
+- Keyboard navigation across **all** interactive elements; no keyboard traps.
+- Visible focus states for all focusable elements (never `outline: none` without a replacement ring; inverse ring on gold/ivory surfaces).
+- Drawers, modals, menus — including the cart drawer, mobile menu, and filter drawer — must have: focus trap while open, Escape closes, focus returns to the trigger on close, and body scroll lock.
+
+### Controls & forms
+- Icon-only buttons (cart, hamburger, close ×, avatar, search) have accessible names (`aria-label`); the cart button's label includes the count.
+- Inputs have programmatically associated labels; required fields marked.
+- Inline errors associated via `aria-describedby` + `aria-invalid`; announced via `aria-live="polite"`.
+- Disabled states are perceivable and understandable (not conveyed by dimming alone).
+- Touch targets ≥ 44×44px on mobile (see §10).
+
+### Content & feedback
+- Color contrast ≥ 4.5:1 for body text, ≥ 3:1 for large text and UI components (WCAG AA).
+- Color is never the sole carrier of meaning (e.g. rating stars carry `aria-label="Rated 4.8 of 5"`; status pills carry text).
+- Toasts and important async feedback are announced (`aria-live="polite"`); loading, empty, and error states are accessible (perceivable by screen readers, retry CTAs focusable).
+- Product images have meaningful `alt`; decorative images use `alt=""`.
+- `prefers-reduced-motion: reduce` disables non-essential motion (drawer slides, card lifts, skeleton shimmer, toast rise).
+
+### Verification (see also `IMPLEMENTATION_PLAN.md` Phase 16, `TASK_BREAKDOWN.md` T-140)
+- Automated axe checks (zero serious/critical violations) on every route; axe assertions in Playwright where practical.
+- Playwright E2E covers keyboard navigation for critical flows.
+- QA manually verifies **keyboard-only** operation of: header navigation, search/typeahead, product filters (desktop + mobile drawer), mobile menu, cart drawer, checkout forms, auth forms, and profile/account navigation.
 
 ---
 

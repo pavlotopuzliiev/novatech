@@ -628,12 +628,13 @@ Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestratio
 **Goal:** E2E rig against the dev server in mock mode.
 
 **Files**
-- Dev dependency: `@playwright/test`.
-- `playwright.config.ts` (chromium project, `webServer` bootting `next dev` with `NEXT_PUBLIC_USE_MOCK_API=true`, `tests/e2e/` folder)
-- `tests/e2e/smoke.spec.ts` (asserts `/en` renders without console errors)
+- Dev dependencies: `@playwright/test`, `@axe-core/playwright`.
+- `playwright.config.ts` (chromium project, `webServer` booting `next dev` with `NEXT_PUBLIC_USE_MOCK_API=true`, `tests/e2e/` folder)
+- `tests/e2e/a11y.ts` — shared `expectNoA11yViolations(page)` helper (zero serious/critical axe violations; a11y is a hard V1 requirement per `PROJECT_SPEC.md` §11)
+- `tests/e2e/smoke.spec.ts` (asserts `/en` renders without console errors and passes the axe check)
 
 **Validation**
-- `npm run test:e2e` passes the smoke spec locally.
+- `npm run test:e2e` passes the smoke spec locally, including the axe assertion.
 
 **Dependencies:** T-045.
 
@@ -1145,14 +1146,21 @@ Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestratio
 
 ## Phase O — QA & Final Validation
 
-### T-140. A11y audit
+### T-140. A11y audit — verifies a HARD V1 requirement (WCAG 2.2 AA)
+
+Accessibility cannot be deferred from V1 (`PROJECT_SPEC.md` §11, decision 2026-07-06). Serious issues found here are blockers, never carried forward.
 
 **Activities**
-- Run `axe` on every route (manual or scripted).
-- Fix any violations.
+- Run `axe` (via `@axe-core/playwright`) on every route.
+- Manual **keyboard-only** walkthrough of: header navigation, search/typeahead, product filters (desktop sidebar + mobile drawer), mobile menu, cart drawer, checkout forms, auth forms, profile/account navigation.
+- Verify every overlay (cart drawer, mobile menu, filter drawer, modals, dropdown menus): focus trap, Escape closes, focus returns to trigger, scroll lock; no keyboard traps anywhere.
+- Screen-reader smoke pass (VoiceOver): landmarks/headings, form errors announced via `aria-describedby`/`aria-live`, toasts announced, icon-only buttons named, cart badge labelled with count.
+- Contrast sweep (AA: ≥4.5:1 body, ≥3:1 large/UI) — pay attention to the lightest muted greys flagged in `DESIGN_IMPLEMENTATION_BRIEF.md` §6.
+- Verify `prefers-reduced-motion`, `<html lang>` per locale, and color-never-alone (status pills, rating stars).
+- Fix all violations.
 
 **Validation**
-- Zero serious/critical issues.
+- Zero serious/critical axe issues; every keyboard flow above completable without a mouse.
 
 **Dependencies:** all UI tasks complete.
 

@@ -13,7 +13,7 @@
 - **Future-proof** — All new Next.js features (Partial Pre-Rendering, Server Actions) ship to App Router first.
 
 ### Trade-offs and how we handle them
-- **styled-components SSR** — Needs a `StyledComponentsRegistry` server component to flush styles during streaming. Documented in §10. Note: styled-components is in maintenance mode and is client-only (every styled component forces `'use client'`); it is kept as a deliberate stack decision for V1 — see `docs/OPTIMIZATION_REPORT.md` for the trade-off record.
+- **styled-components — LOCKED for V1 (decision 2026-07-06).** styled-components is the mandatory, approved styling solution for V1. It is **not** to be replaced with CSS Modules, Tailwind, vanilla-extract, Emotion, or anything else, and the decision is not reopened unless styled-components becomes a real implementation blocker (escalate via `FEATURE_DELIVERY_WORKFLOW.md` §10 if so). We accept the RSC/performance trade-off (maintenance mode; client-only — every styled component forces `'use client'`) and control it through: careful server/client boundaries, small client islands, no Ant Design, no unnecessary client state, and strict bundle/performance budgets (`PROJECT_SPEC.md` §7). SSR needs the `StyledComponentsRegistry` server component to flush styles during streaming — documented in §10.
 - **Redux + RSC** — Store provider must live in a `'use client'` component mounted under the root layout. Documented in §6.
 - **No Ant Design in V1** — the design requires fully custom NovaTech primitives (`src/shared/ui/`), native `<select>`s, and a custom Toast/Modal/Drawer; AntD would add bundle weight, an SSR registry, and token-mapping for no remaining use case. Reconsider only in V2/V3 if admin/dashboard/data-table/date-picker/upload surfaces appear (Architect approval required).
 
@@ -614,6 +614,8 @@ Translation keys are used as messages; the form layer resolves them via `useTran
 ---
 
 ## 10. Styling Architecture (styled-components)
+
+> **Locked decision (2026-07-06):** styled-components is mandatory for V1. Do not propose or introduce an alternative styling solution (CSS Modules, Tailwind, vanilla-extract, Emotion, …). Reopening requires a real implementation blocker escalated per `FEATURE_DELIVERY_WORKFLOW.md` §10.
 
 ### 10.1 SSR setup
 - Enable `compiler.styledComponents` in `next.config.mjs`:

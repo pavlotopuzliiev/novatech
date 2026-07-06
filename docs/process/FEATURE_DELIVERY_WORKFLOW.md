@@ -138,7 +138,7 @@ A feature may be marked **Done** only if every item below is true. The QA / Revi
 - [ ] No hardcoded visual values (all colors/spacing/typography/shadows/radii/breakpoints via theme tokens).
 - [ ] Loading, empty, and error states exist wherever data is fetched.
 - [ ] Responsive checks pass (mobile / tablet / desktop / wide).
-- [ ] Accessibility checks pass (labels, focus order, ARIA, contrast, keyboard navigation).
+- [ ] Accessibility checks pass — WCAG 2.2 AA per `PROJECT_SPEC.md` §11 (labels, focus order, ARIA, contrast, keyboard navigation, overlay focus management, axe zero serious/critical). Serious a11y issues are blockers and may never be carried forward.
 - [ ] Code Review Agent approved.
 - [ ] Devil's Advocate review approved.
 - [ ] QA / Review approved.

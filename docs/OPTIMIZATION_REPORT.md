@@ -61,12 +61,12 @@
 
 ## 5. Stack changes — recommended but NOT applied
 
-- **styled-components** is in maintenance mode and client-only (every styled component forces `'use client'`), which is in tension with the RSC-first performance strategy. It is **kept** as the deliberate V1 decision (team familiarity, SSR registry already designed, design tokens map cleanly). Trade-off documented in `TECHNICAL_ARCHITECTURE.md` §1. If the project ever aims at long-term production life, evaluate CSS Modules / vanilla-extract / Tailwind **before** V2 — migration cost grows with every primitive built. **Decision owner: you** — flag before Phase 3 if you want to switch, because the Design System phase is where the cost locks in.
+- **styled-components** is in maintenance mode and client-only (every styled component forces `'use client'`), which is in tension with the RSC-first performance strategy. ✅ **Decision closed 2026-07-06 (see Addendum): styled-components is LOCKED for V1.** It will not be replaced with CSS Modules, Tailwind, vanilla-extract, Emotion, or anything else, and the question is not reopened unless styled-components becomes a real implementation blocker (escalation per `FEATURE_DELIVERY_WORKFLOW.md` §10). The RSC/perf trade-off is accepted and controlled via careful server/client boundaries, small client islands, no Ant Design, no unnecessary client state, and the strict bundle/perf budgets in `PROJECT_SPEC.md` §7.
 - **Redux Toolkit itself** was left in place (vs. a lighter Zustand or React context) — with only three slices the difference is small, and RTK is the documented team standard. No action needed.
 
 ## 6. Remaining risks
 
-1. **styled-components / RSC tension** (above) — largest client-bundle and architecture risk; locked-in after Phase 3.
+1. **styled-components / RSC tension** — decision now locked (Addendum); the residual risk is bundle/hydration weight, mitigated by client-island discipline and the perf budgets enforced at Phase 16. No longer an open decision.
 2. **`eslint-config-next` flat-config integration** — Phase 2 should verify the exact import shape against the pinned Next version; the ecosystem shifted between ESLint 8 and 9.
 3. **Adapter/MSW fixture drift** — mitigated by sharing fixtures (`src/api/__mocks__/`), but tests should assert parity for at least one endpoint.
 4. **Ukrainian string length (15–30% longer)** — unchanged risk; responsive QA in both locales at Phase 16.
@@ -85,3 +85,22 @@ per T-001 and T-002 in TASK_BREAKDOWN.md. Follow CLAUDE.md rules. Do not start
 Phase 2 until Phase 1 validation commands pass (npm run dev boots, npm run build
 succeeds, strict tsconfig with @/* alias verified).
 ```
+
+---
+
+## Addendum — final decisions applied 2026-07-06 (post-report)
+
+### A. styled-components locked for V1
+
+- styled-components is the **mandatory** styling solution for all of V1. It is not to be replaced or supplemented with CSS Modules, Tailwind, vanilla-extract, Emotion, or any other solution.
+- The decision is reopened **only** if styled-components becomes a real implementation blocker, via the escalation process (`FEATURE_DELIVERY_WORKFLOW.md` §10) — not via preference or drive-by proposals. The Architect's dependency gate rejects alternative styling libraries outright.
+- The RSC/performance trade-off is accepted and controlled through: careful server/client boundaries, small client islands, no Ant Design, no unnecessary client state, and the strict bundle/perf budgets in `PROJECT_SPEC.md` §7.
+- Recorded in: `CLAUDE.md` (hard rule 2), `TECHNICAL_ARCHITECTURE.md` §1 + §10 banner, `AGENTS_PLAN.md` (Architect approval gates + Design System Agent hard rules).
+
+### B. Accessibility is a hard V1 requirement — WCAG 2.2 AA
+
+- Target upgraded from WCAG 2.1 AA to **WCAG 2.2 AA**. Accessibility is not optional and cannot be deferred from V1.
+- QA / Review and Devil's Advocate treat serious accessibility issues as **blockers**. No phase can be approved if: core flows are not keyboard accessible; screen-reader basics are broken; or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface.
+- Full requirement set (semantics, keyboard/focus, forms, feedback, contrast, reduced motion, `lang`, touch targets, disabled states, alt behavior) rewritten in `PROJECT_SPEC.md` §11.
+- Testing strategy extended: `@axe-core/playwright` in the E2E rig from Phase 7.5/T-047 (shared zero-serious/critical helper), keyboard-only E2E for critical flows, and a mandatory manual keyboard-only QA pass over header nav, search/typeahead, filters, mobile menu, cart drawer, checkout forms, auth forms, and profile navigation (T-140, Phase 16).
+- Recorded in: `PROJECT_SPEC.md` §11, `CLAUDE.md` (hard rule 12), `AGENTS_PLAN.md` (QA hard rules + checklist, Devil's Advocate severity + checks, Testing Agent scope + checklist, Blocker Rules a11y floor), `IMPLEMENTATION_PLAN.md` (Phase 7.5 + Phase 16), `TASK_BREAKDOWN.md` (T-047 + T-140), `docs/RELEASE_ROADMAP.md` (§1.2 + feature #66), `docs/process/FEATURE_DELIVERY_WORKFLOW.md` (Definition of Done).
