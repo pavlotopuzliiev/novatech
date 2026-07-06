@@ -398,12 +398,13 @@ Prototype uses:
 eur(n){ return '€' + Number(n).toLocaleString('en-US'); }
 ```
 
-Production must instead format via `Intl.NumberFormat` bound to the active locale, with `style: 'currency', currency: 'EUR'`:
+Production must instead format via `Intl.NumberFormat` bound to the active locale, with `style: 'currency', currency: 'EUR'`. Money amounts are stored as **integer minor units (cents)** per `TECHNICAL_ARCHITECTURE.md` §8 — divide by 100 only at this display edge:
 ```ts
-new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value)
+new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+  .format(money.amount / 100)
 ```
 
-This yields `€1,199` in `en-US`, `1 199 €` in `uk` etc. Confirm the desired UA format with the client during Phase 5 (i18n Agent).
+✅ **Decided 2026-07-06:** `en` → `€1,199`; `uk` → `1 199 €` (locale-native placement/grouping from `Intl.NumberFormat`). V1 is EUR-only; UAH multi-currency is V2.
 
 ---
 

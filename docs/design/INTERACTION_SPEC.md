@@ -2,6 +2,8 @@
 
 Behavior contract extracted from the Claude Design prototype (`docs/design/novatech/NovaTech Store.dc.html`) and the design intent captured in the Explorations file. Prototype behavior is a **reference**, not shippable code. Do not paste prototype markup into React components.
 
+> **V1 scope note (2026-07-06):** this spec documents the *full* prototype, which includes V2 features. Sections **§17 (Wishlist)** and **§22 "Buy again"** are **V2** — do not implement in V1; their affordances are absent from the V1 DOM (`docs/RELEASE_ROADMAP.md` §6.5). Social sign-in buttons (§21) are likewise absent from the V1 DOM. State-ownership notes mentioning `profile.*` Redux slices predate the 2026-07-06 Redux trim — V1 Redux is exactly `auth` + `cart` + `ui`; profile/orders data is server/API state via hooks (`TECHNICAL_ARCHITECTURE.md` §6.1). Money amounts are integer minor units (cents).
+
 Each section follows the same shape:
 
 - **User action** — what the user does
@@ -576,7 +578,7 @@ Each screen has a designed empty state variant.
 
 ---
 
-## 17. Wishlist toggle
+## 17. Wishlist toggle — **V2 (not in V1)**
 
 **User action** — Click the heart icon on a product card or the PDP wishlist button. In the profile Wishlist tab, click the heart to remove.
 
@@ -686,7 +688,7 @@ Each screen has a designed empty state variant.
 - On success: `auth.user` populates; toast "Signed in" (or "Welcome to NovaTech" on register); navigate to `/profile`.
 - On failure: banner above form with server message; leave input values intact.
 - Tab pill switches between Sign in and Create account. Switching preserves the email value.
-- "Continue with Apple / Google" — stubbed. Present but shown disabled or as tooltip "Coming soon" in V1 unless OAuth is wired.
+- "Continue with Apple / Google" — **absent from the V1 DOM entirely** (V2 with real OAuth; `docs/RELEASE_ROADMAP.md` §6.5). The "or continue with" divider is likewise omitted in V1.
 - "Forgot password" — link only (no page in V1).
 
 **Components involved** — `AuthShell`, `AuthTabs`, `LoginForm`, `RegisterForm`, `Toast`.
@@ -706,7 +708,7 @@ Each screen has a designed empty state variant.
 
 ---
 
-## 22. Reorder / view-order actions
+## 22. Reorder / view-order actions — **"Buy again" is V2; "View order" is V1**
 
 **User action** — Click "Buy again" or "View order" on an order card in Order history.
 
@@ -827,12 +829,12 @@ Both locales must have identical key sets; non-default locales may temporarily u
 | 14| Empty states                   | —    | ✓         | ✓   | —    |
 | 15| Error states                   | —    | ✓         | ✓   | —    |
 | 16| Hover/focus/active/disabled    | —    | ✓         | —   | ✓    |
-| 17| Wishlist toggle                | ✓    | ✓         | ✓   | —    |
+| 17| Wishlist toggle (**V2**)       | —    | —         | —   | —    |
 | 18| PDP color select               | —    | ✓         | —   | —    |
 | 19| PDP tabs                       | —    | ✓         | —   | ✓    |
 | 20| Add-to-cart + toast            | ✓    | ✓         | ✓   | —    |
 | 21| Sign-in / register             | ✓    | ✓         | ✓   | ✓    |
-| 22| Reorder / view-order           | ✓    | ✓         | ✓   | —    |
+| 22| View-order (Reorder is **V2**) | —    | ✓         | ✓   | —    |
 | 23| Order-placed                   | —    | ✓         | ✓   | —    |
 | 24| Currency / date formatting     | ✓    | —         | —   | —    |
 

@@ -8,7 +8,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 ## Phase 1 — Project Setup
 
-**Goal:** Bootstrap a Next.js 14/15 + TypeScript project with strict configuration and path aliases.
+**Goal:** Bootstrap a Next.js 15+ (latest stable major) + TypeScript project with strict configuration and path aliases.
 
 **Files / folders to create or modify**
 - `package.json`
@@ -36,25 +36,28 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 ## Phase 2 — Tooling Setup (ESLint, Prettier, EditorConfig)
 
-**Goal:** Enforce consistent style and catch issues early.
+**Goal:** Enforce consistent style and catch issues early. ESLint 9 **flat config** — no `next lint`, no `.eslintrc.*`.
 
 **Files**
-- `.eslintrc.cjs` — extends `next/core-web-vitals`, `plugin:@typescript-eslint/recommended`, `plugin:import/recommended`, `plugin:import/typescript`, `plugin:jsx-a11y/recommended`, `plugin:react/recommended`, `plugin:react-hooks/recommended`, `prettier` (last).
+- `eslint.config.mjs` — flat config composing: `eslint-config-next` (flat export), `typescript-eslint` recommended, `eslint-plugin-jsx-a11y` recommended, import rules, `eslint-config-prettier` (last).
 - ESLint custom rules:
-  - `import/no-restricted-paths` — forbid imports into `src/modules/*/components|feature|hooks|helpers|store|validation/*` from outside the module (only via `index.ts`).
-  - `no-restricted-imports` — forbid imports from `lodash` unless project explicitly needs them; suggest native alternatives.
+  - `import/no-restricted-paths` (or `no-restricted-imports` patterns) — forbid imports into `src/modules/*/components|feature|hooks|helpers|store|validation/*` from outside the module (only via `index.ts`); forbid `src/pages/**` entirely (the composition layer is `src/views/`); forbid imports from `docs/design/novatech/_ds/**`.
+  - `no-restricted-imports` — forbid `lodash` (native alternatives) and `axios` (the API layer wraps native `fetch`).
+- `package.json` scripts: `"lint": "eslint . --max-warnings=0"`, `"lint:fix": "eslint . --fix"`.
 - `.prettierrc`, `.prettierignore`
 - `.vscode/settings.json`, `.vscode/extensions.json` (recommended extensions)
 - (optional) `lint-staged` + `husky` pre-commit running `lint --fix` + `format`.
+- `.github/workflows/ci.yml` already exists at the repo root — verify it goes green once `package.json` lands.
 
 **Acceptance criteria**
-- `npm run lint` passes on the empty project.
+- `npm run lint` passes on the empty project (via ESLint CLI, not `next lint`).
 - `npm run format:check` passes.
+- CI workflow runs the full gate set on push and passes.
 - Saving a file in VS Code auto-formats it with Prettier.
 
 **Risks**
-- Conflicts between `eslint-plugin-prettier` and Next's defaults — keep `prettier` last in the extends list.
-- `eslint-plugin-import` resolver needs `@typescript-eslint/parser`.
+- `eslint-config-next` must be consumed via its flat-config export; do not mix legacy `extends` syntax into `eslint.config.mjs`.
+- Keep `eslint-config-prettier` last so formatting rules never fight Prettier.
 
 ---
 
@@ -74,11 +77,12 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 **Acceptance criteria**
 - A demo page using a styled `Button` renders without FOUC on hard refresh.
 - Theme values are accessible and typed inside `styled.div`/`styled.button` callbacks.
-- AntD's `AntdRegistry` is mounted so AntD components SSR correctly (even if none used yet).
+- `theme.ts` values match `docs/design/DESIGN_TOKENS.md` (NovaTech), not the stale casinoshka DS.
 
 **Risks**
 - SSR mismatch warning if the registry is misconfigured.
 - Forgetting transient props (`$variant`) causes invalid DOM attribute warnings.
+- Accidentally porting casino-tinted DS values instead of the prototype's NovaTech values.
 
 ---
 
@@ -115,20 +119,21 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 **Goal:** Locale-prefixed routing, middleware, and translation files.
 
 **Files**
-- `src/i18n/config.ts`
-- `src/i18n/routing.ts`
+- `src/i18n/routing.ts` — `defineRouting({ locales: ['en', 'uk'], defaultLocale: 'en', localePrefix: 'always' })`
+- `src/i18n/navigation.ts` — `createNavigation(routing)`
 - `src/i18n/request.ts`
 - `src/middleware.ts` (createMiddleware(routing))
 - `src/i18n/messages/en.json`, `uk.json`
 - Wire `<NextIntlClientProvider>` into `src/app/[locale]/layout.tsx`
 - Replace static strings in Layout components with `useTranslations()` keys
-- Hook `LanguageSwitcher` to next-intl router
+- Hook `LanguageSwitcher` to the `createNavigation` router
 
 **Acceptance criteria**
-- `/en` and `/uk` both work; default-locale-as-needed strategy chosen.
-- Switching languages preserves the current pathname.
+- `/en/...` and `/uk/...` both work; `/` redirects to `/en` (`localePrefix: 'always'`).
+- Switching languages preserves the current pathname **and query params**.
 - All Layout strings are translation-driven.
 - `NEXT_LOCALE` cookie is set when switching.
+- No deprecated next-intl APIs (`create*PathnamesNavigation`).
 
 **Risks**
 - Middleware matcher includes static assets accidentally — exclude `_next`, `api`, files with `.` in name.
@@ -136,14 +141,13 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 ---
 
-## Phase 6 — API Layer
+## Phase 6 — API Layer & Mock Data Adapter
 
-**Goal:** A single, typed entry point for all backend interactions.
+**Goal:** A single, typed entry point for all backend interactions, with a mock mode that works in server components, `generateMetadata`, sitemap generation, and builds.
 
 **Files**
-- `src/api/http.ts` (Axios instance)
-- `src/api/interceptors/auth.interceptor.ts`
-- `src/api/interceptors/error.interceptor.ts`
+- `src/api/http.ts` (`apiFetch` — typed wrapper over native `fetch`; auth attachment + `ApiError` normalization inside; supports `next: { revalidate, tags }`)
+- `src/api/apiError.ts` (`toApiError`, `isApiError`)
 - `src/api/AuthAPI.ts`
 - `src/api/ProductsAPI.ts`
 - `src/api/ProfileAPI.ts`
@@ -151,21 +155,22 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/api/CartAPI.ts`
 - `src/api/OrdersAPI.ts`
 - `src/api/index.ts`
-- `src/models/*` (all model files)
-- `src/mocks/handlers/*` (MSW handlers per endpoint)
-- `src/mocks/browser.ts`, `src/mocks/server.ts`
-- `src/api/__mocks__/*.json` (fixtures: products, categories, brands, orders)
-- MSW bootstrap in `src/app/[locale]/layout.tsx` (client) gated on `NEXT_PUBLIC_USE_MOCK_API`
+- `src/models/*` (all model files; `Money.amount` = integer minor units)
+- `src/api/__mocks__/*.json` (fixtures: ~20 products across categories, brands, ~3 orders, 1 user)
+- `src/mocks/adapter/*` (mock data adapter reading fixtures directly; latency simulation + failure toggles; used by API classes when `NEXT_PUBLIC_USE_MOCK_API=true`)
+- `src/app/api/session/route.ts` (route handler that sets/clears the mock session cookie — see `TECHNICAL_ARCHITECTURE.md` §15.3/§16)
 
 **Acceptance criteria**
 - API classes return typed promises and throw normalized `ApiError`.
-- A demo call from a server component succeeds and returns mocked data.
-- A demo call from a client component succeeds and returns mocked data.
-- Token from cookies is attached to outgoing requests.
+- A demo call from a **server component** succeeds and returns fixture data (via the adapter — no network, no MSW).
+- A demo call from a client component succeeds and returns fixture data.
+- Adapter failure toggle makes an endpoint fail deterministically (exercises error states).
+- Token from the session cookie is attached to outgoing requests in real mode.
 
 **Risks**
-- MSW in App Router needs careful bootstrap — start the service worker before any client API call (use a small `MswProvider` that delays render until ready).
+- Fixture/adapter drift vs future MSW handlers — MSW handlers (Phase 7.5) must reuse the same fixtures.
 - Cookies in server components must be read via `next/headers`, not `document.cookie`.
+- Do not import the adapter into client bundles when mock mode is off — gate with the env flag so tree-shaking removes it.
 
 ---
 
@@ -177,11 +182,11 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/store/store.ts` (makeStore factory)
 - `src/store/rootReducer.ts`
 - `src/store/hooks.ts`
-- `src/store/middleware/persistence.ts`
+- `src/store/middleware/persistence.ts` (cart only, SSR-guarded)
 - `src/store/middleware/logger.ts` (dev only)
 - `src/store/providers/StoreProvider.tsx` ('use client')
 - Mount `<StoreProvider>` in `src/app/[locale]/layout.tsx`
-- Stub slices (`uiSlice` minimal) — module slices added in later phases
+- Stub slices (`uiSlice` minimal) — V1 ships exactly three slices: `auth`, `cart`, `ui` (see `TECHNICAL_ARCHITECTURE.md` §6.1)
 
 **Acceptance criteria**
 - Store available throughout the app; typed `useAppSelector`/`useAppDispatch` work.
@@ -194,13 +199,40 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 ---
 
+## Phase 7.5 — Testing Infrastructure
+
+**Goal:** Stand up the full test rig **before** any feature module begins, so every feature phase ships its tests alongside (per `AGENTS_PLAN.md` orchestration).
+
+**Files**
+- `vitest.config.ts` (jsdom environment, path alias, setup file)
+- `src/test/setup.ts` (`@testing-library/jest-dom`, MSW server lifecycle)
+- `src/test/render.tsx` (render helper wrapping ThemeProvider + StoreProvider + NextIntlClientProvider)
+- `src/test/factories.ts` (typed fixture factories reusing `src/api/__mocks__/`)
+- `src/mocks/handlers/*` (MSW v2 handlers per endpoint, reusing the Phase 6 fixtures)
+- `src/mocks/server.ts` (msw/node for Vitest), `src/mocks/browser.ts` (worker for browser-side test flows)
+- `playwright.config.ts` (chromium project, dev-server integration, `tests/e2e/` folder)
+- `tests/e2e/smoke.spec.ts` (boots the app, asserts `/en` renders)
+- `package.json` test scripts (`test`, `test:watch`, `test:coverage`, `test:e2e`, `test:e2e:ui`)
+
+**Acceptance criteria**
+- `npm run test` runs a passing example unit + component test.
+- MSW handlers intercept `apiFetch` calls in a Vitest test (happy + 4xx + network failure).
+- `npm run test:e2e` boots the dev server and passes the smoke spec.
+- CI runs unit tests on push.
+
+**Risks**
+- MSW v2 + Vitest setup order (server.listen in setup, reset between tests).
+- Playwright needs the dev server with `NEXT_PUBLIC_USE_MOCK_API=true`.
+
+---
+
 ## Phase 8 — Home Page
 
 **Goal:** Land an impressive, fast home page.
 
 **Files**
 - `src/app/[locale]/page.tsx` (server component, fetches data, renders `<HomePage/>`)
-- `src/pages/Home/index.tsx` (composition)
+- `src/views/Home/index.tsx` (composition)
 - `src/modules/Home/components/Hero/`
 - `src/modules/Home/components/FeaturedCategories/`
 - `src/modules/Home/components/NewArrivals/`
@@ -228,13 +260,13 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 **Files**
 - `src/app/[locale]/products/page.tsx` (server, reads searchParams)
 - `src/app/[locale]/products/loading.tsx`, `error.tsx`
-- `src/pages/ProductsList/index.tsx`
+- `src/views/ProductsList/index.tsx`
 - `src/modules/Products/feature/ProductsListFeature.tsx`
 - `src/modules/Products/feature/FiltersFeature/`
 - `src/modules/Products/components/FilterPanel/`, `SortDropdown/`, `Pagination/`
-- `src/modules/Products/hooks/useProductFilters.ts`
-- `src/modules/Products/store/productsFilters.slice.ts` (optional mirror)
+- `src/modules/Products/hooks/useProductFilters.ts` (URL is the single source of truth — no Redux slice/mirror)
 - `src/modules/Products/helpers/parseSearchParams.ts`
+- `src/modules/Products/components/FilterDrawer/` (mobile bottom sheet), `ActiveFilterChips/`
 - `src/modules/PagesCommon/components/EmptyState/`
 
 **Acceptance criteria**
@@ -243,10 +275,11 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - Empty/loading/error states all render correctly.
 - Skeletons appear during route transitions.
 - Pagination keyboard-accessible.
+- Mobile filter drawer (bottom sheet): focus trap, Escape closes, scroll lock, live results count.
 
 **Risks**
-- Filter state desync between Redux mirror and URL — keep URL authoritative; Redux is read-only mirror.
 - Filter changes triggering full page reload — use `router.replace({ search })` with `scroll: false`.
+- Page number must reset to 1 on any filter change.
 
 ---
 
@@ -256,12 +289,14 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 **Files**
 - `src/app/[locale]/products/[slug]/page.tsx` (server)
-- `src/pages/Product/index.tsx`
+- `src/views/Product/index.tsx`
 - `src/modules/Products/feature/ProductDetailsFeature.tsx`
 - `src/modules/Products/components/ProductGallery/`
 - `src/modules/Products/components/SpecsTable/`
 - `src/modules/Products/components/PriceTag/`
 - `src/modules/Products/components/AddToCartBar/` (mobile sticky)
+- `src/modules/Products/components/ColorSwatch/` (local state; selection carries onto the cart line)
+- `src/modules/Products/components/ProductTabs/` (Overview / Specifications / In the box — ARIA tabs pattern)
 - `src/modules/Products/components/RelatedProducts/`
 - `src/modules/PagesCommon/components/Breadcrumbs/`
 - `src/lib/seo.ts` (Product JSON-LD helpers)
@@ -269,8 +304,9 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `notFound()` when product missing
 
 **Acceptance criteria**
-- PDP renders with all sections.
-- Add-to-cart updates Redux cart + shows mini-cart confirmation.
+- PDP renders with all sections (gallery, price, swatches, quantity, tabs, related).
+- Color swatch selection updates the label and the add-to-cart payload; row hidden when only one color.
+- Add-to-cart updates Redux cart + shows toast confirmation.
 - Gallery is keyboard-accessible; thumbnails switch main image.
 - JSON-LD validates against schema.org Product.
 - 404 returned for unknown slug.
@@ -287,24 +323,24 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 **Files**
 - `src/app/[locale]/cart/page.tsx`
-- `src/pages/Cart/index.tsx`
+- `src/views/Cart/index.tsx`
 - `src/modules/Cart/feature/CartFeature.tsx`
-- `src/modules/Cart/components/CartLine/`, `CartSummary/`, `MiniCart/`
+- `src/modules/Cart/components/CartLine/`, `CartSummary/`, `CartDrawer/` (right slide-in overlay)
 - `src/modules/Cart/store/cart.slice.ts`
 - `src/modules/Cart/hooks/useCart.ts`, `useCartTotals.ts`
-- `src/modules/Cart/helpers/totals.ts`
+- `src/modules/Cart/helpers/totals.ts` (integer minor-unit math; shipping: 900 cents when subtotal < 50000, else 0)
 - `src/modules/PagesCommon/components/EmptyState` reused for empty cart
 
 **Acceptance criteria**
-- Add/update/remove flows work.
-- Totals recompute correctly with line subtotals + shipping + tax.
-- Cart persists across full page reload.
+- Add/update/remove flows work; lines keyed by `{productId, color}`.
+- Totals recompute correctly (line totals + shipping threshold) — pure integer math, unit-tested.
+- Cart persists across full page reload (SSR-safe rehydration).
 - Empty state renders with CTA.
-- Mini-cart drawer opens after add-to-cart.
+- Cart drawer: opens from header cart button (add-to-cart shows a toast, not auto-open); focus trap, Escape closes, scroll lock, focus returns to trigger.
 
 **Risks**
-- Hydration mismatch when reading from localStorage on first render — render an empty cart on the server and rehydrate on mount.
-- Floating-point math on money — keep amounts as decimals with fixed precision; consider minor units if precision becomes an issue.
+- Hydration mismatch when reading from localStorage on first render — render an empty cart on the server and rehydrate on mount (badge renders only after client mount).
+- Money is integer minor units everywhere (`TECHNICAL_ARCHITECTURE.md` §8) — never divide before the display edge.
 
 ---
 
@@ -314,7 +350,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 **Files**
 - `src/app/[locale]/login/page.tsx`, `register/page.tsx`
-- `src/pages/Login/`, `Register/`
+- `src/views/Login/`, `Register/`
 - `src/modules/Auth/feature/LoginFeature.tsx`, `RegisterFeature.tsx`
 - `src/modules/Auth/validation/login.schema.ts`, `register.schema.ts`
 - `src/modules/Auth/store/auth.slice.ts`
@@ -330,7 +366,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `next` query param after login redirects back to the original page.
 
 **Risks**
-- Token storage: HttpOnly cookie preferred. If using localStorage as fallback, document the XSS trade-off.
+- Session cookie is set by the `/api/session` route handler (HttpOnly, SameSite=Lax) — see `TECHNICAL_ARCHITECTURE.md` §15.3/§16. No localStorage token storage.
 - Race condition: in-flight requests after logout should be cancelled or ignored.
 
 ---
@@ -344,17 +380,18 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/app/[locale]/profile/page.tsx`
 - `src/app/[locale]/profile/orders/page.tsx`
 - `src/app/[locale]/profile/orders/[id]/page.tsx`
-- `src/pages/Profile/`, `ProfileOrders/`, `ProfileOrderDetail/`
+- `src/views/Profile/`, `ProfileOrders/`, `ProfileOrderDetail/`
 - `src/modules/Profile/feature/ProfileFeature.tsx`, `OrdersListFeature.tsx`, `OrderDetailFeature.tsx`
 - `src/modules/Profile/validation/profile.schema.ts`, `address.schema.ts`
-- `src/modules/Profile/store/profile.slice.ts`
+- `src/modules/Profile/hooks/useProfile.ts`, `useOrders.ts` (server/API data — no Redux slice, see `TECHNICAL_ARCHITECTURE.md` §6.1)
 
 **Acceptance criteria**
 - Unauthenticated users redirected to `/login?next=/profile`.
 - Editing profile saves and shows success toast.
-- Add/edit/delete addresses works.
-- Orders list shows status badges and links to detail.
-- Order detail shows items, totals, tracking.
+- View + edit the **default address only** (no add/delete, no "add address" tile — multi-address is V2).
+- Orders list shows status badges and links to detail; no Reorder/"Buy again" button (V2).
+- Order detail shows items, totals, status, mock tracking.
+- No Wishlist tab in the account nav (V2).
 
 **Risks**
 - Server-side auth check must use the same cookie name/strategy as the API expects.
@@ -369,7 +406,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 **Files**
 - `src/app/[locale]/checkout/page.tsx` (server guard)
 - `src/app/[locale]/checkout/success/[orderId]/page.tsx`
-- `src/pages/Checkout/`
+- `src/views/Checkout/`
 - `src/modules/Cart/feature/CheckoutFeature/` (Stepper, ShippingStep, PaymentStep, ReviewStep)
 - `src/modules/Cart/validation/shipping.schema.ts`, `payment.schema.ts`
 - `src/api/OrdersAPI.ts` usage
@@ -393,17 +430,20 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 **Files**
 - `src/app/[locale]/search/page.tsx`
-- `src/pages/SearchProducts/`
+- `src/views/SearchProducts/`
 - Reuse `ProductsListFeature` with `q` parameter
-- Header search input wired to navigate to `/search?q=...`
+- Header search input wired to navigate to `/search?q=...` on Enter
+- `src/modules/Layout/components/SearchSuggestions/` — client-side typeahead: up to 5 matches, 300 ms debounce, IME-safe (`compositionend`), mousedown-selection navigates to the PDP (see `docs/design/INTERACTION_SPEC.md` §5)
 
 **Acceptance criteria**
 - Typing + submitting in header opens results page.
+- Typeahead shows ≤ 5 suggestions after 300 ms idle; Escape clears and closes; blur closes; selecting a row navigates to the PDP.
 - Empty results show empty state with suggestions.
 - Server-rendered results are crawlable.
 
 **Risks**
-- Debouncing search input requires care so that the URL doesn't update on every keystroke — submit on enter or after 300ms idle.
+- Keystrokes must stay local state — only the submitted query enters the URL.
+- IME composition (Ukrainian input): don't fire the debounced fetch until `compositionend`.
 
 ---
 

@@ -1,8 +1,10 @@
 # PROJECT_SPEC.md — Electronics Store
 
+> **Scope authority:** V1 / V2 / V3 scope is governed by `docs/RELEASE_ROADMAP.md`. If this spec and the roadmap ever disagree on *what ships in which version*, the roadmap wins and this spec must be corrected. This document was reconciled with the roadmap on 2026-07-06.
+
 ## 1. Project Overview
 
-A premium e-commerce web application for an electronics retailer. The site showcases consumer electronics (smartphones, laptops, audio, cameras, accessories, etc.) and supports the full purchase funnel from browsing to order placement and account management.
+A premium e-commerce web application for an electronics retailer (**NovaTech**). The site showcases consumer electronics (smartphones, laptops, audio, cameras, accessories, etc.) and supports the full purchase funnel from browsing to order placement and account management. V1 runs entirely against mock data (fixtures + MSW); payments and auth are mocked.
 
 Built on Next.js + TypeScript, the application prioritizes performance, SEO, accessibility, internationalization, and a polished, brand-forward visual design. The codebase is modular so feature teams can extend it without entangling unrelated concerns.
 
@@ -37,8 +39,7 @@ The implementation is performed in two stages: (1) a separately prepared design 
 | Page              | Route                              | Rendering   | Purpose                                                  |
 | ----------------- | ---------------------------------- | ----------- | -------------------------------------------------------- |
 | Home              | `/`                                | RSC + ISR   | Hero, featured categories, promotions, new arrivals      |
-| Product Listing   | `/products`                        | RSC + URL   | Catalog with filters, sorting, pagination                |
-| Category Listing  | `/categories/[slug]`               | RSC + ISR   | Catalog scoped to a category                             |
+| Product Listing   | `/products`                        | RSC + URL   | Catalog with filters, sorting, pagination; category scoping via `?cat=` filter |
 | Product Details   | `/products/[slug]`                 | RSC + ISR   | Gallery, specs, price, add-to-cart, related              |
 | Search Results    | `/search?q=...`                    | RSC         | Query-based product results                              |
 | Cart              | `/cart`                            | Client      | Review and edit cart                                     |
@@ -52,7 +53,7 @@ The implementation is performed in two stages: (1) a separately prepared design 
 | 404 Not Found     | `not-found.tsx`                    | Server      | Friendly not-found state                                 |
 | Runtime Error     | `error.tsx`                        | Client      | Per-segment error boundary                               |
 
-All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`).
+All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`). There is no bare (un-prefixed) variant; `/` redirects to the default locale (`localePrefix: 'always'`). Dedicated category landing pages (`/categories/[slug]`) are **V2** — V1 scopes the catalog by the `?cat=` filter on `/products`.
 
 ---
 
@@ -65,7 +66,7 @@ All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`
 4. Opens a product, browses gallery, reads specs.
 5. Adds to cart → cart drawer / mini-cart shows confirmation.
 6. Proceeds to checkout.
-7. Registers or logs in (or checks out as guest if enabled in V1.1).
+7. Registers or logs in (checkout requires an account in V1; guest checkout is not planned).
 8. Fills shipping → fills payment → reviews → places order.
 9. Sees confirmation screen with order number.
 
@@ -75,8 +76,8 @@ All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`
 
 ### 5.3 Search
 1. Uses the header search bar.
-2. Sees recent searches + typeahead suggestions (V1.1; V1 may be plain).
-3. Submits → lands on results → opens product.
+2. Sees client-side typeahead suggestions — up to 5 matches, 300 ms debounce, IME-safe (V1).
+3. Submits (Enter) → lands on `/search?q=...` → opens product. Selecting a suggestion navigates straight to the PDP.
 
 ### 5.4 Profile management
 1. Logs in → opens profile.
@@ -98,52 +99,58 @@ All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`
 
 ### 6.1 Catalog
 - Browse all products with pagination (desktop) and infinite-scroll affordance (mobile, optional).
-- Filter by: category, brand, price range, rating, in-stock, attribute facets (e.g. RAM, color).
-- Sort by: price asc/desc, newest, popularity, rating.
+- Filter by: category, brand, price range, rating, in-stock. (Attribute facets such as RAM/color are V2.)
+- Sort by: featured (default), price asc/desc, top rated, newest.
 - Out-of-stock products shown with disabled add-to-cart and "out of stock" badge.
 - Filter and sort state is reflected in the URL (shareable, bookmarkable).
 
 ### 6.2 Product Details (PDP)
-- Image gallery with thumbnails + zoom (or lightbox).
-- Title, short description, full description, structured specs table.
+- Image gallery with thumbnails (placeholder SVG art in V1; zoom/lightbox optional).
+- Title, short description, and Overview / Specifications / In-the-box tabs (structured specs table).
 - Price (with original price + discount % when on sale).
-- Currency formatting per locale.
+- EUR-only pricing, formatted per active locale via `Intl.NumberFormat`.
+- Color swatch selection (local state; carried onto the cart line).
 - Quantity selector + Add to Cart.
 - Stock indicator (in stock / low stock / out of stock).
-- Reviews block (read-only summary in V1; user-submitted reviews in V1.1).
+- Rating aggregate display from fixture data (user-submitted reviews are V2).
 - Related/similar products (4–6 cards).
 - Breadcrumbs.
 - Shareable URL + OG image.
 - JSON-LD Product structured data.
 
 ### 6.3 Cart
+- Cart drawer (right slide-in overlay: focus trap, scroll lock, Escape closes) plus a full cart page.
 - Add, update quantity, remove item.
-- Persist across reloads (localStorage); sync with server when logged in.
-- Show line items, subtotal, estimated shipping, tax, total.
-- Apply promo code field (server-validated; UI present even if mocked).
-- Empty cart state with CTA to "Browse products".
+- Persist across reloads (localStorage, SSR-safe: render empty on server, rehydrate on client).
+- Show line items, subtotal, shipping, total (VAT-included caption).
+- Shipping logic (mock): €9 when cart subtotal < €500, otherwise free.
+- Empty cart state with CTA to "Start shopping".
+- Promo code is **V2** — no promo input is rendered in V1.
 
 ### 6.4 Checkout
-- Stepper: Shipping → Payment → Review → Confirm.
+- Stepper: Shipping → Payment → Review, then the Order Confirmed screen.
 - Address form with Zod validation.
-- Payment form placeholder (Stripe-style UI; integration is mockable).
+- Payment form is a mock card form (validated with Zod; no real payment integration in V1).
+- Declined-payment error path (MSW failure toggle) surfaces a banner inline, not just a toast.
 - Editable order summary on the side.
-- Place order → server returns order ID → redirect to success page.
-- Server errors are surfaced inline, not just as a toast.
+- Place order → mock server returns order ID (`NV-YYYY-NNNN`) → redirect to success page.
+- Cart is cleared after successful placement.
 
 ### 6.5 Auth
-- Register with email + password (Zod-validated).
-- Login with email + password.
-- "Forgot password" link (placeholder route).
-- Logout from header user menu.
-- Session via JWT (mocked) — stored in HttpOnly cookie if a server is present; otherwise localStorage with explicit caveats.
-- Profile pages are route-guarded; unauthenticated users are redirected to `/login?next=...`.
+- Register with email + password + terms acceptance (Zod-validated).
+- Login with email + password (against mock API).
+- "Forgot password" link (placeholder — no flow behind it in V1).
+- Logout from header user menu; clears the session.
+- Session via mocked JWT stored in a cookie set by a small Next.js route handler, so server-side guards can read it via `next/headers` (see `TECHNICAL_ARCHITECTURE.md` §16).
+- Social sign-in (Apple/Google) is **V2** — no social buttons are rendered in V1.
+- Profile and checkout pages are route-guarded; unauthenticated users are redirected to `/login?next=...`.
 
 ### 6.6 Profile
 - View and edit personal info (first name, last name, email, phone).
-- Manage shipping addresses (add, edit default, delete).
+- View + edit the **default shipping address only** (multi-address add/delete CRUD is V2; no "add address" tile in V1).
 - View order history with status badges.
-- View individual order details.
+- View individual order details (items, totals, status, mock tracking).
+- Wishlist and Reorder/"Buy again" are **V2** — no wishlist tab, heart icons, or reorder buttons are rendered in V1.
 
 ### 6.7 i18n
 - Locales at launch: `en`, `uk` (extendable: `ru`, `pl`).
@@ -165,7 +172,7 @@ All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`
 - TTI ≤ 3.5s.
 - CLS ≤ 0.1.
 - Image optimization via `next/image` with explicit width/height.
-- Code-split modules — vendor chunks separated; AntD imports tree-shaken.
+- Code-split modules — vendor chunks separated. No Ant Design in V1 (see `TECHNICAL_ARCHITECTURE.md` §10).
 - RSC for non-interactive content; `'use client'` only where needed.
 
 ### 6.10 States
@@ -208,10 +215,13 @@ All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`
 
 - Default locale: `en`.
 - Supported initially: `en`, `uk`.
-- URL strategy: prefix path with locale (`/en/...`, `/uk/...`).
+- URL strategy: **always** prefix path with locale (`/en/...`, `/uk/...`; `localePrefix: 'always'`). No bare URLs; `/` redirects to `/en`.
+- Locale switch preserves pathname **and** query params.
 - Cookie persistence of selected locale (`NEXT_LOCALE`).
 - All user-facing strings live in `src/i18n/messages/<locale>.json`.
 - Numbers, dates, and currencies are formatted with `Intl.NumberFormat` / `Intl.DateTimeFormat` based on the active locale.
+- Currency is **EUR only** in V1: `en` → `€1,199`; `uk` → `1 199 €`. Multi-currency (UAH) is V2.
+- Money amounts are stored as **integer minor units (cents)** — see `TECHNICAL_ARCHITECTURE.md` §8.
 - Translation keys use dot-namespaced paths (e.g. `cart.empty.title`).
 - Missing keys fall back to the default locale and log a dev warning.
 - RTL not required for V1 (English/Ukrainian are both LTR).
@@ -264,7 +274,7 @@ All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`
 - App-level error boundary via App Router `error.tsx` with a "Try again" CTA.
 - Inline form errors via Zod messages, surfaced under each field.
 - Non-field form errors shown in a banner above the form.
-- Network error toasts (`react-hot-toast` or AntD `notification`) include a retry action where safe.
+- Network error toasts (custom `Toast` primitive from `src/shared/ui/`) include a retry action where safe.
 - 404 via `not-found.tsx` with a search bar + popular categories.
 
 ### 12.3 Empty
@@ -277,10 +287,26 @@ All routes are locale-prefixed: `/<locale>/...` (e.g. `/en/products`, `/uk/cart`
 
 ## 13. Out of Scope (V1)
 
-- Real payment processing (Stripe/PayPal). UI present; integration stubbed.
-- User-submitted reviews and ratings (V1 is read-only summary).
-- Wishlist / Compare.
-- Live chat / support widget.
-- Admin / CMS interfaces.
-- Push notifications.
-- A/B testing infrastructure.
+Full classification lives in `docs/RELEASE_ROADMAP.md` §5. Summary of what V1 does **not** include:
+
+**Deferred to V2** (must be absent from the V1 DOM, not merely disabled):
+- Promo code input + `NOVA10` mock behavior.
+- Wishlist (heart icons on cards/PDP, wishlist account tab).
+- Social sign-in buttons (Apple/Google) and real OAuth.
+- Buy Now shortcut on PDP (V2 optional, after UX validation).
+- Multi-address CRUD ("add address" tile, delete; V1 shows/edits the default address only).
+- Reorder / "Buy again" buttons.
+- Multi-currency (UAH under `uk`); V1 is EUR-only.
+- User-submitted reviews (V1 shows read-only rating aggregates from fixtures).
+- Real product photography (V1 ships placeholder SVG glyphs).
+- Cookie consent + analytics.
+- Forgot-password flow (link renders; no flow behind it).
+- Dedicated category landing pages (`/categories/[slug]`).
+
+**Deferred to V3:**
+- Real payment processing (Stripe/PayPal).
+- Real backend API (V1/V2 run on mocks).
+- Observability (Sentry, Web Vitals reporting).
+
+**Backlog / not planned:**
+- Compare, live chat, admin/CMS, push notifications, A/B testing infrastructure, PWA, RTL, loyalty, gift cards.

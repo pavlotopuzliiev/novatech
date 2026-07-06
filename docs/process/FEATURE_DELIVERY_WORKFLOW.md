@@ -19,7 +19,9 @@ If anything here conflicts with `AGENTS_PLAN.md`, `AGENTS_PLAN.md` wins and this
 
 ## 1. Overview
 
-Every feature moves through the same ordered flow. A step cannot begin until the previous one has produced its output and appended a note to `docs/reviews/REVIEW_LOG.md`.
+> **Two tracks (2026-07-06 simplification).** This document describes the **full ceremony — Track B** — which is mandatory only for high-risk phases: **design system foundation, i18n/routing, auth/session, cart, checkout**. Normal feature phases run **Track A** (defined in `AGENTS_PLAN.md` → Orchestration): implement + co-located tests in one development pass → one combined review (Code Review + Devil's Advocate + i18n checklists in a single report) → QA at the phase boundary. Quality bars — blocker rules, the 3-attempt escalation cap, i18n hard blockers, all-UI-states, theme-token discipline, validation commands — are identical on both tracks; only the number of separate passes and handoffs differs. Any reviewer may escalate a Track A phase to Track B; downgrading Track B requires Architect + QA sign-off.
+
+Every Track B feature moves through the same ordered flow. A step cannot begin until the previous one has produced its output and appended a note to `docs/reviews/REVIEW_LOG.md`.
 
 ```
                        ┌──────────────────────────────────────────────┐

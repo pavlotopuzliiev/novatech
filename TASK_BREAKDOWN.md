@@ -21,7 +21,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-001. Initialize Next.js TypeScript app
 
-**Goal:** Create a new Next.js 14/15 project with TypeScript, App Router, `src/` directory, and ESLint disabled at scaffold (we'll configure manually).
+**Goal:** Create a new Next.js 15+ (latest stable major, pinned) project with TypeScript, App Router, `src/` directory, and ESLint disabled at scaffold (we'll configure manually with flat config in T-003).
 
 **Files to touch**
 - `package.json`, `tsconfig.json`, `next.config.mjs`, `next-env.d.ts`, `.gitignore`
@@ -59,18 +59,18 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ---
 
-### T-003. Configure ESLint
+### T-003. Configure ESLint 9 (flat config)
 
-**Goal:** Lint with Next.js + TS + accessibility + import-order + module-boundary rules.
+**Goal:** Lint with Next.js + TS + accessibility + import-order + module-boundary rules via **ESLint 9 flat config**. No `next lint`, no `.eslintrc.*`.
 
 **Files**
-- `.eslintrc.cjs` extending `next/core-web-vitals`, `plugin:@typescript-eslint/recommended`, `plugin:import/recommended`, `plugin:import/typescript`, `plugin:jsx-a11y/recommended`, `plugin:react/recommended`, `plugin:react-hooks/recommended`, `prettier`.
-- Add `import/no-restricted-paths` rule enforcing module boundaries.
-- Add `no-restricted-imports` blocking `lodash` unless justified.
-- Devdeps: `eslint`, `@typescript-eslint/*`, `eslint-plugin-import`, `eslint-import-resolver-typescript`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-config-prettier`.
+- `eslint.config.mjs` composing: `eslint-config-next` (flat export), `typescript-eslint` recommended, `eslint-plugin-jsx-a11y` recommended, import rules, `eslint-config-prettier` (last).
+- Add `import/no-restricted-paths` (or `no-restricted-imports` patterns) enforcing module boundaries.
+- Forbid: imports from `lodash` and `axios`; any `src/pages/**` path (composition layer is `src/views/`); imports from `docs/design/novatech/_ds/**`.
+- Devdeps: `eslint`, `typescript-eslint`, `eslint-config-next`, `eslint-plugin-import`, `eslint-import-resolver-typescript`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`.
 
 **Expected result**
-- `npm run lint` runs and passes on the scaffold.
+- `npm run lint` (ESLint CLI) runs and passes on the scaffold.
 - Module-boundary rule fires when a test import violates it.
 
 **Validation**
@@ -109,20 +109,55 @@ For tasks that only touch documentation, validation is "renders correctly in a m
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p 3000",
-    "lint": "next lint",
-    "lint:fix": "next lint --fix",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   }
   ```
 
 **Validation**
-- Each script runs (test can no-op until tests exist).
+- Each script runs (test/e2e can no-op until T-045/T-046 land).
 
 **Dependencies:** T-001, T-003, T-004.
+
+---
+
+### T-007. Activate CI pipeline
+
+**Goal:** CI runs the full validation gate on every push. `.github/workflows/ci.yml` already exists at the repo root (created 2026-07-06, self-skipping until `package.json` exists) — this task verifies it goes green once the app scaffold lands.
+
+**Files**
+- `.github/workflows/ci.yml` — jobs: install (npm ci), lint, typecheck, format:check, build, test. No deployment.
+
+**Expected result**
+- Every push runs lint / typecheck / format:check / build / test.
+- CI fails when any gate fails.
+
+**Validation**
+- A push with a deliberate lint error fails CI; reverting it passes.
+
+**Dependencies:** T-005.
+
+---
+
+### T-008. Keep CLAUDE.md in sync
+
+**Goal:** `CLAUDE.md` (created 2026-07-06) is the condensed operational one-pager agents read first. Whenever a rule in the planning docs changes (module boundaries, scripts, scope, stack), update CLAUDE.md in the same change.
+
+**Files**
+- `CLAUDE.md`
+
+**Validation**
+- CLAUDE.md matches the current rules in the detailed docs (spot-check on each phase sign-off).
+
+**Dependencies:** none (maintenance task, ongoing).
 
 ---
 
@@ -287,19 +322,9 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ---
 
-### T-018. Integrate Ant Design SSR registry and ConfigProvider
+### T-018. ~~Integrate Ant Design~~ — REMOVED (2026-07-06 reconciliation)
 
-**Goal:** AntD ready for use, with theme tokens aligned to design.
-
-**Files**
-- Dependencies: `antd`, `@ant-design/nextjs-registry`.
-- `src/styles/AntdProvider.tsx` (or inline in layout) — `<AntdRegistry><ConfigProvider theme={antdToken}>{children}</ConfigProvider></AntdRegistry>`.
-- `src/styles/antdToken.ts` — token mapping from theme.
-
-**Validation**
-- Place an AntD `Select` in a sandbox page; no FOUC.
-
-**Dependencies:** T-013.
+**Ant Design is not part of V1.** No `antd` dependency, no `AntdRegistry`, no `ConfigProvider`, no token mapping. The design uses fully custom primitives (T-014..T-017), native `<select>`s, and a custom Toast/Modal/Drawer. See `TECHNICAL_ARCHITECTURE.md` §10.3. AntD may be reconsidered in V2/V3 only for admin/dashboard/data-table/date-picker/upload surfaces, with Frontend Architect approval. The task number is retained so existing references stay resolvable; there is no work here.
 
 ---
 
@@ -323,20 +348,21 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-021. Install and configure next-intl
 
-**Goal:** Locale-prefixed routing with default-as-needed and middleware.
+**Goal:** Locale-prefixed routing (`localePrefix: 'always'`) with the modern next-intl APIs.
 
 **Files**
 - Dependency: `next-intl`.
-- `src/i18n/config.ts` — locales list, defaultLocale.
-- `src/i18n/routing.ts` — `createSharedPathnamesNavigation`.
+- `src/i18n/routing.ts` — `defineRouting({ locales: ['en', 'uk'], defaultLocale: 'en', localePrefix: 'always' })`.
+- `src/i18n/navigation.ts` — `createNavigation(routing)` → `Link`, `useRouter`, `usePathname`, `redirect`.
 - `src/i18n/request.ts` — `getRequestConfig`.
 - `src/middleware.ts` — `createMiddleware(routing)`; matcher excludes `_next`, `api`, assets.
 - `src/i18n/messages/en.json`, `uk.json` (start with `app.title`).
 - `next.config.mjs` plugin `createNextIntlPlugin`.
 
 **Expected result**
-- `/`, `/en`, `/uk` all resolve.
-- Locale cookie set on switch.
+- `/en` and `/uk` resolve; `/` redirects to `/en`.
+- Locale cookie set on switch; pathname + query params preserved.
+- No deprecated APIs (`createSharedPathnamesNavigation` / `createLocalizedPathnamesNavigation`).
 
 **Validation**
 - `npm run build`; manual visit of `/uk`.
@@ -432,19 +458,17 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ## Phase D — API Layer & Mocks
 
-### T-030. Add Axios + http instance + interceptors
+### T-030. Add typed fetch wrapper (`apiFetch`)
 
-**Goal:** Centralized HTTP client with normalized errors.
+**Goal:** Centralized HTTP client over **native `fetch`** with normalized errors. No Axios — native fetch keeps Next.js server-side caching/ISR/tags working and MSW v2 intercepts it natively (see `TECHNICAL_ARCHITECTURE.md` §5).
 
 **Files**
-- Dependency: `axios`.
-- `src/api/http.ts`
-- `src/api/interceptors/auth.interceptor.ts`
-- `src/api/interceptors/error.interceptor.ts`
+- `src/api/http.ts` — `apiFetch<T>(path, options)`: base URL from validated env, query-param serialization, JSON body handling, auth-cookie attachment (server: `next/headers`; client: `document.cookie`), `next: { revalidate, tags }` pass-through, non-OK → `ApiError`.
+- `src/api/apiError.ts` — `toApiError(res)`, `isApiError(e)`.
 - `src/models/apiError.model.ts`
 
 **Validation**
-- A trivial request to a mock endpoint returns typed data; a 4xx returns a typed `ApiError`.
+- A trivial request to a mock endpoint returns typed data; a 4xx returns a typed `ApiError`; unit tests cover happy + 4xx + network failure (via MSW once T-045 lands).
 
 **Dependencies:** T-006.
 
@@ -452,7 +476,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-031. Create domain models
 
-**Goal:** Type system for the app.
+**Goal:** Type system for the app. `Money.amount` is **integer minor units (euro cents)** — all money math is integer math; formatting divides by 100 only at the display edge (`formatPrice(money, locale)`). `Currency = 'EUR'` in V1.
 
 **Files**
 - `src/models/products.model.ts`
@@ -473,7 +497,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-032. Create API classes
 
-**Goal:** One class per domain.
+**Goal:** One class per domain. When `NEXT_PUBLIC_USE_MOCK_API=true`, each class delegates to the mock data adapter (T-033) instead of the network — call sites never know the difference.
 
 **Files**
 - `src/api/ProductsAPI.ts`
@@ -491,19 +515,19 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ---
 
-### T-033. Add MSW + handlers + fixtures
+### T-033. Add fixtures + mock data adapter + mock session route
 
-**Goal:** Run UI against deterministic mock backend.
+**Goal:** Deterministic mock backend that works in **server components, `generateMetadata`, sitemap generation, and builds** — a data adapter behind the API layer, not a network interceptor (see `TECHNICAL_ARCHITECTURE.md` §15).
 
 **Files**
-- Dev dependency: `msw`.
-- `src/mocks/handlers/*.ts` (products, auth, profile, cart, orders, dataLists)
-- `src/mocks/browser.ts` + `src/mocks/server.ts`
-- `src/api/__mocks__/*.json` (~20 products across 4 categories, 6 brands)
-- Bootstrap MSW in a small client provider mounted in `src/app/[locale]/layout.tsx` and gated on `NEXT_PUBLIC_USE_MOCK_API`.
+- `src/api/__mocks__/*.json` (~20 products across 4 categories, 6 brands, ~3 orders, 1 user)
+- `src/mocks/adapter/*` — same method surface as the API classes; reads fixtures directly; latency simulation (200–800ms, dev only); per-endpoint failure toggles (incl. checkout declined-payment); real pagination/filter/sort over fixtures; deterministic (no `Date.now()`/`Math.random()` in bodies).
+- `src/app/api/session/route.ts` — validates credentials against the fixture user and sets/clears the session cookie (HttpOnly, SameSite=Lax), so `requireAuth()` works in mock mode.
 
 **Validation**
-- Manual: hitting `ProductsAPI.getList()` from a sandbox page returns mocked products.
+- `ProductsAPI.getList()` from a **server component** returns fixture products with `NEXT_PUBLIC_USE_MOCK_API=true`.
+- Failure toggle makes the same call fail deterministically.
+- Mock login sets a cookie the server guard can read.
 
 **Dependencies:** T-032.
 
@@ -532,14 +556,14 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-041. Add persistence middleware
 
-**Goal:** Persist selected slices to localStorage.
+**Goal:** Persist the cart slice to localStorage (SSR-guarded). V1 persists **cart only**.
 
 **Files**
-- `src/store/middleware/persistence.ts` (cart + ui.theme initially)
+- `src/store/middleware/persistence.ts` (cart)
 - Wire into `makeStore`.
 
 **Validation**
-- Toggling `ui.theme` persists across reload.
+- Cart contents persist across reload; no SSR errors (guarded with `typeof window !== 'undefined'`).
 
 **Dependencies:** T-040.
 
@@ -547,17 +571,71 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-042. Add `uiSlice`
 
-**Goal:** Global UI state (drawer, theme placeholder, toast).
+**Goal:** Global UI state: `mobileMenuOpen`, `cartDrawerOpen`, `filterDrawerOpen`, `toast`. (V1 Redux is exactly `auth` + `cart` + `ui` — see `TECHNICAL_ARCHITECTURE.md` §6.1.)
 
 **Files**
 - `src/modules/Layout/store/ui.slice.ts`
 - Register in `rootReducer.ts`.
-- Wire `useDrawer` to read/write `ui.drawerOpen`.
+- Wire `useDrawer` to read/write the drawer flags.
 
 **Validation**
 - Drawer behavior driven by Redux.
 
 **Dependencies:** T-040, T-024.
+
+---
+
+## Phase E2 — Testing Infrastructure
+
+Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestration), so every feature phase ships tests alongside.
+
+### T-045. Set up Vitest + RTL + jest-dom
+
+**Goal:** Unit/component test rig.
+
+**Files**
+- Dev dependencies: `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`.
+- `vitest.config.ts` (jsdom, `@/*` alias, setup file, coverage config)
+- `src/test/setup.ts` (jest-dom matchers, MSW server lifecycle)
+- `src/test/render.tsx` (render helper wrapping ThemeProvider + StoreProvider + NextIntlClientProvider)
+- `src/test/factories.ts` (typed factories reusing `src/api/__mocks__/` fixtures)
+
+**Validation**
+- `npm run test` runs a passing example unit + component test.
+
+**Dependencies:** T-040, T-033.
+
+---
+
+### T-046. Set up MSW v2 for tests
+
+**Goal:** HTTP-level mocking for Vitest (and browser flows where needed). Runtime dev mocking is the adapter (T-033); MSW is the **test** tool.
+
+**Files**
+- Dev dependency: `msw`.
+- `src/mocks/handlers/*.ts` (products, auth, profile, cart, orders, dataLists — reusing the same fixtures as the adapter so responses never drift)
+- `src/mocks/server.ts` (msw/node for Vitest), `src/mocks/browser.ts` (worker, for browser-side test flows)
+
+**Validation**
+- A Vitest test exercises `apiFetch` happy + 4xx + network-failure paths through MSW.
+
+**Dependencies:** T-045, T-030.
+
+---
+
+### T-047. Set up Playwright E2E
+
+**Goal:** E2E rig against the dev server in mock mode.
+
+**Files**
+- Dev dependency: `@playwright/test`.
+- `playwright.config.ts` (chromium project, `webServer` bootting `next dev` with `NEXT_PUBLIC_USE_MOCK_API=true`, `tests/e2e/` folder)
+- `tests/e2e/smoke.spec.ts` (asserts `/en` renders without console errors)
+
+**Validation**
+- `npm run test:e2e` passes the smoke spec locally.
+
+**Dependencies:** T-045.
 
 ---
 
@@ -640,7 +718,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/modules/Home/feature/HomeFeature.tsx`
-- `src/pages/Home/index.tsx`
+- `src/views/Home/index.tsx`
 - `src/app/[locale]/page.tsx` (thin wrapper)
 
 **Validation**
@@ -666,16 +744,19 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ---
 
-### T-061. Build FilterPanel and SortDropdown components
+### T-061. Build FilterPanel, FilterDrawer, ActiveFilterChips, SortDropdown
 
 **Files**
-- `src/modules/Products/components/FilterPanel/`
-- `src/modules/Products/components/SortDropdown/`
+- `src/modules/Products/components/FilterPanel/` (desktop sticky sidebar)
+- `src/modules/Products/components/FilterDrawer/` (mobile bottom sheet: 82% max-height, chip toggles, sticky Clear/Show-results footer with live count, focus trap + Escape + scroll lock)
+- `src/modules/Products/components/ActiveFilterChips/` (dismissible pills + "Clear all")
+- `src/modules/Products/components/SortDropdown/` (native `<select>` — do not replace with a custom listbox)
 
 **Validation**
-- Updating filters updates URL with `router.replace`.
+- Updating filters updates URL with `router.replace` (`scroll: false`); page resets to 1 on filter change.
+- Drawer chips rehydrate from the URL on open.
 
-**Dependencies:** T-015, T-060.
+**Dependencies:** T-015, T-017, T-060.
 
 ---
 
@@ -708,7 +789,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/app/[locale]/products/page.tsx`, `loading.tsx`, `error.tsx`
-- `src/pages/ProductsList/index.tsx`
+- `src/views/ProductsList/index.tsx`
 
 **Validation**
 - Filter changes don't reload page; URL stays canonical.
@@ -773,10 +854,13 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/modules/Products/feature/ProductDetailsFeature.tsx`
-- Add-to-cart dispatches to `cartSlice` (T-080) and opens MiniCart.
+- `src/modules/Products/components/ColorSwatch/` — swatch row (gold ring on selected; hidden when the product has one color); selection is local state and carries onto the cart line.
+- `src/modules/Products/components/ProductTabs/` — Overview / Specifications / In the box (WAI-ARIA tabs pattern, keyboard arrows).
+- Add-to-cart dispatches to `cartSlice` (T-080) and shows the toast confirmation (the drawer does **not** auto-open — see `docs/design/INTERACTION_SPEC.md` §1/§20).
 
 **Validation**
-- Adding to cart updates counter in header.
+- Adding to cart updates counter in header; selected color appears in the cart line payload.
+- Tabs keyboard-navigable with correct ARIA roles.
 
 **Dependencies:** T-070..T-073, T-080.
 
@@ -801,28 +885,28 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 ### T-080. Build cartSlice and cart hooks
 
 **Files**
-- `src/modules/Cart/store/cart.slice.ts` (add, update, remove, clear, applyPromo)
-- `src/modules/Cart/hooks/useCart.ts`, `useCartTotals.ts`
-- `src/modules/Cart/helpers/totals.ts`
+- `src/modules/Cart/store/cart.slice.ts` (add, update, remove, clear — lines keyed by `{productId, color}`; **no promo code in V1**)
+- `src/modules/Cart/hooks/useCart.ts`, `useCartTotals.ts` (memoized selectors — totals derived, never stored)
+- `src/modules/Cart/helpers/totals.ts` — pure **integer minor-unit** math; shipping: 900 cents when subtotal < 50000 cents, else free.
 
 **Validation**
-- Unit test totals math.
+- Unit test totals math (line totals, subtotal, shipping threshold boundary at exactly €500, decrement-to-zero removal).
 
 **Dependencies:** T-040, T-041.
 
 ---
 
-### T-081. Build CartLine, CartSummary, MiniCart
+### T-081. Build CartLine, CartSummary, CartDrawer
 
 **Files**
 - `src/modules/Cart/components/CartLine/`
-- `src/modules/Cart/components/CartSummary/`
-- `src/modules/Cart/components/MiniCart/`
+- `src/modules/Cart/components/CartSummary/` (no promo input in V1)
+- `src/modules/Cart/components/CartDrawer/` — right slide-in overlay (400px desktop / full-width mobile): focus trap, Escape closes, scroll lock, focus returns to trigger; empty-state variant.
 
 **Validation**
-- Qty stepper accessible; remove button keyboard reachable.
+- Qty stepper accessible; remove button keyboard reachable; drawer a11y (dialog role, focus trap) passes axe.
 
-**Dependencies:** T-014, T-016, T-080.
+**Dependencies:** T-014, T-016, T-017, T-080.
 
 ---
 
@@ -830,7 +914,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/modules/Cart/feature/CartFeature.tsx`
-- `src/pages/Cart/index.tsx`
+- `src/views/Cart/index.tsx`
 - `src/app/[locale]/cart/page.tsx`
 - Empty/loading/error states.
 
@@ -847,12 +931,13 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/modules/Auth/store/auth.slice.ts`
-- Async thunks: `login`, `register`, `logout`, `loadSession`.
+- Async thunks: `login`, `register`, `logout`, `loadSession` — login/register/logout go through the `/api/session` route handler (T-033) so the session cookie is set/cleared server-side.
 
 **Validation**
 - 401 from API logs the user out automatically.
+- After mock login, `requireAuth()` (server-side) sees the session cookie.
 
-**Dependencies:** T-032, T-040.
+**Dependencies:** T-032, T-033, T-040.
 
 ---
 
@@ -874,7 +959,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/app/[locale]/login/page.tsx`, `register/page.tsx`
-- `src/pages/Login/`, `Register/`
+- `src/views/Login/`, `Register/`
 - `UserMenu` shows login or user name + logout.
 
 **Validation**
@@ -886,15 +971,17 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ## Phase K — Profile
 
-### T-100. Build profileSlice and address management
+### T-100. Build profile feature (hooks-based — no Redux slice)
 
 **Files**
-- `src/modules/Profile/store/profile.slice.ts`
+- `src/modules/Profile/hooks/useProfile.ts` — fetches via `ProfileAPI`, mutates, refetches; profile data is server/API state, not Redux (see `TECHNICAL_ARCHITECTURE.md` §6.1).
 - `src/modules/Profile/validation/profile.schema.ts`, `address.schema.ts`
 - `src/modules/Profile/feature/ProfileFeature.tsx`
 
+**Scope guard (V1):** view + edit the **default address only**. No add/delete, no "add address" tile, no Wishlist tab (all V2 — `docs/RELEASE_ROADMAP.md` §6.5).
+
 **Validation**
-- Edit + save flows; optimistic UI corrected by server response.
+- Edit + save flows; server response is authoritative after save.
 
 **Dependencies:** T-090, T-032.
 
@@ -905,7 +992,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 **Files**
 - `src/app/[locale]/profile/layout.tsx` calls `requireAuth()`.
 - `src/app/[locale]/profile/page.tsx`
-- `src/pages/Profile/index.tsx`
+- `src/views/Profile/index.tsx`
 
 **Validation**
 - Unauthenticated visits redirect to `/login?next=/profile`.
@@ -919,10 +1006,10 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 **Files**
 - `src/modules/Profile/feature/OrdersListFeature.tsx`
 - `src/app/[locale]/profile/orders/page.tsx`
-- `src/pages/ProfileOrders/index.tsx`
+- `src/views/ProfileOrders/index.tsx`
 
 **Validation**
-- Status badges localized; empty state with CTA.
+- Status badges localized; empty state with CTA; **no Reorder/"Buy again" button** (V2).
 
 **Dependencies:** T-101.
 
@@ -933,7 +1020,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 **Files**
 - `src/modules/Profile/feature/OrderDetailFeature.tsx`
 - `src/app/[locale]/profile/orders/[id]/page.tsx`
-- `src/pages/ProfileOrderDetail/index.tsx`
+- `src/views/ProfileOrderDetail/index.tsx`
 
 **Validation**
 - 404 for unknown order id; tracking number rendered if present.
@@ -962,7 +1049,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 **Files**
 - `src/app/[locale]/checkout/page.tsx` (auth-guarded)
 - `src/app/[locale]/checkout/success/[orderId]/page.tsx`
-- `src/pages/Checkout/index.tsx`
+- `src/views/Checkout/index.tsx`
 
 **Validation**
 - Place order → success route → order appears in `/profile/orders`.
@@ -977,7 +1064,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/app/[locale]/search/page.tsx`
-- `src/pages/SearchProducts/index.tsx`
+- `src/views/SearchProducts/index.tsx`
 
 **Validation**
 - Empty results state shows suggestions; URL canonical.
@@ -995,6 +1082,24 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 - Manual keyboard test.
 
 **Dependencies:** T-120.
+
+---
+
+### T-122. Build search typeahead suggestions
+
+**Goal:** Client-side typeahead in the header search (V1 scope — `docs/RELEASE_ROADMAP.md` §1.2, `docs/design/INTERACTION_SPEC.md` §5).
+
+**Files**
+- `src/modules/Layout/components/SearchSuggestions/` — dropdown of up to 5 matches (product tile, name, category, price).
+- Debounce 300 ms idle before matching; IME-safe (wait for `compositionend`).
+- Keystrokes stay in local state — never in URL or Redux.
+- `onMouseDown` selection navigates to the PDP and clears the query; blur closes; Escape clears + closes.
+
+**Validation**
+- Component test: suggestions appear after debounce, not per keystroke; blur hides; mousedown navigates.
+- E2E: type → suggestions → click → PDP.
+
+**Dependencies:** T-121, T-033.
 
 ---
 
@@ -1017,7 +1122,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `src/lib/seo.ts` — `productJsonLd()`, `breadcrumbJsonLd()`.
-- Embed `<script type="application/ld+json">` in PDP and category pages.
+- Embed `<script type="application/ld+json">` in PDP and listing pages.
 
 **Validation**
 - Validate at https://search.google.com/test/rich-results.
@@ -1105,16 +1210,18 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ---
 
-## Dependencies summary (Mermaid)
+## Dependencies summary
 
 ```
 T-001 → T-002, T-003, T-004, T-005, T-010, T-020, T-031
-T-010 → T-011 → T-012 → T-013 → T-014 → {T-015, T-016, T-017, T-018}
+T-005 → T-007 (CI)
+T-010 → T-011 → T-012 → T-013 → T-014 → {T-015, T-016, T-017}   (T-018 removed — no AntD in V1)
 T-013 → T-021 → T-022 → T-040 → T-041 → T-042
-T-006 → T-030 → T-032; T-031 → T-032; T-032 → T-033
+T-006 → T-030 → T-032; T-031 → T-032; T-032 → T-033 (adapter + fixtures + session route)
+T-033/T-040 → T-045 (Vitest/RTL) → T-046 (MSW for tests), T-047 (Playwright)
 T-016/T-014/T-021 → T-023 → T-024, T-025 → T-026
 T-026 → Home tasks (T-050..T-055)
-T-050 → Listing (T-060..T-064) → Search (T-120, T-121)
+T-050 → Listing (T-060..T-064) → Search (T-120, T-121, T-122)
 T-050 → PDP (T-070..T-075)
 T-080 → Cart (T-081, T-082) → Checkout (T-110, T-111)
 T-090 → Profile (T-100..T-103)

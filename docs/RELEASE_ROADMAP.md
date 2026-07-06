@@ -63,7 +63,7 @@ Ship a **complete, browsable, purchasable-on-mocks NovaTech store** in EN + UA, 
 - Header (sticky, blur, cart badge), mobile header (hamburger + drawer), footer, toast notifications.
 - Design system primitives (Button, Input, Select, Checkbox, Radio, Chip, Badge, Skeleton, RangeSlider, QuantityStepper, Rating, Card, Tooltip, Modal, Drawer) — every state fully implemented.
 - Placeholder product art (SVG glyphs by category, from prototype's `art()` function) — real photography deferred to V2.
-- MSW mock API with fixture data (~20 products, ~3 orders, 1 user), latency simulation, failure-rate toggles.
+- Mock API via the fixture-reading data adapter (~20 products, ~3 orders, 1 user), latency simulation, failure toggles; MSW v2 for tests (`TECHNICAL_ARCHITECTURE.md` §15).
 - Baseline SEO: per-page metadata, canonical, Open Graph, Twitter Card, `sitemap.xml`, `robots.txt`, Product JSON-LD on PDP, BreadcrumbList JSON-LD on listing pages, locale alternates.
 - Baseline performance: LCP ≤ 2.5s, TTI ≤ 3.5s, CLS ≤ 0.1 (mobile 4G simulated). Bundle budgets: initial JS ≤ 200 KB gz on Home, ≤ 250 KB gz on PDP.
 - Baseline a11y: WCAG 2.1 AA, keyboard navigation, focus trap in overlays, ARIA on icon-only buttons, contrast ≥ 4.5:1, skip-to-content link, `prefers-reduced-motion` honored across drawers/toasts/skeletons.
@@ -92,13 +92,14 @@ Ship a **complete, browsable, purchasable-on-mocks NovaTech store** in EN + UA, 
 ### 1.4 Dependencies
 - Design handoff docs finalized (`docs/design/*.md`) — done.
 - Approval of the AGENTS_PLAN handoff/blocker rules — done.
-- Node ≥ 20, Next.js 14/15 + App Router + TypeScript strict.
+- Node ≥ 20, Next.js 15+ (latest stable major, pinned) + App Router + TypeScript strict.
 - next-intl for i18n (per `TECHNICAL_ARCHITECTURE.md`).
 - styled-components with SWC + SSR registry.
 - Redux Toolkit + react-redux.
 - Zod + react-hook-form + `@hookform/resolvers`.
-- Axios with interceptors.
-- MSW for mocking.
+- Typed fetch wrapper (`apiFetch`) — no Axios (native fetch keeps Next.js caching/ISR working; see `TECHNICAL_ARCHITECTURE.md` §5).
+- Mock data adapter + fixtures for runtime mocking; MSW v2 for tests (see `TECHNICAL_ARCHITECTURE.md` §15).
+- No Ant Design in V1 (custom `shared/ui` primitives only; see `TECHNICAL_ARCHITECTURE.md` §10.3).
 - Playwright + Vitest + RTL.
 - Google Fonts CDN (Manrope + Inter with Cyrillic subsets).
 - `lucide-react` for iconography.
@@ -123,7 +124,7 @@ Ship a **complete, browsable, purchasable-on-mocks NovaTech store** in EN + UA, 
 4. **Locale-length drift**: Ukrainian strings are typically 15–30% longer than English. **Mitigation**: responsive QA in both locales at Phase 16; layouts must not clip.
 5. **`localStorage` on SSR**: writes/reads must be guarded. **Mitigation**: covered in `TECHNICAL_ARCHITECTURE.md` §6.2 (persistence middleware) — enforce in code review.
 6. **Redux + RSC boundary discipline**: an accidental use of a client-only hook inside a server component crashes the build. **Mitigation**: strict `'use client'` conventions per module.
-7. **MSW bootstrap timing** in the App Router: if MSW is not ready when the first API call fires, requests miss the mock. **Mitigation**: an `MswProvider` that suspends children until ready in dev.
+7. ~~**MSW bootstrap timing** in the App Router~~ — **resolved 2026-07-06** by the mock-strategy change: runtime mocking is a data adapter behind the API layer (no service worker to bootstrap; works in RSC/build); MSW is used only in tests (`TECHNICAL_ARCHITECTURE.md` §15).
 
 ### 1.8 Acceptance criteria (V1 "done")
 - All 17 phases in `IMPLEMENTATION_PLAN.md` completed and signed off by QA/Review Agent per `AGENTS_PLAN.md`.
@@ -203,7 +204,7 @@ Ship a version that can be pointed at real customers: real payment, real backend
 
 ### 3.2 Included features
 - **Real Stripe integration**: Stripe Elements or Payment Element on the Payment step; 3DS support; webhooks for order confirmation; test-mode → live-mode toggle.
-- **Real backend API**: replace MSW with the production BFF/API; Axios `baseURL` from env; MSW retained only for tests.
+- **Real backend API**: switch `NEXT_PUBLIC_USE_MOCK_API=false` so the API layer hits the production BFF/API via `apiFetch` (base URL from env); the mock adapter and MSW are retained only for tests.
 - **Advanced observability**: Sentry for JS errors + performance; Web Vitals reporting via `next/web-vitals`; server-side logging pipeline.
 - **Advanced performance**: PPR (Partial Pre-Rendering) where beneficial; ISR tuning for product/category pages; edge deployment; Lighthouse ≥ 95 targets.
 - **Contract testing**: schemathesis / Pact against the real backend schema.
@@ -333,7 +334,7 @@ Legend:
 | 49 | Cart drawer (right-slide) | **V1** | Med | See #14. |
 | 50 | Placeholder product art (SVG glyphs) | **V1** | Trivial | Ship as-is until photography arrives. |
 | 51 | Real product photography | **V2** | Med | Needs asset pipeline + CDN. |
-| 52 | MSW mock API | **V1** | Med | Latency + failure toggles. |
+| 52 | Mock API (fixture adapter; MSW for tests) | **V1** | Med | Latency + failure toggles. |
 | 53 | Real backend API integration | **V3** | High | Contract tests. |
 | 54 | Real Stripe integration | **V3** | High | 3DS, webhooks, PCI. |
 | 55 | Cookie consent banner | **V2** | Low | Compliance. |
@@ -410,7 +411,7 @@ Wishlist sharing, gift cards, loyalty, compare, bundles, PWA, push notifications
 
 **Ship V1 as defined in §1 as fast as possible.** Everything V1 needs already exists in the current planning + design docs; there is no discovery work remaining. The path is:
 
-1. **Approve this roadmap** (or amend and re-approve). Once approved, `PROJECT_SPEC.md` §6.5, §6.6, §6.7 should be updated to reflect the V1-removed set (social sign-in, Buy Now, Wishlist, add-address, promo code, Reorder). That is a follow-up doc change, not a change to the docs *yet* — you already asked me to not touch them.
+1. **Approve this roadmap** (or amend and re-approve). ✅ **Done 2026-07-06** — `PROJECT_SPEC.md` has been reconciled with this roadmap (V1-removed set reflected in §6 and §13; this roadmap is named as the scope authority in the spec's header).
 2. **Begin Phase 1 of `IMPLEMENTATION_PLAN.md`** — scaffold Next.js + TS + tooling. The Frontend Architect Agent runs Phases 1–2, then hands off to Design System Agent (Phase 3) and i18n Agent (Phase 5) working in parallel with API/Data Agent (Phase 6) and Store Agent (Phase 7).
 3. **Front-load the Testing Agent's setup** so unit + RTL + Playwright rigs exist by the time the first Feature Module Agent starts on Home (Phase 8). Every feature phase should ship its own tests alongside; there is no "we'll add tests later" mode.
 4. **Enforce the V1-removed list at the code level** by not rendering the removed affordances at all (`Wishlist heart`, `Wishlist tab`, `Buy Now`, `add-address tile`, `social sign-in buttons`, `promo code input`, `Reorder button`). This is a Devil's Advocate hard check — resurrecting these should require the roadmap to change, not a component tweak.

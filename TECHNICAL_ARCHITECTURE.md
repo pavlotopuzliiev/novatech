@@ -2,20 +2,20 @@
 
 ## 1. Recommended Next.js Routing Approach — App Router
 
-**Decision: Next.js App Router (Next.js 14/15).**
+**Decision: Next.js App Router (Next.js 15+, latest stable major, pinned in `package.json`).**
 
 ### Why App Router
 - **SEO-first** — Native Metadata API, streaming SSR, and React Server Components produce fully rendered HTML. Critical for product pages where crawlable content + structured data drive discovery.
 - **Built-in special files** — `loading.tsx`, `error.tsx`, `not-found.tsx`, `layout.tsx` directly map to the spec's required loading / error / empty / layout patterns. No bespoke wrapper components needed.
 - **i18n routing** — Middleware-driven locale routing pairs cleanly with `next-intl` and works on both server and client components.
-- **Performance** — RSC reduces JS shipped to the client. Redux, styled-components, and AntD are isolated to client-component boundaries where interactivity is actually needed.
-- **Modern data fetching** — `fetch` with built-in caching, revalidation, and tag-based invalidation removes the SWR/RTKQ boilerplate for read paths. RTK still used for client-side mutations + global UI state.
+- **Performance** — RSC reduces JS shipped to the client. Redux and styled-components are isolated to client-component boundaries where interactivity is actually needed.
+- **Modern data fetching** — native `fetch` with built-in caching, revalidation, and tag-based invalidation removes the SWR/RTKQ boilerplate for read paths (and is why the API layer wraps `fetch`, not Axios — see §5). RTK still used for client-side mutations + global UI state.
 - **Future-proof** — All new Next.js features (Partial Pre-Rendering, Server Actions) ship to App Router first.
 
 ### Trade-offs and how we handle them
-- **styled-components SSR** — Needs a `StyledComponentsRegistry` server component to flush styles during streaming. Documented in §10.
+- **styled-components SSR** — Needs a `StyledComponentsRegistry` server component to flush styles during streaming. Documented in §10. Note: styled-components is in maintenance mode and is client-only (every styled component forces `'use client'`); it is kept as a deliberate stack decision for V1 — see `docs/OPTIMIZATION_REPORT.md` for the trade-off record.
 - **Redux + RSC** — Store provider must live in a `'use client'` component mounted under the root layout. Documented in §6.
-- **Ant Design** — Requires `AntdRegistry` from `@ant-design/nextjs-registry` to avoid FOUC on SSR. Documented in §10.
+- **No Ant Design in V1** — the design requires fully custom NovaTech primitives (`src/shared/ui/`), native `<select>`s, and a custom Toast/Modal/Drawer; AntD would add bundle weight, an SSR registry, and token-mapping for no remaining use case. Reconsider only in V2/V3 if admin/dashboard/data-table/date-picker/upload surfaces appear (Architect approval required).
 
 ### Pages Router considered and rejected
 - Pages Router still works but has weaker built-in support for the loading/error/not-found patterns the spec requires.
@@ -33,7 +33,7 @@ The provided structure is a React/Vite-style layout with `App.tsx`, `index.tsx`,
 | `App.tsx`     | Removed. `src/app/layout.tsx` is the root layout; providers live there.                                                       |
 | `index.tsx`   | Removed. Next.js handles bootstrap and hydration.                                                                             |
 | `router/`     | Kept as **route constants and helpers** (`src/router/routes.ts`). Actual routing is the `src/app/` file-system tree.          |
-| `pages/`      | Kept as **page-level composition components** (not Next.js routing). Each `src/app/<segment>/page.tsx` is a thin wrapper that imports the matching composition from `src/pages/`. This preserves the requested modular separation while keeping `src/app/` as a routing-only tree. |
+| `pages/`      | **Renamed to `src/views/`** — page-level composition components (not Next.js routing). Each `src/app/<segment>/page.tsx` is a thin wrapper that imports the matching composition from `src/views/`. ⚠️ The name `src/pages/` is forbidden: Next.js would treat it as a **Pages Router** directory alongside `src/app/`, silently exposing provider-less routes (e.g. `/Cart`) and breaking the build on barrel files. |
 | New: `src/app/`      | Next.js App Router routing tree (created).                                                                            |
 | New: `src/i18n/`     | next-intl configuration, messages.                                                                                    |
 | New: `src/styles/`   | GlobalStyle, theme, styled-components SSR registry.                                                                   |
@@ -66,7 +66,6 @@ electronics-store/
 │   │       │   ├── loading.tsx
 │   │       │   ├── error.tsx
 │   │       │   └── [slug]/page.tsx         # PDP     (<ProductPage/>)
-│   │       ├── categories/[slug]/page.tsx
 │   │       ├── search/page.tsx
 │   │       ├── cart/page.tsx
 │   │       ├── checkout/
@@ -81,11 +80,8 @@ electronics-store/
 │   │               ├── page.tsx
 │   │               └── [id]/page.tsx
 │   │
-│   ├── api/                                # API LAYER (Axios)
-│   │   ├── http.ts                         # configured axios instance
-│   │   ├── interceptors/
-│   │   │   ├── auth.interceptor.ts
-│   │   │   └── error.interceptor.ts
+│   ├── api/                                # API LAYER (typed fetch wrapper)
+│   │   ├── http.ts                         # apiFetch — thin typed wrapper over native fetch
 │   │   ├── AuthAPI.ts
 │   │   ├── ProductsAPI.ts
 │   │   ├── ProfileAPI.ts
@@ -127,8 +123,7 @@ electronics-store/
 │   │   │   ├── components/
 │   │   │   ├── feature/                    # CategoriesNav, BrandsFilter
 │   │   │   ├── helpers/
-│   │   │   ├── hooks/                      # useCategories, useBrands
-│   │   │   ├── store/
+│   │   │   ├── hooks/                      # useCategories, useBrands (no Redux slice — RSC props/fetch)
 │   │   │   └── index.ts
 │   │   ├── Home/
 │   │   │   ├── components/                 # Hero, FeaturedCategories, PromoBanner
@@ -141,6 +136,7 @@ electronics-store/
 │   │   │   ├── feature/                    # AppShell
 │   │   │   ├── helpers/
 │   │   │   ├── hooks/                      # useScrollDirection, useDrawer
+│   │   │   ├── store/                      # ui slice (drawers, toast)
 │   │   │   └── index.ts
 │   │   ├── PagesCommon/
 │   │   │   ├── components/                 # Breadcrumbs, PageHeader, EmptyState, ErrorState
@@ -152,21 +148,20 @@ electronics-store/
 │   │   │   ├── components/                 # ProductCard, ProductGallery, SpecsTable, PriceTag
 │   │   │   ├── feature/                    # ProductsListFeature, ProductDetailsFeature, FiltersFeature
 │   │   │   ├── helpers/
-│   │   │   ├── hooks/                      # useProductFilters, useProductSort
-│   │   │   ├── store/                      # filters slice (URL-synced)
+│   │   │   ├── hooks/                      # useProductFilters (URL is the source of truth — no slice)
 │   │   │   └── index.ts
 │   │   └── Profile/
 │   │       ├── components/
 │   │       ├── feature/                    # ProfileFeature, OrdersListFeature, OrderDetailFeature
 │   │       ├── helpers/
-│   │       ├── hooks/
-│   │       ├── store/
+│   │       ├── hooks/                      # server/API data via hooks — no Redux slice
 │   │       ├── validation/
 │   │       └── index.ts
 │   │
-│   ├── pages/                              # PAGE-LEVEL COMPOSITION COMPONENTS
+│   ├── views/                              # PAGE-LEVEL COMPOSITION COMPONENTS
+│   │   │                                   # (NOT src/pages/ — that would activate the Pages Router)
 │   │   ├── Cart/
-│   │   │   └── index.tsx                   # <CartPage/> — composes Cart module pieces
+│   │   │   └── index.tsx                   # <CartView/> — composes Cart module pieces
 │   │   ├── Checkout/
 │   │   ├── Home/
 │   │   ├── Login/
@@ -221,21 +216,31 @@ electronics-store/
 │   │   ├── logger.ts
 │   │   └── seo.ts                          # metadata helpers
 │   │
-│   ├── mocks/                              # MSW handlers
-│   │   ├── handlers/
-│   │   ├── browser.ts
-│   │   └── server.ts
+│   ├── mocks/                              # MOCK LAYER (see §15)
+│   │   ├── adapter/                        # mock data adapter — direct fixture reads (works in RSC/build)
+│   │   ├── handlers/                       # MSW request handlers (tests + browser flows)
+│   │   ├── browser.ts                      # MSW browser worker (tests / optional dev)
+│   │   └── server.ts                       # MSW node server (Vitest)
 │   │
-│   └── middleware.ts                       # next-intl + auth middleware
+│   ├── test/                               # test utilities (render helpers, factories, setup)
+│   │
+│   └── middleware.ts                       # next-intl locale middleware
 │
+├── tests/
+│   └── e2e/                                # Playwright E2E specs
+├── .github/
+│   └── workflows/ci.yml                    # CI: lint, typecheck, format:check, build, test
 ├── .editorconfig
 ├── .env.example
-├── .eslintrc.cjs
 ├── .gitignore
 ├── .prettierrc
 ├── .prettierignore
+├── CLAUDE.md                               # condensed operational rules for agents (read first)
+├── eslint.config.mjs                       # ESLint 9 flat config
 ├── next.config.mjs
 ├── package.json
+├── playwright.config.ts
+├── vitest.config.ts
 ├── README.md
 ├── tsconfig.json
 └── PROJECT_SPEC.md (and other planning docs)
@@ -249,7 +254,7 @@ electronics-store/
 | ------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `Auth`        | Sign in, register, session lifecycle, route guards                                        | `LoginFeature`, `RegisterFeature`, `authSlice`, `useAuth`   |
 | `Cart`        | Cart state, add/remove/update items, totals, persistence, checkout                        | `CartFeature`, `MiniCart`, `CheckoutFeature`, `cartSlice`   |
-| `DataLists`   | Categories, brands, attribute facets, lookup data                                         | `useCategories`, `useBrands`, `dataListsSlice`              |
+| `DataLists`   | Categories, brands, lookup data (server-fetched; no Redux slice)                          | `useCategories`, `useBrands`                                |
 | `Home`        | Hero, featured categories, promotions, new arrivals                                       | `HomeFeature`                                               |
 | `Layout`      | Header, footer, drawer, language switcher, user menu, AppShell                            | `AppShell`, `Header`, `Footer`                              |
 | `PagesCommon` | Breadcrumbs, PageHeader, EmptyState, ErrorState — UI shared across page templates          | `Breadcrumbs`, `EmptyState`, `ErrorState`                   |
@@ -259,43 +264,72 @@ electronics-store/
 **Rules:**
 - A module's `index.ts` is the only allowed import surface for the rest of the app.
 - Cross-module reach-arounds (e.g. `modules/Cart/components/...` from `modules/Products`) are forbidden by ESLint rules.
-- Page composition components in `src/pages/` may import from multiple modules' barrels. Modules must not import from `src/pages/`.
+- Page composition components in `src/views/` may import from multiple modules' barrels. Modules must not import from `src/views/`.
 
 ---
 
 ## 5. API Layer Architecture
 
-### 5.1 Axios instance — `src/api/http.ts`
+**Decision: a thin typed wrapper over native `fetch` — no Axios.**
+
+Why not Axios in an App Router project:
+- Next.js instruments only native `fetch` for its server-side caching, ISR revalidation, and tag-based invalidation. Axios calls bypass all of it, which would silently void the "RSC + ISR" rendering strategy in `PROJECT_SPEC.md` §4.
+- MSW v2 intercepts `fetch` natively in both browser and Node.
+- One less runtime dependency (~30KB) against a 200KB initial-JS budget.
+- Interceptor behavior (auth header, error normalization) is ~40 lines of plain code inside the wrapper.
+
+### 5.1 Typed fetch wrapper — `src/api/http.ts`
 ```ts
-import axios from 'axios';
 import { env } from '@/lib/env';
-import { attachAuth } from './interceptors/auth.interceptor';
-import { normalizeError } from './interceptors/error.interceptor';
+import { toApiError } from './apiError';
 
-export const http = axios.create({
-  baseURL: env.NEXT_PUBLIC_API_URL,
-  timeout: 15_000,
-  withCredentials: true,
-});
+interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
+  params?: Record<string, string | number | boolean | string[] | undefined>;
+  body?: unknown;                    // JSON-serialized automatically
+  next?: NextFetchRequestConfig;     // revalidate / tags — passed straight to fetch
+}
 
-http.interceptors.request.use(attachAuth);
-http.interceptors.response.use((res) => res, normalizeError);
+export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  const url = buildUrl(env.NEXT_PUBLIC_API_URL, path, options.params);
+  const headers = new Headers(options.headers);
+  headers.set('Content-Type', 'application/json');
+  await attachAuth(headers); // reads cookie: next/headers on server, document.cookie on client
+
+  const res = await fetch(url, {
+    ...options,
+    headers,
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+  });
+  if (!res.ok) throw await toApiError(res); // normalized ApiError (§5.3)
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+}
 ```
+- Server components pass `next: { revalidate, tags }` through for ISR/tag invalidation.
+- Timeouts via `AbortSignal.timeout(15_000)` where needed.
+- Auth attachment and error normalization live inside the wrapper — the "interceptor" concept survives, just without Axios.
 
 ### 5.2 API classes
-Each domain owns a static class. Methods return typed promises. No fetch logic anywhere outside `src/api/`.
+Each domain owns a static class. Methods return typed promises. No fetch logic anywhere outside `src/api/`. When `NEXT_PUBLIC_USE_MOCK_API=true`, API classes delegate to the mock data adapter instead of the network (see §15) — call sites never know the difference.
 
 ```ts
 // src/api/ProductsAPI.ts
+import { apiFetch } from './http';
+import { mockAdapter } from '@/mocks/adapter';
+
+const useMock = env.NEXT_PUBLIC_USE_MOCK_API;
+
 export class ProductsAPI {
   static getList(params: ProductListParams) {
-    return http.get<Paginated<Product>>('/products', { params }).then((r) => r.data);
+    if (useMock) return mockAdapter.products.getList(params);
+    return apiFetch<Paginated<Product>>('/products', { params, next: { revalidate: 60 } });
   }
   static getBySlug(slug: string) {
-    return http.get<Product>(`/products/${slug}`).then((r) => r.data);
+    if (useMock) return mockAdapter.products.getBySlug(slug);
+    return apiFetch<Product>(`/products/${slug}`, { next: { revalidate: 60 } });
   }
   static getRelated(id: string) {
-    return http.get<Product[]>(`/products/${id}/related`).then((r) => r.data);
+    if (useMock) return mockAdapter.products.getRelated(id);
+    return apiFetch<Product[]>(`/products/${id}/related`);
   }
 }
 ```
@@ -314,26 +348,29 @@ export interface ApiError {
 Consumers can do `try { await ProductsAPI.getList(...) } catch (e) { if (isApiError(e)) ... }`.
 
 ### 5.4 Server vs Client usage
-- **Server components**: call API classes directly inside `page.tsx` / route handlers. Auth token is read from cookies via Next headers.
-- **Client components**: call via Redux thunks or directly when not needing global state.
+- **Server components**: call API classes directly inside `page.tsx` / route handlers. Auth token is read from cookies via `next/headers`.
+- **Client components**: call via Redux thunks or feature hooks — never directly from visual components.
 
 ### 5.5 Caching
-- Server-side: rely on Next.js `fetch` cache primitives where possible; for Axios responses, set `Cache-Control` via response headers from backend.
-- Client-side: Redux holds reference data; no client-side request cache unless we add RTK Query later.
+- Server-side: Next.js `fetch` cache primitives (`revalidate`, `tags`) passed through `apiFetch` — this works because the wrapper uses native `fetch`.
+- Client-side: no client-side request cache in V1; add RTK Query later only if a real need appears.
 
 ---
 
 ## 6. Redux Store Structure
 
-### 6.1 Slices
+### 6.1 Slices — V1 has exactly three
+
 | Slice         | Owner module     | Contents                                                                                          |
 | ------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
-| `auth`        | `Auth`           | `{ user, token, status, error }`                                                                  |
-| `cart`        | `Cart`           | `{ items, totals, status, lastSyncedAt }`                                                         |
-| `ui`          | `Layout`         | `{ drawerOpen, headerSticky, theme: 'light' \| 'dark', toast: ToastState }`                       |
-| `productsFilters` | `Products`   | `{ category, brands, priceMin, priceMax, attributes, sort, page }` — URL-synced                   |
-| `dataLists`   | `DataLists`      | `{ categories, brands, attributes, status }`                                                      |
-| `profile`     | `Profile`        | `{ profile, addresses, orders, ordersStatus }`                                                    |
+| `auth`        | `Auth`           | `{ user, status, error }` — session cookie is the token carrier (§16)                             |
+| `cart`        | `Cart`           | `{ items, status }` — totals are **derived** via memoized selectors, not stored                   |
+| `ui`          | `Layout`         | `{ mobileMenuOpen, cartDrawerOpen, filterDrawerOpen, toast: ToastState }`                         |
+
+**Deliberately not Redux slices** (removed in the 2026-07-06 reconciliation — do not reintroduce without a Devil's Advocate-reviewed justification):
+- ~~`productsFilters`~~ — filters/sort/search/pagination live in the **URL** (§7); components read them via `useProductFilters()`. No Redux mirror in V1.
+- ~~`dataLists`~~ — categories/brands are server-fetched reference data, passed as RSC props (or fetched in a feature hook where a client component needs them).
+- ~~`profile`~~ — profile info, addresses, and orders are server/API data: fetched by the route's server component or a feature hook, mutated via API calls, refetched on change. They are not cross-page client state.
 
 ### 6.2 Store wiring
 ```
@@ -342,7 +379,7 @@ src/store/
 ├── rootReducer.ts            # combineReducers — slices imported from modules
 ├── hooks.ts                  # typed useAppDispatch, useAppSelector
 ├── middleware/
-│   ├── persistence.ts        # localStorage persistence for cart, ui.theme
+│   ├── persistence.ts        # localStorage persistence for cart (SSR-guarded)
 │   └── logger.ts             # dev-only
 └── providers/
     └── StoreProvider.tsx     # 'use client' — used in src/app/[locale]/layout.tsx
@@ -368,17 +405,19 @@ A `makeStore()` factory is preferred over a singleton so the store is per-reques
 
 ## 7. When to Use Redux vs Local State vs URL State vs RSC props
 
-### Use Redux for:
-- Auth/session.
-- Cart (cross-page, persisted).
-- User profile and addresses.
-- Reference data (categories, brands).
-- Global UI state shared across components (drawer open, theme, toast).
+### Use Redux for (V1 — exhaustive list):
+- Auth/session state (`auth`).
+- Cart (cross-page, persisted) (`cart`).
+- Global UI state shared across distant components (drawers open, toast) (`ui`).
 
 ### Use **URL search params** for:
 - Filters, sorting, pagination, search query.
 - These belong in the URL because they must be shareable, bookmarkable, and survive reload.
-- A small client hook (`useProductFilters`) wraps `useSearchParams` + a typed schema and is the single read/write path. Optionally mirror into a `productsFilters` Redux slice if multiple components need to consume the parsed value.
+- A small client hook (`useProductFilters`) wraps `useSearchParams` + a typed Zod schema and is the single read/write path. There is **no** Redux mirror in V1.
+
+### Use **server/API data + feature hooks** for:
+- User profile, addresses, order history, order detail — fetched server-side (or via a hook), mutated through API calls, refetched after mutation.
+- Reference data (categories, brands) — fetched in server components and passed down as props.
 
 ### Use **local component state** for:
 - Form field values before submit (with `react-hook-form`).
@@ -397,10 +436,15 @@ A `makeStore()` factory is preferred over a singleton so the store is per-reques
 
 `src/models/products.model.ts`:
 ```ts
-export type Currency = 'USD' | 'EUR' | 'UAH';
+export type Currency = 'EUR'; // V1 is EUR-only; widened to 'EUR' | 'UAH' in V2 (multi-currency)
 
 export interface Money {
-  amount: number;        // minor units? — use major units (decimal) for simplicity; document choice
+  /**
+   * Integer MINOR units (euro cents): €1,199.00 → 119900.
+   * Never floats — all math (line totals, subtotals, shipping threshold) is integer math.
+   * Formatting divides by 100 at the display edge only: formatPrice(money, locale).
+   */
+  amount: number;
   currency: Currency;
 }
 
@@ -428,18 +472,20 @@ export interface ProductSummary {
 export interface Product extends ProductSummary {
   description: string;
   images: ProductImage[];
+  colors?: string[];     // PDP color swatches; selected color carries onto the cart line
+  inBox?: string[];      // "In the box" tab contents
   attributes: Record<string, string | number>;
   category: { id: string; slug: string; name: string };
   specs: Array<{ group: string; entries: Array<{ label: string; value: string }> }>;
 }
 
 export interface ProductListParams {
-  category?: string;
+  categories?: string[];
   brands?: string[];
-  priceMin?: number;
-  priceMax?: number;
-  attributes?: Record<string, string[]>;
-  sort?: 'newest' | 'price_asc' | 'price_desc' | 'rating' | 'popularity';
+  priceMax?: number;     // minor units, matches the design's single "up to" range slider
+  rating?: number;       // minimum rating (radio: 4 | 3 | undefined)
+  inStock?: boolean;
+  sort?: 'featured' | 'price_asc' | 'price_desc' | 'rating' | 'newest'; // 'featured' is default, omitted from URL
   page?: number;
   pageSize?: number;
   q?: string;
@@ -451,9 +497,9 @@ export interface ProductListParams {
 export interface CartItem {
   productId: string;
   product: ProductSummary;
+  color?: string;        // selected PDP color; lines are keyed by {productId, color}
   quantity: number;
-  unitPrice: Money;
-  lineTotal: Money;
+  unitPrice: Money;      // lineTotal is derived (unitPrice.amount × quantity) — integer math
 }
 
 export interface Cart {
@@ -589,70 +635,92 @@ Translation keys are used as messages; the form layer resolves them via `useTran
 - Avoid global selectors except in `GlobalStyle.ts`.
 - No `!important`.
 - No inline `style` props for theming.
-- AntD overrides are scoped to wrapper components.
 
-### 10.3 Ant Design integration
-- Use `@ant-design/nextjs-registry` (`AntdRegistry`) in the root layout to avoid FOUC on SSR.
-- Customize tokens with `ConfigProvider` so AntD matches the styled-components theme.
-- Use AntD only where it materially saves time and looks good with our brand: complex selects, date pickers, table-like components, notification system. Avoid for everyday buttons, inputs, cards — those are in `src/shared/ui/`.
+### 10.3 No Ant Design in V1
+V1 does **not** install or use Ant Design — no `antd` dependency, no `AntdRegistry`, no `ConfigProvider`, no token mapping. Rationale:
+- The NovaTech design requires fully custom primitives (`src/shared/ui/`) built with styled-components + theme tokens.
+- The design explicitly uses **native `<select>`** for sort/country pickers, and custom Toast/Modal/Drawer — none of AntD's remaining strengths apply.
+- AntD would consume a large share of the 200KB initial-JS budget and add SSR ceremony.
+
+AntD may be reconsidered in V2/V3 **only** if admin/dashboard/data-table/date-picker/upload surfaces appear, and only with Frontend Architect approval (dependency gate).
 
 ---
 
 ## 11. Theme Structure
 
-`src/styles/theme.ts`:
+**The single source of truth for token values is `docs/design/DESIGN_TOKENS.md` (NovaTech).** The sketch below shows the shape of `theme.ts` with the real NovaTech values — the Design System Agent must transcribe the full token set from DESIGN_TOKENS.md in Phase 3, collapsing near-neighbor values into the canonical scales that document proposes.
+
+`src/styles/theme.ts` (shape + representative NovaTech values):
 ```ts
 export const theme = {
   colors: {
-    background: '#0a0a0a',          // dark-first premium feel (final values from design)
-    surface: '#141414',
-    surfaceAlt: '#1c1c1c',
-    border: '#2a2a2a',
+    pageBase: '#08080A',            // body background
+    background: '#0D0D0F',          // app frame charcoal
+    surface: '#141317',             // cards, panels
+    surfaceAlt: '#17161A',
+    raised: '#1c1b20',
+    drawer: '#101013',
+    inputBg: '#0f0e12',
+    overlay: 'rgba(4,4,6,.6)',
     text: {
-      primary: '#ffffff',
-      secondary: '#a3a3a3',
-      muted: '#737373',
-      inverse: '#0a0a0a',
+      primary: '#F6F1E4',           // warm ivory
+      secondary: '#C7BFA8',
+      muted: '#9a9ea4',
+      subtle: '#5b5f66',
+      onGold: '#15140f',
+      inverse: '#0D0D0F',
     },
-    brand: {
-      primary: '#0a84ff',
-      primaryHover: '#3399ff',
-      accent: '#ff8a3d',
+    gold: {                          // used ONCE per view — checkout CTA, eyebrows, accents
+      300: '#F1DA8C',
+      400: '#E4C45C',                // focus ring, eyebrow text
+      500: '#D4AF37',                // chip active fill, cart badge
+      foil: 'linear-gradient(135deg, #F1DA8C 0%, #D4AF37 60%, #A8801F 100%)',
     },
+    ivory: '#F6F1E4',               // the workhorse primary-CTA background
     state: {
-      success: '#1fa971',
-      warning: '#f59e0b',
-      danger: '#e02424',
-      info: '#0a84ff',
+      success: '#5FD79E',
+      danger: '#E5484D',
     },
-    overlay: 'rgba(0,0,0,0.6)',
+    line: {                          // hairline scale — full set in DESIGN_TOKENS.md §1.5
+      default: 'rgba(255,255,255,.08)',
+      control: 'rgba(255,255,255,.12)',
+      strong: 'rgba(255,255,255,.16)',
+      gold: 'rgba(212,175,55,.16)',
+    },
   },
   typography: {
     fontFamily: {
-      sans: '"Inter", system-ui, -apple-system, sans-serif',
-      display: '"Inter Display", "Inter", sans-serif',
-      mono: '"JetBrains Mono", ui-monospace, monospace',
+      display: 'var(--font-display)',  // Manrope via next/font (Cyrillic subset mandatory)
+      ui: 'var(--font-ui)',            // Inter via next/font (Cyrillic subset mandatory)
+      mono: 'ui-monospace, Menlo, monospace',
     },
-    fontSize: { xs: 12, sm: 14, md: 16, lg: 18, xl: 20, '2xl': 24, '3xl': 32, '4xl': 40, '5xl': 56 },
-    fontWeight: { regular: 400, medium: 500, semibold: 600, bold: 700 },
-    lineHeight: { tight: 1.15, normal: 1.5, relaxed: 1.7 },
-    letterSpacing: { tight: '-0.02em', normal: '0', wide: '0.04em' },
+    // canonical size scale per DESIGN_TOKENS.md §2.3 note; display sizes via clamp()
+    fontSize: { xxs: 10, xs: 11, sm: 12, md: 13, base: 14, lg: 15, xl: 17, '2xl': 20, '3xl': 24 },
+    fontWeight: { regular: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800 },
+    lineHeight: { tight: 1.0, snug: 1.05, tightUI: 1.1, normal: 1.5, relaxed: 1.6, loose: 1.7 },
+    letterSpacing: { tight: '-0.03em', heading: '-0.02em', normal: '0', eyebrow: '0.22em', pill: '0.12em' },
   },
-  spacing: { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64, 20: 80, 24: 96 },
-  radii: { none: 0, sm: 4, md: 8, lg: 12, xl: 16, '2xl': 24, full: 9999 },
+  spacing: { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 7: 28, 8: 32, 10: 40, 12: 48, 16: 64, 20: 80, 24: 96 },
+  radii: { none: 0, sm: 6, md: 10, lg: 12, xl: 16, '2xl': 20, pill: 9999 },
   shadows: {
-    sm: '0 1px 2px rgba(0,0,0,0.30)',
-    md: '0 4px 8px rgba(0,0,0,0.35)',
-    lg: '0 12px 24px rgba(0,0,0,0.40)',
-    glow: '0 0 0 1px rgba(10,132,255,0.40)',
+    md: '0 10px 28px rgba(0,0,0,.45)',   // card default
+    lg: '0 20px 44px rgba(0,0,0,.4)',    // card hover
+    xl: '0 22px 56px rgba(0,0,0,.6)',    // dropdowns
+    drawerRight: '-30px 0 70px rgba(0,0,0,.6)',
+    goldGlow: '0 0 0 1px rgba(212,175,55,.4), 0 10px 26px rgba(212,175,55,.16)',
   },
   breakpoints: { mobile: 0, tablet: 768, desktop: 1024, wide: 1440 },
-  z: { base: 0, dropdown: 100, sticky: 200, drawer: 900, overlay: 1000, modal: 1100, toast: 1200 },
-  transitions: { fast: '120ms ease', base: '200ms ease', slow: '320ms ease' },
+  z: { base: 0, header: 60, dropdown: 70, scrim: 100, drawer: 101, toast: 110, modal: 1100 },
+  motion: {
+    ease: { lux: 'cubic-bezier(.2,.7,.2,1)', out: 'cubic-bezier(.16,1,.3,1)' },
+    duration: { instant: '120ms', base: '220ms', drawer: '300ms', rise: '300ms', route: '350ms' },
+  },
 } as const;
 
 export type AppTheme = typeof theme;
 ```
+
+⚠️ Do **not** import anything from `docs/design/novatech/_ds/` (the stale casinoshka scaffold) at runtime — snapshot NovaTech values only. Where the DS token and the prototype disagree, the prototype wins (see DESIGN_TOKENS.md §14).
 
 `src/shared/theme/typed.ts`:
 ```ts
@@ -675,11 +743,11 @@ Light/dark theme support is reserved — V1 ships one theme as defined by the de
 - ICU message format and rich text formatting.
 - Smaller runtime when combined with RSC.
 
-### Setup
+### Setup (next-intl modern APIs — `defineRouting` + `createNavigation`)
 ```
 src/i18n/
-├── config.ts              # locales, defaultLocale
-├── routing.ts             # createLocalizedPathnamesNavigation
+├── routing.ts             # defineRouting({ locales, defaultLocale, localePrefix: 'always' })
+├── navigation.ts          # createNavigation(routing) → Link, useRouter, usePathname, redirect
 ├── request.ts             # getRequestConfig — loads messages per request
 └── messages/
     ├── en.json
@@ -688,12 +756,14 @@ src/i18n/
 src/middleware.ts          # createMiddleware(routing)
 ```
 
-- URL pattern: `/<locale>/<path>` with `localePrefix: 'as-needed'` (default locale optionally bare).
-- Cookie: `NEXT_LOCALE` set by middleware on first visit.
+- URL pattern: `/<locale>/<path>` with **`localePrefix: 'always'`** — both locales are always prefixed; `/` redirects to `/en`. (Decision made 2026-07-06: unambiguous canonicals/hreflang, simpler middleware and tests; matches `PROJECT_SPEC.md` §4/§9.)
+- Locale switching preserves pathname **and** search params (`usePathname` + `router.replace` from `createNavigation`).
+- Cookie: `NEXT_LOCALE` set on switch for return-visit detection.
 - Default locale: `en`.
 - Server components: `getTranslations`; client components: `useTranslations`.
-- Translation key convention: dot-namespaced (`cart.empty.title`, `auth.login.cta`).
+- Translation key convention: dot-namespaced (`cart.empty.title`, `auth.login.cta`) — namespaces catalogued in `docs/design/INTERACTION_SPEC.md` §25.
 - Missing keys log a dev warning and fall back to the default locale key.
+- Deprecated APIs (`createSharedPathnamesNavigation`, `createLocalizedPathnamesNavigation`) must not be used.
 
 ---
 
@@ -701,10 +771,10 @@ src/middleware.ts          # createMiddleware(routing)
 
 | Layer            | Mechanism                                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------------ |
-| HTTP             | Axios response interceptor maps to `ApiError`; 401 triggers session refresh-or-logout flow             |
+| HTTP             | `apiFetch` normalizes non-OK responses to `ApiError`; 401 triggers session refresh-or-logout flow      |
 | UI segment       | `error.tsx` per route segment; renders ErrorState with "Try again" calling `reset()`                   |
 | Forms            | Zod field errors → inline; non-field errors → banner above form                                         |
-| Network/global   | Toast (`react-hot-toast` or AntD `notification`) — used only for system-wide issues, not form errors    |
+| Network/global   | Custom `Toast` primitive (`src/shared/ui/Toast`, driven by `ui.toast`) — system-wide issues only, not form errors |
 | Not found        | `not-found.tsx` per segment + global; uses `notFound()` from `next/navigation` when data missing       |
 | Runtime          | React error boundary auto-installed by App Router; explicit boundaries for risky third-party widgets   |
 | Telemetry        | A `logger` surface in `src/lib/logger.ts` ready to be backed by Sentry/Logflare later                  |
@@ -732,26 +802,34 @@ Rules:
 
 ## 15. Mock API Strategy
 
-Two layers, controlled by `NEXT_PUBLIC_USE_MOCK_API`:
+**Principle: the runtime mock is a data adapter behind the API layer, not a network interceptor.** Browser MSW cannot intercept what React Server Components, `generateMetadata`, `sitemap.ts`, or `next build` fetch on the server, and Node-side MSW inside the Next dev server is fragile. So:
 
-1. **MSW (Mock Service Worker)** intercepts Axios calls in dev/test.
-   - Handlers under `src/mocks/handlers/*`.
-   - Started in client via `src/mocks/browser.ts` and in Node test runs via `src/mocks/server.ts`.
-2. **JSON fixtures** under `src/api/__mocks__/` provide deterministic data.
+### 15.1 Runtime mocks (dev / demo) — mock data adapter
+- `src/mocks/adapter/` exports the same method surface as the real API classes, reading **JSON fixtures** from `src/api/__mocks__/` directly (no network at all).
+- `NEXT_PUBLIC_USE_MOCK_API=true` makes each API class delegate to the adapter (see §5.2). This works identically in server components, client components, `generateMetadata`, sitemap generation, and production builds.
+- The adapter provides:
+  - Latency simulation (200–800ms, dev only) to exercise loading skeletons.
+  - Failure toggles per endpoint (e.g. `?__fail=products`, or an env/localStorage flag) to exercise error states — including the checkout declined-payment path.
+  - Real pagination, filtering, and sorting over the fixtures.
+  - Deterministic data — no `Date.now()`/`Math.random()` in response bodies.
 
-Mocks expose:
-- Latency simulation (200–800ms) to exercise loading skeletons.
-- Configurable failure rate per endpoint to exercise error states.
-- Pagination, filters, and sort actually work end-to-end against the fixtures.
+### 15.2 Test mocks — MSW v2
+- **Vitest**: `src/mocks/server.ts` (`msw/node`) with handlers under `src/mocks/handlers/*` — used to test the `apiFetch` wrapper, `ApiError` normalization, and HTTP-level failure paths (4xx/5xx/network).
+- **Playwright**: MSW handlers or route interception exercise browser-side failure flows where the adapter's failure toggles aren't sufficient.
+- Handlers reuse the same fixtures from `src/api/__mocks__/` so adapter and MSW responses never drift.
 
-When a real backend is provided, set `NEXT_PUBLIC_USE_MOCK_API=false` and remove the MSW bootstrap.
+### 15.3 Auth in mock mode
+Login/register call a small Next.js **route handler** (`src/app/api/session/route.ts`) that validates against fixture users and sets the session cookie server-side. This keeps `requireAuth()` (which reads cookies via `next/headers`) working identically in mock and real modes. See §16.
+
+When a real backend arrives (V3), set `NEXT_PUBLIC_USE_MOCK_API=false`; the adapter and fixtures remain for tests.
 
 ---
 
 ## 16. Authentication & Route Protection
 
 - Authenticated routes: `/profile`, `/profile/orders`, `/profile/orders/[id]`, `/checkout`.
-- Server guard: `src/router/guards.ts` exports `requireAuth()` used in protected `page.tsx`; calls `redirect('/login?next=...')` when no session cookie.
+- **Session cookie contract (mock mode):** browser-side mocks cannot set HttpOnly cookies, so login/register go through a Next.js route handler (`/api/session`) that validates credentials against fixtures and sets the session cookie (`HttpOnly`, `SameSite=Lax`) on the response. Logout deletes it. This makes the server guard work identically in mock and real modes.
+- Server guard: `src/router/guards.ts` exports `requireAuth()` used in protected `layout.tsx`/`page.tsx`; reads the session cookie via `next/headers` and calls `redirect('/login?next=...')` when absent.
 - Client guard: `useAuth()` hook surfaces auth state; client-only screens can re-check.
 - Middleware does *not* perform auth gating (kept for locale only) to avoid double-redirect complexity; gating is per-segment.
 
@@ -759,20 +837,28 @@ When a real backend is provided, set `NEXT_PUBLIC_USE_MOCK_API=false` and remove
 
 ## 17. Build, Linting, Formatting, and Type Checking
 
-### Package scripts (recommended)
+### Tooling baseline (2026)
+- **Next.js 15+** (latest stable major, pinned).
+- **ESLint 9 with flat config** — `eslint.config.mjs` at the root. `next lint` and `.eslintrc.*` are **not** used; the `lint` script calls the ESLint CLI directly with `eslint-config-next` (flat) + `typescript-eslint` + `eslint-plugin-jsx-a11y` + import rules + `eslint-config-prettier` last.
+- **Prettier** for formatting; **Vitest + RTL** for unit/component tests; **Playwright** for E2E.
+
+### Package scripts
 ```json
 {
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p 3000",
-    "lint": "next lint",
-    "lint:fix": "next lint --fix",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   }
 }
 ```
@@ -781,10 +867,11 @@ When a real backend is provided, set `NEXT_PUBLIC_USE_MOCK_API=false` and remove
 | Command              | What it does                                |
 | -------------------- | ------------------------------------------- |
 | `npm install`        | Install dependencies                        |
-| `npm run lint`       | Run ESLint with Next.js + project rules     |
+| `npm run lint`       | ESLint (flat config), zero warnings allowed |
 | `npm run typecheck`  | TypeScript strict check, no emit            |
 | `npm run format:check` | Verify Prettier formatting                |
 | `npm run build`      | Production build                            |
-| `npm run test`       | Unit tests (Vitest)                         |
+| `npm run test`       | Unit + component tests (Vitest)             |
+| `npm run test:e2e`   | Playwright E2E (UI-flow changes only)       |
 
-These five must pass before any phase is considered done.
+The first five must pass before any change is considered done; `test:e2e` additionally for UI-flow changes. CI (`.github/workflows/ci.yml`) runs the same gates on every push.

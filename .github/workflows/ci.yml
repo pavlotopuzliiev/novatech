@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Lint · Typecheck · Format · Build · Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The repo starts as planning docs only. Until Phase 1 (T-001) lands a
+      # package.json, all app gates self-skip so CI stays green on docs-only pushes.
+      - name: Detect app scaffold
+        id: scaffold
+        run: |
+          if [ -f package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No package.json yet — CI activates with Phase 1 (T-001/T-007)."
+          fi
+
+      - name: Setup Node
+        if: steps.scaffold.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm run lint
+
+      - name: Typecheck
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm run typecheck
+
+      - name: Format check
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm run format:check
+
+      - name: Build
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.example.com
+          NEXT_PUBLIC_SITE_URL: https://shop.example.com
+          NEXT_PUBLIC_USE_MOCK_API: 'true'
+
+      - name: Unit & component tests
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm run test

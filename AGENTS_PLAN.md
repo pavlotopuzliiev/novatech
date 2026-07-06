@@ -6,7 +6,12 @@ This document defines the specialized agents the team uses to drive implementati
 
 ## Universal Rules (apply to every agent)
 
-1. Every agent must read `PROJECT_SPEC.md`, `TECHNICAL_ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, and this `AGENTS_PLAN.md` before making any change.
+1. **Required reading — start with `CLAUDE.md`.** The root `CLAUDE.md` is the condensed operational one-pager (scope, hard rules, validation commands); every agent reads it first, every time. Beyond that, read the detailed docs **relevant to the work at hand** rather than everything wholesale:
+   - Always authoritative: `PROJECT_SPEC.md`, `TECHNICAL_ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, this `AGENTS_PLAN.md`, and `docs/RELEASE_ROADMAP.md` (the **scope authority** — nothing V2/V3/backlog enters V1 without approval).
+   - When implementing UI: `docs/design/DESIGN_IMPLEMENTATION_BRIEF.md`, `docs/design/DESIGN_TOKENS.md`, and the relevant sections of `docs/design/INTERACTION_SPEC.md`.
+   - When executing tasks: the relevant tasks in `TASK_BREAKDOWN.md`.
+   - When running the delivery process: `docs/process/FEATURE_DELIVERY_WORKFLOW.md`.
+   An agent must not make a change that contradicts any of these documents; if two documents disagree, raise it — scope disputes resolve to the roadmap, architecture disputes to `TECHNICAL_ARCHITECTURE.md`.
 2. Module boundaries from `TECHNICAL_ARCHITECTURE.md` §4 are mandatory. Cross-module imports may only go through a module's `index.ts` barrel.
 3. Agents must never modify files outside their **Allowed to modify** list unless an explicit handoff delegates it.
 4. Every change must pass `npm run lint`, `npm run typecheck`, `npm run format:check`, and `npm run build` before it can be declared done. Changes that affect runnable code must also pass `npm run test`; changes that touch UI flows covered by E2E tests must also pass `npm run test:e2e`.
@@ -41,7 +46,8 @@ Owns top-level project configuration and architectural integrity. The single sou
 
 **Allowed to modify**
 - `package.json`, `tsconfig.json`, `next.config.mjs`
-- `.eslintrc.cjs`, `.prettierrc`, `.prettierignore`, `.editorconfig`
+- `eslint.config.mjs`, `.prettierrc`, `.prettierignore`, `.editorconfig`
+- `CLAUDE.md`, `.github/workflows/ci.yml`
 - `.env.example`
 - `src/app/layout.tsx`, `src/app/[locale]/layout.tsx` (structural only — not feature content)
 - `src/middleware.ts`
@@ -53,7 +59,7 @@ Owns top-level project configuration and architectural integrity. The single sou
 
 **Must NOT modify**
 - Any `src/modules/<Module>/components|feature|helpers|hooks/*` files.
-- Any `src/pages/*` files.
+- Any `src/views/*` files.
 - Any `src/api/*` API class implementations.
 - Translation message files.
 - Test files (owned by Testing Agent).
@@ -78,13 +84,13 @@ Owns top-level project configuration and architectural integrity. The single sou
 ## 2. Design System Agent
 
 **Responsibility**
-Owns the theme, GlobalStyle, AntD token mapping, and design-system primitives in `src/shared/ui/`. Implements the visual language from the Claude Design deliverable.
+Owns the theme, GlobalStyle, and design-system primitives in `src/shared/ui/`. Implements the visual language from the Claude Design deliverable (NovaTech tokens per `docs/design/DESIGN_TOKENS.md`).
 
 **Scope**
 - Theme tokens (colors, typography, spacing, radii, shadows, breakpoints).
 - Global resets and base styles.
-- Primitive UI components: Button, Input, Select, Textarea, Card, Badge, Skeleton, Tooltip, Tag, Avatar, Toast, Modal, Drawer chrome.
-- AntD theme overrides (`ConfigProvider` tokens).
+- Primitive UI components: Button, IconButton, Input, Select (styled native), Textarea, Checkbox, Radio, Chip, Card, Badge, Skeleton, RangeSlider, QuantityStepper, Rating, Tooltip, Tag, Avatar, Toast, Modal, Drawer chrome.
+- **No Ant Design in V1** — no `antd` dependency, registry, or token mapping (`TECHNICAL_ARCHITECTURE.md` §10.3).
 
 **Inputs**
 - The Claude Design deliverable (design tokens + component specs).
@@ -100,14 +106,13 @@ Owns the theme, GlobalStyle, AntD token mapping, and design-system primitives in
 - **Must not hardcode any visual value outside theme tokens** — colors, spacing, typography sizes, shadows, radii, breakpoints, transitions all come from `theme`. Inline RGB or pixel values inside `src/shared/ui/**` are a Devil's-Advocate blocker.
 - Variants are implemented with prop discrimination (`$variant`, `$size`) — never via class names.
 - Transient props (`$`) used so they don't leak to the DOM.
-- AntD components are wrapped (not consumed directly) when they need brand styling, so the AntD ↔ token mapping lives in exactly one place.
+- Gold is used **once per view** (the single most important CTA) — only `Button variant="gold"` exists for the checkout CTA; no gold surfaces elsewhere (see `docs/design/DESIGN_IMPLEMENTATION_BRIEF.md` §1).
 
 **Allowed to modify**
 - `src/styles/theme.ts`
 - `src/styles/GlobalStyle.ts`
 - `src/shared/theme/typed.ts`
 - `src/shared/ui/**`
-- AntD `ConfigProvider` wrapper component
 - `src/shared/icons/**`
 
 **Must NOT modify**
@@ -137,10 +142,10 @@ Owns the theme, GlobalStyle, AntD token mapping, and design-system primitives in
 Owns everything in `src/api/`, `src/models/`, and the MSW mock setup.
 
 **Scope**
-- Axios instance and interceptors.
-- API classes per domain.
-- TypeScript domain models.
-- Mock handlers and JSON fixtures.
+- The typed fetch wrapper (`apiFetch` in `src/api/http.ts`) — auth attachment, `ApiError` normalization, `next: { revalidate, tags }` pass-through. **No Axios** (`TECHNICAL_ARCHITECTURE.md` §5).
+- API classes per domain (delegating to the mock adapter when `NEXT_PUBLIC_USE_MOCK_API=true`).
+- TypeScript domain models (`Money.amount` = integer minor units).
+- The mock data adapter (`src/mocks/adapter/`), JSON fixtures, MSW handlers for tests, and the `/api/session` mock-auth route handler.
 
 **Inputs**
 - API contract from backend (when available) or, if absent, the model definitions in `TECHNICAL_ARCHITECTURE.md` §8.
@@ -165,7 +170,7 @@ Owns everything in `src/api/`, `src/models/`, and the MSW mock setup.
 - `src/api/__mocks__/**`
 
 **Must NOT modify**
-- Anything in `src/modules/`, `src/pages/`, `src/app/`.
+- Anything in `src/modules/`, `src/views/`, `src/app/` (except `src/app/api/session/route.ts`, which this agent owns).
 - Redux slices (those are owned by the Store/State Agent and module agents).
 - Test files (Testing Agent's surface) — except updating MSW handler shape that tests consume.
 
@@ -185,7 +190,7 @@ Owns everything in `src/api/`, `src/models/`, and the MSW mock setup.
 ## 4. Store / State Management Agent
 
 **Responsibility**
-Owns the Redux store wiring, root reducer, and global slices (`auth`, `cart`, `ui`, `profile`, `dataLists`, `productsFilters`).
+Owns the Redux store wiring, root reducer, and global slices. **V1 has exactly three slices: `auth`, `cart`, `ui`** (`TECHNICAL_ARCHITECTURE.md` §6.1). Profile/orders are server/API data via hooks; reference data comes as RSC props; filters live in the URL. Any new slice needs a written justification and Devil's Advocate review.
 
 **Scope**
 - Store configuration, middleware (persistence, dev logger).
@@ -241,7 +246,7 @@ Owns implementation of a single module — components, feature views, helpers, h
 
 **Scope**
 - Everything under `src/modules/<Module>/**`.
-- Page-level composition under `src/pages/<Page>/` for pages whose primary domain is this module.
+- Page-level composition under `src/views/<Page>/` for pages whose primary domain is this module. (Never `src/pages/` — that would activate the Pages Router.)
 - Thin `src/app/[locale]/<route>/page.tsx` wrappers that mount the page composition.
 
 **Inputs**
@@ -265,7 +270,7 @@ Owns implementation of a single module — components, feature views, helpers, h
 
 **Allowed to modify**
 - `src/modules/<Module>/**`
-- `src/pages/<Page>/**` (for the module's pages)
+- `src/views/<Page>/**` (for the module's pages)
 - `src/app/[locale]/<route>/page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx` for the module's routes
 - `src/i18n/messages/<locale>.json` — add new keys (must add to every locale, not just `en.json`)
 - `src/modules/<Module>/store/*.slice.ts` (in coordination with the State agent)
@@ -276,12 +281,14 @@ Owns implementation of a single module — components, feature views, helpers, h
 - `src/api/**`, `src/models/**`.
 - `src/store/store.ts`, `rootReducer.ts`.
 - Global config, ESLint, theme.
-- Test files (Testing Agent's surface) — though the module agent may scaffold a co-located test file path for the Testing Agent to fill in, if helpful.
+- Test **infrastructure** (`vitest.config.ts`, `playwright.config.ts`, `src/test/**` — Testing Agent's surface). On **Track A** phases, the module agent writes co-located unit + component tests for its own behavior (following the Testing Agent's conventions); on **Track B** phases, tests are the Testing Agent's pass. E2E specs are always the Testing Agent's surface.
 
 **Mandatory handoffs**
-1. After implementation, hand off to **Testing Agent** with the list of behaviors needing unit/component/E2E coverage.
-2. After tests are added, hand off to **Devil's Advocate Agent** for critical review.
-3. Only after Devil's Advocate signs off (or its blockers are resolved) is the module ready for **QA / Review Agent** validation.
+- **Track A (standard):** after implementation + co-located tests, hand off to the **combined review** (Code Review + Devil's Advocate + i18n checklists, one report); the Testing Agent adds/updates E2E specs and reviews test quality in the same window. QA validates at the phase boundary.
+- **Track B (full ceremony — design system, i18n/routing, auth/session, cart, checkout):**
+  1. After implementation, hand off to **Testing Agent** with the list of behaviors needing unit/component/E2E coverage.
+  2. After tests are added, hand off to **Code Review Agent**, then **Devil's Advocate Agent** for critical review.
+  3. Only after Devil's Advocate signs off (or its blockers are resolved) is the module ready for **QA / Review Agent** validation.
 
 **Review checklist**
 - All UI states present (loading skeletons, empty, error).
@@ -290,8 +297,9 @@ Owns implementation of a single module — components, feature views, helpers, h
 - Responsive at all four breakpoints (mobile/tablet/desktop/wide).
 - Keyboard navigable; visible focus.
 - No cross-module reach-arounds.
-- Page composition in `src/pages/`, not in `src/app/`.
-- No direct Axios usage in components.
+- Page composition in `src/views/`, not in `src/app/`.
+- No direct API-layer calls in visual components (via hooks/thunks only).
+- Nothing from the V1-removed list rendered (wishlist hearts, Buy Now, promo input, social sign-in, add-address tile, Reorder — `docs/RELEASE_ROADMAP.md` §6.5).
 
 ---
 
@@ -438,7 +446,7 @@ Reduces duplication and improves code health **without changing behavior**. Acti
 ## 9. Testing Agent / QA Automation Agent (NEW)
 
 **Responsibility**
-Owns the automated testing strategy and implementation. Writes unit, component/integration, and Playwright E2E tests, plus the test setup infrastructure. Maintains regression coverage for critical flows.
+Owns the automated testing strategy, conventions, and infrastructure. On **Track B** phases it writes unit, component/integration, and Playwright E2E tests itself; on **Track A** phases the Feature Module Agent writes co-located unit + component tests to this agent's conventions, while this agent owns E2E specs and reviews test quality/coverage. Maintains regression coverage for critical flows.
 
 **Scope**
 - Vitest setup.
@@ -517,11 +525,12 @@ Challenge implementation decisions before they become technical debt. **This age
 - Theme token usage checks.
 - Correct state ownership checks (Redux vs URL vs local vs RSC props).
 - Server/client boundary checks for Next.js App Router (`'use client'` boundaries minimized; no client-only APIs in server components).
-- API layer usage checks (no direct Axios in components; errors flow through `ApiError`).
+- API layer usage checks (no direct `apiFetch`/API-class calls in visual components; errors flow through `ApiError`; no Axios anywhere).
 - Form validation checks (Zod for complex forms; trivial-form custom validation justified).
 - Accessibility risk checks (icon-only buttons labeled, focus order sane, color not sole carrier of meaning).
 - Performance risk checks (LCP image marked `priority`, no oversized client islands, no waterfall fetches in RSC).
-- Dependency usage checks (no Lodash where native does the job, no AntD where the design system primitive exists, no Moment, no axios-retry without justification).
+- Dependency usage checks (no Lodash where native does the job, no Ant Design at all in V1, no Moment, no Axios — the API layer is fetch-based).
+- V1-scope checks (nothing from the roadmap's V1-removed list in the DOM: wishlist, Buy Now, promo input, social sign-in, add-address tile, Reorder).
 - Test coverage risk checks (no tests for changed behavior is a blocker unless deferred with explicit sign-off).
 
 **Inputs**
@@ -573,13 +582,13 @@ A structured **Critical Review Report** for the current phase containing:
 **Review checklist** (the working pass it runs on every diff)
 - No hardcoded user-facing strings; all user-facing text uses i18n.
 - No hardcoded colors, spacing, shadows, typography, radii, or breakpoints outside theme tokens.
-- No raw Axios / API calls in UI components.
+- No raw API calls in UI components.
 - Complex forms use Zod; trivial-form custom validation is justified.
 - Cart, auth, profile, and global UI state follow the agreed state strategy.
 - Filters / search / sorting / pagination live in the URL (with Redux only as a mirror when justified).
 - No unnecessary Redux usage for ephemeral local UI.
 - No unnecessary Lodash usage.
-- No unnecessary Ant Design usage.
+- No Ant Design usage at all (V1 rule — `TECHNICAL_ARCHITECTURE.md` §10.3).
 - Components are split logically. Line count alone is a soft signal — the real test is separation of concerns:
   - **> 250 lines** — Devil's Advocate reviews; may issue a **warning** if responsibilities are tangled.
   - **> 350 lines** — **warning by default** unless the file is well-structured (single concern, clear sections).
@@ -596,7 +605,7 @@ A structured **Critical Review Report** for the current phase containing:
 ## 11. Product / BA Requirements Agent (NEW)
 
 **Responsibility**
-Owns feature requirements *before* implementation starts. This agent turns a product decision or user request into a clear, testable requirement set so no feature enters development undefined. It is the first agent in the feature-delivery flow (see `docs/process/FEATURE_DELIVERY_WORKFLOW.md`).
+Owns feature requirements *before* implementation starts. This agent turns a product decision or user request into a clear, testable requirement set so no feature enters development undefined. It is the first agent in the **Track B** feature-delivery flow (see `docs/process/FEATURE_DELIVERY_WORKFLOW.md`). On **Track A** phases, the acceptance criteria in `IMPLEMENTATION_PLAN.md` serve as the requirements and a separate BA document is not required — this agent is engaged only when a phase's scope is unclear or deviates from the plan.
 
 **Scope**
 - Feature requirements.
@@ -729,28 +738,34 @@ A **Code Review Report** for the feature containing:
 2. **Design System** runs Phase 3 once Architect provides the SSR registry skeleton.
 3. **Architect** scaffolds Phase 4 Layout; **Design System** plugs in primitives; **i18n** wires translations into Header.
 4. **API / Data Layer** runs Phase 6 in parallel with **Store / State** Phase 7.
-5. **Testing Agent** stands up Vitest + RTL + Playwright as soon as Phase 7 lands — before any feature module begins — so that every Feature Module phase has a place to drop tests.
-6. **Feature Module agents** execute Phases 8–14 (Home, Listing, PDP, Cart, Auth, Profile, Checkout, Search) — parallel where modules don't depend on each other.
-7. **Refactor Agent** runs between Phase 14 and Phase 15 (final QA + build validation).
+5. **Testing Agent** stands up Vitest + RTL + MSW + Playwright in Phase 7.5 — before any feature module begins — so that every Feature Module phase has a place to drop tests.
+6. **Feature Module agents** execute Phases 8–15 (Home, Listing, PDP, Cart, Auth, Profile, Checkout, Search) — parallel where modules don't depend on each other.
+7. **Refactor Agent** runs between Phase 15 and Phase 16 (QA/polish + final build validation).
 
-### Required flow for each feature phase
+### Two review tracks (simplified 2026-07-06)
 
-The end-to-end, product-team-style flow (requirements → dev → tests → QA → code review → Devil's Advocate → fix loop → approval), lifecycle statuses, Definition of Ready, and Definition of Done are formalized in `docs/process/FEATURE_DELIVERY_WORKFLOW.md`. The steps below are the implementation-phase view of that flow.
+The full eight-step ceremony proved right for risky work but heavy for routine phases. Every phase now runs on one of two tracks. **Quality bars are identical on both tracks** — hard rules, blocker rules, i18n parity, all UI states, theme-token discipline, and validation commands never relax. What changes is the number of separate review passes and handoffs.
 
-The following steps run in order. A step cannot start until the previous one completes.
+**Track A — Standard (default for normal feature phases):**
+1. **Requirements-lite** — the Feature Module Agent confirms scope against `docs/RELEASE_ROADMAP.md` + the relevant `IMPLEMENTATION_PLAN.md` phase (acceptance criteria there serve as requirements). A separate BA document is not required when the plan already defines the phase.
+2. **Implement + test in one development pass** — the Feature Module Agent implements the feature **and** writes/updates unit + component tests alongside (following the Testing Agent's conventions and coverage matrix). The Testing Agent adds E2E specs and reviews test quality rather than writing everything itself.
+3. **Combined review** — one review pass covering the Code Review checklist, the Devil's Advocate checklist, and the i18n checks together, producing a single review report (blockers / warnings / questions, each naming one responsible agent). The fix loop applies until blockers clear.
+4. **QA at phase boundary** — QA / Review validates acceptance criteria once per phase and records approval in `docs/reviews/REVIEW_LOG.md`.
 
-1. **Product / BA Requirements Agent** produces requirements, acceptance criteria, edge cases, out-of-scope items, and QA scenarios, and confirms the Definition of Ready before development starts.
-2. **Feature Module Agent** implements the feature against Claude Design + `IMPLEMENTATION_PLAN.md`.
-3. **i18n Agent** validates that all user-facing text is translation-driven and every locale has the same key set. Files blockers if static text is present.
-4. **Testing Agent** adds or updates unit, component/integration, and E2E tests for the new/changed behavior.
-5. **Code Review Agent** reviews code quality (readability, types, module boundaries, state ownership, hooks, API-layer usage, i18n, theme tokens, duplication) and produces a Code Review Report (blockers / warnings / suggested refactors / approval status).
-6. **Devil's Advocate Agent** challenges the implementation against its full checklist and produces a Critical Review Report (blockers / warnings / questions).
-7. **Responsible agent** (named in each blocker) fixes the items. The cycle of **step 4 (tests) → step 5 (Code Review) → step 6 (Devil's Advocate)** repeats until no blockers remain.
-8. **QA / Review Agent** validates the phase against `PROJECT_SPEC.md` acceptance criteria.
-9. The phase is **complete** only when:
-   - `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`, `npm run test` all pass (plus `npm run test:e2e` if applicable).
-   - All blockers from i18n / Testing / Code Review / Devil's Advocate are resolved (warnings may carry forward with explicit QA approval and a logged follow-up task).
-   - QA / Review marks the phase approved in `docs/reviews/REVIEW_LOG.md`.
+**Track B — Full ceremony (mandatory for high-risk phases):**
+The complete flow in `docs/process/FEATURE_DELIVERY_WORKFLOW.md` — separate BA requirements, architecture/scope gate, development, dedicated Testing Agent pass, separate i18n / Code Review / Devil's Advocate reviews, QA final approval. Mandatory for:
+- **Design system foundation** (theme + primitives — Phases 3 and the `shared/ui` build-out)
+- **i18n/routing** (Phase 5)
+- **Auth/session** (Phase 12 + the session-cookie contract)
+- **Cart** (Phase 11 — persistence/hydration)
+- **Checkout** (Phase 14 — funnel correctness, payment-declined path)
+
+Escalating a Track A phase to Track B is always allowed (any reviewer can demand it); downgrading a Track B phase requires Architect + QA sign-off recorded in the review log.
+
+**Completion criteria (both tracks).** A phase is **complete** only when:
+- `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`, `npm run test` all pass (plus `npm run test:e2e` if a UI flow changed).
+- All blockers are resolved (warnings may carry forward with explicit QA approval and a logged follow-up task).
+- QA / Review marks the phase approved in `docs/reviews/REVIEW_LOG.md`.
 
 ### Coordination rules
 - Two agents must not edit the same file simultaneously. If a file lives in another agent's surface, request a handoff.
