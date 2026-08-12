@@ -12,6 +12,7 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node -e \"console.log('No unit tests yet — vitest lands in T-045 (Phase E2).')\"",
@@ -22,6 +23,7 @@
   },
   "dependencies": {
     "next": "15.5.23",
+    "next-intl": "4.13.6",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "styled-components": "6.5.2",

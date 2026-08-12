@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "NovaTech Store",
+    "description": "NovaTech — premium electronics."
+  },
+  "common": {
+    "language": "Language",
+    "switchLanguage": "Switch language",
+    "loading": "Loading…",
+    "retry": "Try again"
+  },
+  "locale": {
+    "en": "English",
+    "uk": "Українська"
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page not found",
+      "body": "The page you are looking for does not exist or has moved.",
+      "cta": "Back to home"
+    },
+    "generic": {
+      "title": "Something went wrong",
+      "body": "An unexpected error occurred. Please try again."
+    }
+  }
+}

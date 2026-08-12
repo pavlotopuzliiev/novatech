@@ -350,7 +350,7 @@ Owns `next-intl` wiring, locale detection middleware, and the translation messag
 - Identical key sets across all locales.
 - ICU formatting validates.
 - Locale switching preserves pathname + search params.
-- Default-locale strategy works (`as-needed`).
+- Locale prefixing is `localePrefix: 'always'` — every route is prefixed and `/` redirects to `/en`. (Corrected 2026-08-12: this line previously read `as-needed`, contradicting `CLAUDE.md` rule 3, `PROJECT_SPEC.md` §9 and `TECHNICAL_ARCHITECTURE.md` §12.)
 - Number / date / currency formatting honors active locale.
 
 ---

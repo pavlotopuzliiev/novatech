@@ -210,9 +210,9 @@ export default defineConfig(
     },
   },
 
-  // Root config files are Node ESM and legitimately read process.env.
+  // Root config files and build scripts are Node ESM and legitimately use process/console.
   {
-    files: ['*.{js,mjs,cjs}'],
+    files: ['*.{js,mjs,cjs}', 'scripts/**/*.{js,mjs,cjs}'],
     languageOptions: {
       globals: { process: 'readonly', console: 'readonly', URL: 'readonly' },
     },

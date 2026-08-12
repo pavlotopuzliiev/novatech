@@ -33,6 +33,7 @@ A premium dark-first e-commerce demo store ("NovaTech", electronics) — Next.js
 npm run lint          # eslint . --max-warnings=0  (ESLint 9 flat config — never `next lint`)
 npm run typecheck     # tsc --noEmit
 npm run format:check  # prettier --check .
+npm run check:i18n    # locale message parity + zero __TODO__ (CI gate)
 npm run build         # next build
 npm run test          # vitest run
 npm run test:e2e      # playwright test — additionally, when a UI flow changed

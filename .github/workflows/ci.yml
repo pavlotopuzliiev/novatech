@@ -44,6 +44,11 @@ jobs:
       - name: Format check
         run: npm run format:check
 
+      # Enforces identical key sets across locales and zero __TODO__ placeholders
+      # (docs/claude/AGENTS_PLAN.md §6).
+      - name: i18n message parity
+        run: npm run check:i18n
+
       - name: Build
         run: npm run build
 

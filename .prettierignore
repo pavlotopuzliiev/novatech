@@ -12,3 +12,4 @@ package-lock.json
 # spec documents under docs/claude/** are hand-authored: in a spec-driven project their diffs
 # should reflect decisions, never formatter churn.
 docs/
+.playwright-mcp/

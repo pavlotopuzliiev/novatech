@@ -88,13 +88,27 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 ## Phase 4 — Layout (Shell, Header, Footer, Drawer)
 
+> **Execution order changed 2026-08-12 — Phase 5 (i18n) runs BEFORE Phase 4 (Layout).**
+> Phase 4's file list mounts `src/app/[locale]/layout.tsx` and an `IntlProvider`, both of which
+> Phase 5 creates, and its Header/Footer/Drawer are dense with user-facing text that
+> `CLAUDE.md` rule 3 forbids hardcoding. Building Layout first would mean knowingly writing
+> rule-3 violations and reworking them a phase later. `TASK_BREAKDOWN.md`'s dependency graph
+> already encodes the correct order (`T-021 → T-022 → T-023`); this block was the stale one.
+> Phase numbers are retained so existing references keep resolving.
+>
+> Also decided for this phase (2026-08-12): the shared overlay a11y machinery
+> (`useFocusTrap`, `useScrollLock`, `useEscapeKey`) lives in `src/shared/hooks/` so Layout's
+> Drawer, Products' FilterDrawer and Cart's CartDrawer can each use it without importing one
+> another. **Drawer only** — `Toast` moves to Phase 7 where the `ui.toast` slice that owns its
+> state exists, and `Modal` is deferred until a named V1 consumer appears.
+
 **Goal:** Build the global app shell that wraps every page.
 
 **Files**
 - `src/modules/Layout/components/Header/{Header.tsx, Header.styles.ts, index.ts}`
 - `src/modules/Layout/components/Footer/`
 - `src/modules/Layout/components/Drawer/`
-- `src/modules/Layout/components/LanguageSwitcher/` (UI only at this phase — wires up in Phase 5)
+- `src/modules/Layout/components/LanguageSwitcher/` (built complete here — the i18n foundation already exists, since Phase 5 runs first)
 - `src/modules/Layout/components/UserMenu/`
 - `src/modules/Layout/feature/AppShell/`
 - `src/shared/components/Container.tsx`
@@ -115,6 +129,14 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 ---
 
 ## Phase 5 — i18n (next-intl wiring)
+
+> **Runs BEFORE Phase 4 (decided 2026-08-12)** — see the annotation on the Phase 4 block for
+> why. Consequently the two Layout bullets below (*"Replace static strings in Layout
+> components"*, *"Hook `LanguageSwitcher` to the `createNavigation` router"*) and the
+> acceptance criterion *"All Layout strings are translation-driven"* **move to Phase 4**: no
+> Layout component exists during this phase, so they cannot be satisfied here. Phase 4 builds
+> those components against the i18n foundation this phase lands, with no wiring step deferred
+> back.
 
 **Goal:** Locale-prefixed routing, middleware, and translation files.
 

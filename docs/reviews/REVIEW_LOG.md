@@ -1,5 +1,9 @@
 # REVIEW_LOG.md
 
+> **Execution order changed 2026-08-12.** Phase 5 (i18n/routing) runs **before** Phase 4 (Layout). Phase 4's file list mounts `[locale]/layout.tsx` and an intl provider that Phase 5 creates, and its Header/Footer/Drawer are dense with user-facing text that `CLAUDE.md` rule 3 forbids hardcoding — so building Layout first meant knowingly writing rule-3 violations and reworking them a phase later. `TASK_BREAKDOWN.md`'s dependency graph already encoded the correct order. Phase numbers are unchanged so existing references still resolve.
+>
+> Two further decisions for the Layout phase, taken 2026-08-12: the shared overlay a11y machinery (`useFocusTrap`, `useScrollLock`, `useEscapeKey`) lives in `src/shared/hooks/` — closing carried warning **W-B** — so Layout's Drawer, Products' FilterDrawer and Cart's CartDrawer can each use it without importing one another; and the Layout phase builds **Drawer only**, with `Toast` moving to Phase 7 (where the `ui.toast` slice that owns its state exists) and `Modal` deferred until a named V1 consumer appears.
+
 Single local source of truth for handoffs, review reports, escalations, and QA approvals — format defined in `docs/claude/AGENTS_PLAN.md` → "Review Log Location and Format". Each phase gets a `## Phase N — <Name>` block; append to the relevant `###` sub-section rather than scattering notes elsewhere. Statuses used here: in progress · changes requested · approved · Blocked — escalated.
 
 ## Phase 1 — Project Setup
@@ -205,7 +209,7 @@ Recorded so the "no hardcoded visual values" grep is not re-litigated in later p
 | W-K | Fixed display sizes from `DESIGN_TOKENS.md` §2.3 (`authTitle` 26px, `pdpPrice` 30px, `orderPlaced` 32px) have no home — `fontSize` tops out at 24 and `display` holds only h1/h2/hero/pdpTitle. | Design System | Phase 10 |
 | W-L | `theme.focus` hardcodes `#E4C45C` / `#15140f` rather than composing `gold[400]` / `text.onGold`, so moving a brand value would silently not move the focus ring. Deliberately **not** fixed in-phase — see the change freeze above. | Design System | Phase 17 |
 | W-B | Overlay a11y machinery (focus trap, Escape, focus return, scroll lock) has no owner in `src/shared/`, yet Drawer (Ph 4), FilterDrawer (Ph 9) and CartDrawer (Ph 11) all need it and modules may not import each other. Phase 4's scope and track need restating before it begins. | Frontend Architect | before Phase 4 |
-| W-C | 207KB of fonts preloaded on every route — both families × Latin, Latin-ext **and** Cyrillic, so `/en` pays for Cyrillic. Fix with per-locale loading once Phase 5 lands routing. | Frontend Architect | Phase 5 |
+| W-C | 207KB of fonts preloaded on every route — both families × Latin, Latin-ext **and** Cyrillic, so `/en` pays for Cyrillic. ~~Fix with per-locale loading once Phase 5 lands routing.~~ **Re-targeted 2026-08-12:** attempted twice in Phase 5 and reverted both times (see that phase's entry); needs per-locale route groups. | Frontend Architect | **before Phase 17** |
 | W-D | `StyleGuide` is mounted at `/` with hardcoded English and is not removed until Phase 8 — but Phase 5 adds locale routing first, so `/uk` would serve untranslated content in between. Remove or move behind a dev-only route by the Phase 5 QA gate. | Frontend Architect | Phase 5 |
 | W-E | `Button size="sm"` is 36px; mitigated by a `pointer: coarse` bump to 44px, but the desktop visual remains below the 44px guidance. | Design System | Phase 4 |
 | W-F | No automated tests for any primitive; T-045's criteria do not require backfilling `src/shared/ui`. | Testing | Phase 7.5 |
@@ -250,3 +254,132 @@ Recorded so the "no hardcoded visual values" grep is not re-litigated in later p
 ### Escalations
 
 - None. Every blocker was resolved within the 3-attempt cap (B4 took two; all others one).
+
+## Phase 5 — i18n & Locale Routing (next-intl)
+
+Track **B** (full ceremony — i18n/routing) · Tasks T-020, T-021, T-022 · **Runs before Phase 4** · Status: **approved** (both reviews + QA gate)
+
+### Requirements
+
+- `docs/requirements/phase-5-i18n-routing.md` — 15 acceptance criteria written before implementation, edge cases, QA scenarios, and a table resolving seven contradictions found between the source documents.
+- Definition of Ready: 8/8 drafted; **pending maintainer sign-off** on the `next-intl` dependency and the six decisions in §4.
+
+### Decisions taken at scoping (2026-08-12, maintainer)
+
+- **Phase order swapped** — i18n before Layout, so no Header/Footer/Drawer string is ever written hardcoded. Closes the rework that the original order made unavoidable.
+- **Overlay a11y lives in `src/shared/hooks/`** as composable hooks rather than a single `<Overlay>` primitive — one tested home for the behaviour, no visual coupling across three quite different surfaces, and no cross-module imports. Closes **W-B**.
+- **Drawer only** in the Layout phase. `Toast` shares no machinery with `Drawer` (it is a live region — no focus trap, no scroll lock) and its `ui.toast` state owner does not exist until Phase 7; `Modal` has zero named V1 consumers, since the design brief's "modal-like" patterns are all drawers.
+
+### Decisions this phase must make (source docs are silent — full rationale in requirements §4)
+
+Root layout becomes a pass-through so `[locale]/layout.tsx` can own `<html lang>` · unknown locale 404s rather than redirecting · **`localeDetection` disabled** so `/` deterministically goes to `/en` per `PROJECT_SPEC.md` §9, with the `NEXT_LOCALE` cookie still honoured · `routing.ts` is authoritative for the locale list, env stays a deployment assertion · explicit middleware matcher · a temporary locale control, since the designed `LanguageSwitcher` is Phase 4.
+
+### Carried warnings coming due in this phase
+
+- **W-D** — delete `src/views/StyleGuide/`; leaving it would serve hardcoded English at `/uk` the moment routing exists.
+- **W-C** — per-locale font subsets, so `/en` stops paying for Cyrillic (Phase 3 measured 6 preloads / 206,808 bytes on every route).
+
+### Unowned deliverable adopted
+
+`AGENTS_PLAN.md` §6 requires a "missing-key lint pass" but no task in `TASK_BREAKDOWN.md` implements it. This phase adds it as a CI-enforced parity check — identical key sets across locales, zero `__TODO__` — which is also what makes acceptance criterion 6 self-enforcing rather than a manual promise.
+
+### Handoff chain
+
+- **2026-08-12 — main session → phase-reviewer + devils-advocate (phase 5).**
+  - **What changed:** next-intl wiring (`routing`/`navigation`/`request`), locale middleware, the whole app moved under `src/app/[locale]/`, message files for `en`/`uk`, route constants + auth guard (T-020), a CI-gated message-parity script, and a temporary `LocaleProbe` view.
+  - **Intentionally not changed:** no Layout components (Phase 4); no `sitemap`/`robots`/hreflang metadata (T-130/T-132); no money formatter.
+  - **Removed:** `src/views/StyleGuide/` (carried warning W-D) and the old `src/app/page.tsx`.
+  - **Validation:** lint · typecheck · format:check · **check:i18n** · build · test all pass.
+
+### Testing notes
+
+- Still no automated tests — the stack lands in Phase 7.5 (T-045/T-047). Verified manually instead:
+  - Routing: `/`→`/en`; `/en`,`/uk`→200; `/en/nonexistent`,`/uk/nonexistent`,`/de`→404. `<html lang>` correct per locale.
+  - Cookie: absent→`/en`; `uk`→`/uk`; unsupported value→`/en`; `Accept-Language: uk-UA` with no cookie→`/en` (headers deliberately ignored).
+  - In-browser switch from `/en?cat=phones&sort=price` → `/uk?cat=phones&sort=price`, `lang=uk`, Ukrainian content, cookie set, `aria-current` on the active locale.
+  - axe: 0 violations on `/en`, `/uk`, **and the 404 route** (28 passes each).
+  - The parity script was verified to fail correctly on both a missing key and a lingering `__TODO__`.
+- **Coverage owed at T-045/T-047** (W-6): `/`→`/en` with query preserved · `/` with `NEXT_LOCALE=uk`→`/uk` · unsupported cookie→`/en` · `/de`→404 · locale switch preserving query · localized 404. The hand-rolled middleware is the code most likely to regress silently.
+
+### Code review
+
+**Track B step 6 (`phase-reviewer`, inward) — first pass: not approved, 3 blockers. Re-review: approved.**
+
+- **B1 — the `/` redirect silently dropped the query string.** `new URL('/en', request.url)` does not inherit search, so every campaign or shared link entering at `/` lost its parameters. Found independently by both reviewers — a fair signal that hand-rolling deserved the scrutiny. → clones `nextUrl` and sets `pathname`.
+- **B2 — a hardcoded `lang=` string** left in as a debug marker, violating rule 3. → deleted (with the now-unused `Mono` component, which also spent the gold token on debug output).
+- **B3 — `<button>` nested inside `<a>`** on the localized 404: invalid HTML, two tab stops for one control, and axe's `nested-interactive` at serious impact. It escaped the axe run because that boundary was unreachable at the time. → plain `Link`; re-verified on a route that actually reaches it.
+
+Also fixed from its warnings: repeated query params collapsing (`?tag=a&tag=b` losing a value — the exact shape the URL-driven filters use), a duplicated locale guard with an avoidable cast, `fontClassNames` taking an argument it ignored, and `requireAuth` dropping the `?next=` return path required by `TECHNICAL_ARCHITECTURE.md` §16.
+
+### Devil's Advocate review
+
+**Track B step 7 (`devils-advocate`, outward) — first pass: not approved, 4 blockers. Re-review: approved**, verified against its own rebuild and production server rather than from the fix summary.
+
+- **B-1** — same query-string defect as the inward B1.
+- **B-2 — `NEXT_LOCALE` was written as a session cookie with no `Max-Age`.** The sharpest finding of the phase: it nullified the entire reason the middleware was hand-rolled, since persistence that does not survive a browser restart is not persistence. → `localeCookie.maxAge` of one year; verified in the response header.
+- **B-3 — the 404 page had no `<title>`** (WCAG 2.4.2, Level A). Making the root layout a pass-through silently dropped its `metadata` export and nothing outside `[locale]` replaced it. AC 14 had only run axe on `/en` and `/uk`, so the 404 route was never checked. → static fallback metadata on the root layout; axe now clean on the 404 route too.
+- **B-4 — `/uk/<unmatched>` served an English 404**, against the roadmap's "two locales at parity". The reviewer rejected the revert as premature and named two untried remedies. The cheaper one worked: `getLocale()` in the root not-found resolves the locale from the header the middleware already sets. → `/uk/nonexistent` now returns **404 with Ukrainian content**, status preserved.
+
+### Decisions and reversals recorded
+
+- **Cookie handling is hand-rolled deliberately.** `PROJECT_SPEC.md` §9 requires both "`/` redirects to `/en`" and cookie persistence, but next-intl's `localeDetection` is a single switch governing the cookie *and* `Accept-Language` — so neither setting satisfies both. The bare `/` path is resolved in `src/middleware.ts` (cookie → default, never headers); everything else delegates unchanged. The requirements doc's original claim that next-intl would still read the cookie with detection off was **wrong** and is corrected in place with the empirical result.
+- **Localized-404 via a `[locale]/[...rest]` catch-all: attempted, reverted.** It returned **HTTP 200** for missing pages — verified three ways, including async with `setRequestLocale`. A wrong status code is a worse defect than an English 404. Superseded by the `getLocale()` approach above, which achieves the same result without touching routing.
+- **W-C (per-locale font subsets): two approaches attempted, both reverted, W-C stays open.** (1) Separate Latin/Cyrillic declarations still produced 6 preloads — next/font emits one per declaration in the module graph, not per rendered `.variable`. (2) `preload: false` drops to **0 preloads on both locales**, removing preloading rather than making it locale-aware, trading a measured 207KB for an unmeasured CLS/FOUT risk under `display: 'swap'`. Both measurements are recorded in `fonts.ts`. A real fix needs per-locale route groups.
+- **Currency formatting resolved by measurement.** `Intl.NumberFormat('uk', {style:'currency', currency:'EUR'})` yields **`1 199,00 EUR`** — the letters, not `€`. `currencyDisplay: 'narrowSymbol'` gives `1 199,00 €`; adding `maximumFractionDigits: 0` gives `1 199 €` and `€1,199`, exactly `PROJECT_SPEC.md` §9. **The money formatter must set `currencyDisplay: 'narrowSymbol'`** or Ukrainian prices will read "EUR". This also settles the §9-vs-§24 disagreement.
+- **Locale labels are endonyms** ("English" / "Українська", identical in both files) per `INTERACTION_SPEC.md` §9, each carrying `lang` so a screen reader pronounces the non-page-language label correctly (WCAG 3.1.2).
+- **Unowned deliverable adopted:** `scripts/check-i18n.mjs` implements the "missing-key lint pass" `AGENTS_PLAN.md` §6 requires but no task owned. Now a CI gate and listed in `CLAUDE.md`'s validation block.
+
+### Carried-forward warnings
+
+| ID | Warning | Owner | Due phase |
+| --- | --- | --- | --- |
+| W-C | Per-locale font subsets unresolved — 6 preloads / 206,808 bytes on every route. Two approaches measured and rejected; needs per-locale route groups. **Acceptance criterion 12 is recorded as NOT MET.** | Frontend Architect | before Phase 17 |
+| W-M | `@/router` re-exports `guards.ts`, which imports `next/headers`. Phase 4's Header is a client component — importing `ROUTES` from the barrel there **will break the build**. Fix by importing from `@/router/routes` in client code, or by dropping guards from the barrel. | Frontend Architect | Phase 4 |
+| W-N | The document shell is duplicated between `src/app/[locale]/layout.tsx` and `src/app/not-found.tsx`. B-3 was the first drift. Phase 4 (`AppShell`) and Phase 7 (`StoreProvider`) are each another chance to diverge. | Frontend Architect | Phase 4 |
+| W-O | Both 404 pages render an unstyled ~24px link, below the project's ≥44px touch-target rule (WCAG 2.2 SC 2.5.8 is met at 24px; the project standard is stricter). | Design System | Phase 4 |
+| W-P | The full message catalogue is forwarded to the client on every route (`NextIntlClientProvider` with no `messages` prop). ~1KB today, tens of KB against the §25 namespace catalogue, versus a ≤200KB initial-JS budget. | i18n | before Phase 17 |
+| W-Q | No automated tests for the routing invariants — see the coverage list in Testing notes. | Testing | Phase 7.5 |
+| W-R | Locale switching does not preserve the hash fragment. The probe is deleted in Phase 8, but Phase 4's `LanguageSwitcher` will copy the pattern. | i18n | Phase 4 |
+| W-S | Two sources of truth for the locale list: `routing.ts` and `NEXT_PUBLIC_SUPPORTED_LOCALES`, with nothing reconciling them and nothing reading the env var. | Frontend Architect | Phase 6 |
+| W-T | hreflang will exist twice — next-intl's `Link` alternate headers (request-host based) and T-132's `alternates.languages` (`NEXT_PUBLIC_SITE_URL` based). Behind a proxy they can disagree; decide which is canonical before T-132. | i18n | before T-132 |
+| W-U | `[locale]/error.tsx` never reads `error.digest`, `src/lib/logger.ts` does not exist, and there is no `global-error.tsx` — a throw inside the locale layout falls through to Next's unstyled English page. | Frontend Architect | Phase 7 |
+
+### Documentation corrected this phase
+
+`IMPLEMENTATION_PLAN.md` Phase 5 carried acceptance criteria that could never pass ("All Layout strings are translation-driven") because Layout does not exist yet; both Phase 4 and Phase 5 blocks now carry the resequencing annotation and the Layout bullets are explicitly reassigned. `AGENTS_PLAN.md`'s i18n checklist demanded `as-needed` prefixing, contradicting every other document — corrected to `always`. `CLAUDE.md` gained `check:i18n` so local and CI gates agree. Requirements §6 edge cases were corrected against verified behaviour (`/EN` redirects rather than 404s).
+
+### QA approval
+
+`/qa-gate 5` — 2026-08-12. **Final status: approved.**
+
+**Preconditions:** phase section present with both review reports · both reviews approved, no open blockers · `__TODO__` count **0** across 2 locale files (verified by grep).
+
+**Acceptance criteria — `IMPLEMENTATION_PLAN.md` Phase 5, verified against the running production build:**
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | `/en` and `/uk` work; `/` redirects to `/en` | **PASS** — `/`→307→`/en`; both locales 200. |
+| 2 | Switching preserves pathname **and** query params | **PASS** — on `/en?cat=phones&sort=price` the switch link is `/uk?cat=phones&sort=price`. Repeated keys survive as arrays too (`?tag=a&tag=b`), which the URL-driven filters in Phase 9 will depend on. |
+| 3 | All Layout strings are translation-driven | **REASSIGNED to Phase 4** — no Layout component exists in this phase. Recorded in both plan blocks rather than ticked or silently skipped. |
+| 4 | `NEXT_LOCALE` cookie set when switching | **PASS** — and now persistent: `Max-Age=31536000`, so it survives a browser restart. |
+| 5 | No deprecated next-intl APIs | **PASS** — `createNavigation` only; the sole grep match for the deprecated names is a comment forbidding them. |
+
+**Plan risks re-tested:** middleware correctly excludes `api`, `_next` and dotted paths — `/api/session` returns 404 with no locale redirect (Phase 12's contract is safe) and static assets serve directly. No hydration mismatch on either locale.
+
+**Validation commands:** `lint` · `typecheck` · `format:check` · **`check:i18n`** · `build` · `test` · `test:e2e` — all green. `test`/`test:e2e` remain placeholders until T-045/T-047.
+
+**Accessibility — WCAG 2.2 AA hard gate:**
+
+- **axe: 0 violations on all three touched routes** — `/en` (29 passes), `/uk` (29 passes), and the 404 route (28 passes). The 404 was added to the sweep because the outward review showed AC 14 had never covered it, which is exactly where the missing `<title>` was hiding.
+- `<html lang>` correct per locale, and correct on the **localized 404** (`/uk/nonexistent` → `lang="uk"` with Ukrainian copy).
+- Every locale link is keyboard focusable with a visible ring and a 44px target; `aria-current` marks the active locale; the nav landmark carries a translated accessible name ("Language" / "Мова").
+- Each label carries `lang` matching its own language, so a screen reader pronounces "Українська" with Ukrainian phonetics rather than English (WCAG 3.1.2).
+- No keyboard traps; no overlays exist in this phase.
+
+**One criterion from the requirements doc is explicitly NOT met:** §5 AC 12 (per-locale font preloads). Recorded as failed with both rejected approaches and their measurements, carried as **W-C** for the Frontend Architect before Phase 17. It is not a user-visible defect and breaks no agreed budget, so it does not block — but it is recorded as failed rather than ticked.
+
+**No user-visible defects.** All carried warnings have a named owner and due phase. **W-M** (the `@/router` barrel pulling `next/headers` into client components) comes due first and will break Phase 4's Header build on its first import if not handled.
+
+### Escalations
+
+- None. No blocker exceeded the 3-attempt cap; the localized-404 took two distinct approaches, all others one.
