@@ -46,18 +46,19 @@ npm run test:e2e      # playwright test — additionally, when a UI flow changed
 - User-visible defects are blockers and can never be downgraded or carried forward.
 - New dependencies need Frontend Architect approval (reason + alternatives).
 - Handoffs/approvals are recorded in `docs/reviews/REVIEW_LOG.md`.
+- **Tooling:** Track A runs via `/deliver <T-0NN|phase>` · Track B via `/track-b <phase>` · phase close via `/qa-gate <phase>`. The combined review is the `phase-reviewer` subagent; Track B's critical review is the `devils-advocate` subagent (both read-only). Reviews run once per phase or meaningful slice — never per small task.
 
 ## Detailed docs
 
-| Doc | What it answers |
-| --- | --- |
-| `docs/claude/RELEASE_ROADMAP.md` | **Scope authority** — what's V1/V2/V3/backlog |
-| `docs/claude/PROJECT_SPEC.md` | Product requirements, NFRs, SEO/a11y/perf budgets |
-| `docs/claude/TECHNICAL_ARCHITECTURE.md` | Folder structure, API layer, store, i18n, mocks, theme shape |
-| `docs/claude/IMPLEMENTATION_PLAN.md` | Phase order, acceptance criteria per phase |
-| `docs/claude/TASK_BREAKDOWN.md` | Atomic tasks with validation + dependencies |
-| `docs/claude/AGENTS_PLAN.md` | Agent roles, allowed files, blocker rules, review tracks |
-| `docs/claude/design/DESIGN_TOKENS.md` | Exact NovaTech token values |
-| `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md` | Screens, components, design risks |
-| `docs/claude/design/INTERACTION_SPEC.md` | Behavior contract per interaction + test matrix |
-| `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` | Track B full ceremony, statuses, DoR/DoD, escalation format |
+| Doc                                                 | What it answers                                              |
+| --------------------------------------------------- | ------------------------------------------------------------ |
+| `docs/claude/RELEASE_ROADMAP.md`                    | **Scope authority** — what's V1/V2/V3/backlog                |
+| `docs/claude/PROJECT_SPEC.md`                       | Product requirements, NFRs, SEO/a11y/perf budgets            |
+| `docs/claude/TECHNICAL_ARCHITECTURE.md`             | Folder structure, API layer, store, i18n, mocks, theme shape |
+| `docs/claude/IMPLEMENTATION_PLAN.md`                | Phase order, acceptance criteria per phase                   |
+| `docs/claude/TASK_BREAKDOWN.md`                     | Atomic tasks with validation + dependencies                  |
+| `docs/claude/AGENTS_PLAN.md`                        | Agent roles, allowed files, blocker rules, review tracks     |
+| `docs/claude/design/DESIGN_TOKENS.md`               | Exact NovaTech token values                                  |
+| `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md` | Screens, components, design risks                            |
+| `docs/claude/design/INTERACTION_SPEC.md`            | Behavior contract per interaction + test matrix              |
+| `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md`  | Track B full ceremony, statuses, DoR/DoD, escalation format  |

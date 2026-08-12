@@ -1,0 +1,14 @@
+.next/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+public/
+next-env.d.ts
+package-lock.json
+
+# Reference material, not project source — mirrors the `docs/**` ignore in eslint.config.mjs.
+# docs/design/novatech/** is a vendored design-tool export (generated HTML/JS/CSS), and the
+# spec documents under docs/claude/** are hand-authored: in a spec-driven project their diffs
+# should reflect decisions, never formatter churn.
+docs/

@@ -39,10 +39,10 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 **Goal:** Enforce consistent style and catch issues early. ESLint 9 **flat config** — no `next lint`, no `.eslintrc.*`.
 
 **Files**
-- `eslint.config.mjs` — flat config composing: `eslint-config-next` (flat export), `typescript-eslint` recommended, `eslint-plugin-jsx-a11y` recommended, import rules, `eslint-config-prettier` (last).
+- `eslint.config.mjs` — flat config composing: `@next/eslint-plugin-next` (`configs.recommended` + `configs['core-web-vitals']`), `typescript-eslint` recommended, `eslint-plugin-react` + `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y` recommended, import rules, `eslint-config-prettier` (last). See the 2026-08-12 decision in `docs/claude/TECHNICAL_ARCHITECTURE.md` §17 for why the `eslint-config-next` wrapper is not used.
 - ESLint custom rules:
-  - `import/no-restricted-paths` (or `no-restricted-imports` patterns) — forbid imports into `src/modules/*/components|feature|hooks|helpers|store|validation/*` from outside the module (only via `index.ts`); forbid `src/pages/**` entirely (the composition layer is `src/views/`); forbid imports from `docs/design/novatech/_ds/**`.
-  - `no-restricted-imports` — forbid `lodash` (native alternatives) and `axios` (the API layer wraps native `fetch`).
+  - `import/no-restricted-paths` zones — forbid imports into `src/modules/*/components|feature|hooks|helpers|store|validation/*` from outside the module (only via `index.ts`), and forbid modules importing `src/views/`. Zones match on **resolved paths**, so both `@/modules/Cart/components/X` and `../../Cart/components/X` are caught; `no-restricted-imports` patterns match literal specifiers and miss the relative spelling, so they are not an equivalent alternative here (resolved 2026-08-12).
+  - `no-restricted-imports` — forbid `lodash` (native alternatives), `axios` (the API layer wraps native `fetch`), and `antd` (no Ant Design in V1); forbid `src/pages/**` entirely (the composition layer is `src/views/`); forbid imports from `docs/design/novatech/_ds/**`.
 - `package.json` scripts: `"lint": "eslint . --max-warnings=0"`, `"lint:fix": "eslint . --fix"`.
 - `.prettierrc`, `.prettierignore`
 - `.vscode/settings.json`, `.vscode/extensions.json` (recommended extensions)
@@ -56,7 +56,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - Saving a file in VS Code auto-formats it with Prettier.
 
 **Risks**
-- `eslint-config-next` must be consumed via its flat-config export; do not mix legacy `extends` syntax into `eslint.config.mjs`.
+- Next.js rules must come from a native flat-config export; do not mix legacy `extends` / `FlatCompat` syntax into `eslint.config.mjs`. (Resolved 2026-08-12: `@next/eslint-plugin-next` provides one, the `eslint-config-next` wrapper does not.)
 - Keep `eslint-config-prettier` last so formatting rules never fight Prettier.
 
 ---

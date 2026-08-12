@@ -64,10 +64,12 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 **Goal:** Lint with Next.js + TS + accessibility + import-order + module-boundary rules via **ESLint 9 flat config**. No `next lint`, no `.eslintrc.*`.
 
 **Files**
-- `eslint.config.mjs` composing: `eslint-config-next` (flat export), `typescript-eslint` recommended, `eslint-plugin-jsx-a11y` recommended, import rules, `eslint-config-prettier` (last).
-- Add `import/no-restricted-paths` (or `no-restricted-imports` patterns) enforcing module boundaries.
-- Forbid: imports from `lodash` and `axios`; any `src/pages/**` path (composition layer is `src/views/`); imports from `docs/design/novatech/_ds/**`.
-- Devdeps: `eslint`, `typescript-eslint`, `eslint-config-next`, `eslint-plugin-import`, `eslint-import-resolver-typescript`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`.
+- `eslint.config.mjs` composing: `@next/eslint-plugin-next` (`configs.recommended` + `configs['core-web-vitals']`), `typescript-eslint` recommended, `eslint-plugin-react` + `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y` recommended, import rules, `eslint-config-prettier` (last).
+- Add `import/no-restricted-paths` zones enforcing module boundaries. Zones match on **resolved paths**, so both `@/modules/Cart/components/X` and `../../Cart/components/X` are caught; `no-restricted-imports` patterns alone miss the relative spelling.
+- Forbid: imports from `lodash`, `axios`, and `antd`; any `src/pages/**` path (composition layer is `src/views/`); imports from `docs/design/novatech/_ds/**`.
+- Devdeps: `eslint`, `@eslint/js`, `typescript-eslint`, `@next/eslint-plugin-next`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-import`, `eslint-import-resolver-typescript`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`.
+
+> **Decision 2026-08-12 (Phase 2):** the `eslint-config-next` wrapper is deliberately not used — at 15.5.x it ships only a legacy eslintrc config + `@rushstack/eslint-patch` with no native flat export, so using it would require the `FlatCompat`/`extends` bridge this task forbids. Rationale in `docs/claude/TECHNICAL_ARCHITECTURE.md` §17.
 
 **Expected result**
 - `npm run lint` (ESLint CLI) runs and passes on the scaffold.

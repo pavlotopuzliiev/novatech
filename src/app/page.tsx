@@ -6,8 +6,8 @@ export default function HomePage() {
     <main>
       <h1>NovaTech Store</h1>
       <p>
-        Project scaffold is live. This placeholder is replaced by the composed Home view in
-        Phase 8; styling/theming, the app shell, and i18n arrive in Phases 3–5.
+        Project scaffold is live. This placeholder is replaced by the composed Home view in Phase 8;
+        styling/theming, the app shell, and i18n arrive in Phases 3–5.
       </p>
     </main>
   );

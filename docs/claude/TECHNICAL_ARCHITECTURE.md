@@ -852,7 +852,9 @@ When a real backend arrives (V3), set `NEXT_PUBLIC_USE_MOCK_API=false`; the adap
 
 ### Tooling baseline (2026)
 - **Next.js 15+** (latest stable major, pinned).
-- **ESLint 9 with flat config** — `eslint.config.mjs` at the root. `next lint` and `.eslintrc.*` are **not** used; the `lint` script calls the ESLint CLI directly with `eslint-config-next` (flat) + `typescript-eslint` + `eslint-plugin-jsx-a11y` + import rules + `eslint-config-prettier` last.
+- **ESLint 9 with flat config** — `eslint.config.mjs` at the root. `next lint` and `.eslintrc.*` are **not** used; the `lint` script calls the ESLint CLI directly with `@next/eslint-plugin-next` (`configs.recommended` + `configs['core-web-vitals']`) + `typescript-eslint` + `eslint-plugin-react` + `eslint-plugin-react-hooks` + `eslint-plugin-jsx-a11y` + import rules + `eslint-config-prettier` last.
+  - **Decision 2026-08-12 (Phase 2):** the wrapper package `eslint-config-next` is deliberately **not** used. At the pinned version (15.5.x) it ships only a legacy eslintrc config plus `@rushstack/eslint-patch`, with no native flat export — consuming it would require the `FlatCompat`/`extends` bridge this section forbids. Its underlying plugin `@next/eslint-plugin-next` does export native flat configs, so the composition above is assembled directly and the remaining plugins the wrapper used to bundle (react, react-hooks, jsx-a11y, import) are declared explicitly. Same rule coverage, no legacy bridge.
+- **Module boundaries are enforced on resolved paths**, via `import/no-restricted-paths` zones generated from the module list in §4 — so `@/modules/Cart/components/X` and `../../Cart/components/X` are both caught. A specifier-pattern rule sees only the literal text and misses the relative spelling. `no-restricted-imports` is reserved for banned packages (`axios`, `lodash`, `antd`), the `src/pages/` path, and the stale `_ds` design system.
 - **Prettier** for formatting; **Vitest + RTL** for unit/component tests; **Playwright** for E2E.
 
 ### Package scripts
