@@ -112,3 +112,141 @@ T-006's Files list says "`next.config.mjs` — import `env` at startup", which i
 ### Escalations
 
 - None. No blocker required more than one fix attempt (cap: 3).
+
+## Phase 3 — Theme, Global Styles, styled-components SSR
+
+Track **B** (full ceremony — design-system foundation) · Tasks T-010 … T-016 (partial) · Status: **approved** (both reviews + QA gate)
+
+> **Change freeze.** The outward approval is explicitly conditional on nothing further changing under `src/styles/**`, `src/shared/**` or `src/views/StyleGuide/**` before the QA gate — the focus-ring failure was invisible to both axe and source review, so any further edit requires re-measuring the built CSS. Carried warnings are therefore **not** to be opportunistically fixed in this phase.
+
+### Requirements
+
+- `docs/requirements/phase-3-design-system.md` — user stories, acceptance criteria (written before implementation), business rules, edge cases, QA scenarios, and a table of known gaps in the source design documents.
+- Definition of Ready: 8/8 checklist items drafted; **pending maintainer sign-off** on the `styled-components` dependency and the three scope decisions below.
+
+### Decisions recorded (2026-08-12, maintainer)
+
+- **Primitive set for Phase 3** = the `IMPLEMENTATION_PLAN.md` list (Button, Input, Card, Badge, Skeleton) plus the theme/GlobalStyle/registry/typed-augmentation foundation. `TASK_BREAKDOWN.md` Phase B lists a larger set; the two docs disagreed. **Toast and Modal deferred to Phase 4**, where `Drawer` needs the same focus-trap / Escape / focus-return / scroll-lock machinery — building the overlay a11y surface once instead of twice. Select, Textarea, Tag, Avatar, Chip, Checkbox, Radio, RangeSlider, QuantityStepper and Rating are deferred until their first real consumer, so their APIs are designed against a use rather than guessed.
+- **No `warning` / `info` semantic colors invented.** `DESIGN_TOKENS.md` defines only `success` and `danger`. Order-status "shipped" reuses `gold.400` and "processing" reuses `text.muted`, per `DESIGN_IMPLEMENTATION_BRIEF.md` §3. Adding brand colors no designer approved was rejected.
+- **`Tooltip` dropped from V1.** It has no visual spec in any design document (no colors, sizes, offsets, or delays), and its only named use — social sign-in — is on the V1-removed list, `RELEASE_ROADMAP.md` §6.5. Reinstating it is a scope change, not a bug fix.
+
+### Handoff chain
+
+- **2026-08-12 — main session → phase-reviewer + devils-advocate (phase 3).**
+  - **What changed:** `theme.ts` (full NovaTech token set, canonical scales, `mq` helpers, keyframes), `GlobalStyle.ts`, `registry.tsx` (SSR registry + `StyleProvider`), `shared/theme/typed.ts`, five primitives (Button, Input, Card, Badge, Skeleton), root layout wiring with `next/font` (Cyrillic subsets), and a temporary `src/views/StyleGuide` demo surface.
+  - **Intentionally not changed:** `src/lib/env.ts` remains unwired (T-006 still open); Toast/Modal/Tooltip and the remaining primitives are out of scope per the recorded decisions.
+  - **Validation:** lint · typecheck · format:check · build · test (placeholder) all pass.
+
+### Testing notes
+
+- No automated tests — the stack lands in Phase 7.5 (T-045/T-047). Verified manually instead:
+  - **SSR/no-FOUC:** `curl` on the production build shows `data-styled` tags containing literal token values (`#08080A`, `#141317`, `#F6F1E4`, the full gold gradient), so styles ship with the document.
+  - **axe** (wcag2a/2aa/21a/21aa/22aa/best-practice): **0 violations, 33 passes**, in default and input-error states, before and after the fix round.
+  - **Keyboard:** focus ring measured live per variant; disabled excluded from tab order; loading button retains focus.
+  - **Contrast:** every `colors.text.*` pair measured against `pageBase`/`surface`; control boundaries measured for SC 1.4.11.
+- **Coverage deferred → Phase 7.5:** `Input` label/`aria-describedby`/`aria-invalid` composition, `Button` loading/disabled semantics, `Skeleton` reduced-motion. These are exactly the contracts that regressed easily during this phase.
+
+### Code review
+
+**Track B step 6 (`phase-reviewer`, inward) — first pass: not approved, 6 blockers.** All fixed:
+
+- **B1 Button radius was `md` (10px), design specifies pill.** Verified independently: `DESIGN_TOKENS.md` §4 assigns `radii.pill` to "Buttons, chips, pills, badges", and the prototype uses `border-radius:999px` 51 times. → now `radii.pill`.
+- **B2 User-facing text below the 12px floor** this phase itself set (Badge, Input help + error at 11px). → all raised to `fontSize.sm`.
+- **B3 Hardcoded visual values** — inline `style={{}}` in StyleGuide, `700ms` spinner, control heights, skeleton sweep width. → new `sizes` token group + `motion.duration.spin`; grep for `style={{`, hex, and `ms` outside `theme.ts` now returns only explanatory comments.
+- **B4 Input boundary failed SC 1.4.11** — `line.control` measured **1.37:1** against the field fill (3:1 required), and the fill itself is 1.04:1 against the page, so the only form control in the system was effectively invisible to low-vision users. No existing `line.*` token could reach 3:1. → added `line.controlContrast` `rgba(255,255,255,.36)`, the lowest alpha clearing 3:1 against both the fill (3.31:1) and the card surface (3.18:1). Error state now uses `state.danger`.
+- **B5 Button never exposed `aria-disabled`, and `loading` dropped focus** — the native `disabled` attribute on a focused button throws a keyboard user back to `<body>` mid-submit. → `loading` now uses `aria-disabled` + `aria-busy` and stays focusable, with the click handler blocking the action; `disabled` keeps the native attribute plus `aria-disabled`.
+- **B6 `styled-components` had no dependency record.** → added to `README.md`, including why `@types/styled-components` is deliberately not installed (v6 ships its own types; the v5 package would conflict with the module augmentation).
+
+### Devil's Advocate review
+
+**Track B step 7 (`devils-advocate`, outward) — first pass: not approved, 4 blockers.** Two overlapped with the inward pass (11px text, hardcoded values). The other two:
+
+- **B1 Keyboard focus was invisible on the `primary` and `gold` CTAs.** The inverted dark ring was correct in colour but the global `outline-offset: 2px` drew it *outside* the button, onto the near-black page — **1.09:1**. axe does not test focus indicators, and my own earlier check verified the ring's colour but not where it landed. → ring is now inset (`outline-offset: -4px`), measured at **16.35:1** against the ivory fill. This would have shipped into every Add-to-cart and the checkout CTA.
+- **B2 `text.subtle` and `text.muted2` are sub-AA for normal text** (3.12:1 and 4.32:1 on `pageBase`, worse on `surface`), yet `DESIGN_TOKENS.md` §1.2 assigns them to captions, footer legal, metadata, and the VAT hint — all normal-size text. Same defect class as the placeholder bug already fixed this phase. → both re-scoped in `theme.ts` to large-text/decorative use with the reasoning inline; captions and legal copy must use `text.muted`. **`DESIGN_TOKENS.md` §1.2 still needs the same amendment — carried below.**
+
+Upheld on challenge: reusing `gold.400` for the "shipped" order-status pill does **not** breach the gold rule — "once per view" governs the foil gradient fill, not gold text on a tinted hairline (measured 8.49:1). Dropping `Tooltip` also upheld.
+
+### Decisions recorded (2026-08-12, maintainer)
+
+- **Primitive set for Phase 3** = the `IMPLEMENTATION_PLAN.md` list (Button, Input, Card, Badge, Skeleton) plus the theme/GlobalStyle/registry/typed-augmentation foundation. `TASK_BREAKDOWN.md` Phase B lists a larger set; the two docs disagreed. **Toast and Modal deferred to Phase 4.** Select, Textarea, Tag, Avatar, Chip, Checkbox, Radio, RangeSlider, QuantityStepper and Rating deferred until their first real consumer.
+- **No `warning` / `info` semantic colors invented.** Order-status "shipped" reuses `gold.400`, "processing" `text.muted`.
+- **`Tooltip` dropped from V1** — no visual spec exists, and its only named use is on the V1-removed list.
+
+### Implementation additions to the token set
+
+Each is an addition to `DESIGN_TOKENS.md`'s values and needs design sign-off:
+
+| Token | Why |
+| --- | --- |
+| `colors.line.controlContrast` `rgba(255,255,255,.36)` | Nothing in the `line.*` scale reaches the 3:1 required for control boundaries (SC 1.4.11). |
+| `colors.ivoryHover` `#C7BFA8` | `Button primary:hover` was using a *text* token as a surface fill. |
+| `colors.line.dashed` | Specified in `DESIGN_TOKENS.md` §1.5 but omitted from the first transcription; needed by empty states. |
+| `sizes` group | No size scale exists in the design docs; without it control heights and widths get re-typed as literals in every component. |
+| `colors.line.controlContrastOn` `rgba(255,255,255,.5)` | Hover boundary. Must be brighter than the resting one — the first fix left hover on `line.controlOn` (.14), which *dropped* contrast to 1.47:1 and re-created the defect on hover. |
+| `motion.duration.spin` `700ms` | §8.3 defines the `spin` keyframe but no duration. |
+
+### Accepted literal values (not token categories)
+
+Recorded so the "no hardcoded visual values" grep is not re-litigated in later phases. Everything else resolves from the theme:
+
+`1px` / `2px` hairline and outline widths · `translateY(1px)` press nudge · `-4px` focus-ring inset · `10px` scrollbar width · `0.001ms` reduced-motion overrides (the documented `!important` exception) · `Skeleton` demo dimensions in `StyleGuide` · `60ch` measure on the lede.
+
+### Design-token amendment landed this phase
+
+`DESIGN_TOKENS.md` §1.2 was amended (not just annotated) because Phase 4's footer legal row is the first consumer, and the token doc is what an implementer reads before `theme.ts` — a warning falling due in the same phase as the defect would not have prevented it. `text.subtle` and `text.muted2` were re-scoped away from caption / footer-legal / VAT-hint / metadata roles, which now point at `text.muted`. **Hex values are unchanged** — a role re-scope, not a colour re-pick; choosing a dimmer informational tone that still clears 4.5:1 remains open as a design decision.
+
+### Carried-forward warnings
+
+| ID | Warning | Owner | Due phase |
+| --- | --- | --- | --- |
+| ~~W-A~~ | ~~`DESIGN_TOKENS.md` §1.2 sub-AA text roles.~~ **Closed in-phase** — the outward reviewer correctly argued a Phase 4 due date could not prevent a Phase 4 defect. §1.2 amended; see above. | — | closed |
+| W-I | `radii` role conflict: §4 assigns `pill` to "Buttons, chips, pills, badges" but also `lg 12px` to "Input, **secondary buttons**, dropdown menu". All four Button variants currently use `pill`. Needs one line of confirmation so the secondary variant is not re-litigated later. | Design System | before Phase 4 |
+| W-J | Enter pressed inside a text field submits a form without touching the submit button, so `Button`'s in-flight guard is bypassed. Each form needs its own `onSubmit` guard. | Feature Module (Auth/Checkout) | Phase 12 |
+| W-K | Fixed display sizes from `DESIGN_TOKENS.md` §2.3 (`authTitle` 26px, `pdpPrice` 30px, `orderPlaced` 32px) have no home — `fontSize` tops out at 24 and `display` holds only h1/h2/hero/pdpTitle. | Design System | Phase 10 |
+| W-L | `theme.focus` hardcodes `#E4C45C` / `#15140f` rather than composing `gold[400]` / `text.onGold`, so moving a brand value would silently not move the focus ring. Deliberately **not** fixed in-phase — see the change freeze above. | Design System | Phase 17 |
+| W-B | Overlay a11y machinery (focus trap, Escape, focus return, scroll lock) has no owner in `src/shared/`, yet Drawer (Ph 4), FilterDrawer (Ph 9) and CartDrawer (Ph 11) all need it and modules may not import each other. Phase 4's scope and track need restating before it begins. | Frontend Architect | before Phase 4 |
+| W-C | 207KB of fonts preloaded on every route — both families × Latin, Latin-ext **and** Cyrillic, so `/en` pays for Cyrillic. Fix with per-locale loading once Phase 5 lands routing. | Frontend Architect | Phase 5 |
+| W-D | `StyleGuide` is mounted at `/` with hardcoded English and is not removed until Phase 8 — but Phase 5 adds locale routing first, so `/uk` would serve untranslated content in between. Remove or move behind a dev-only route by the Phase 5 QA gate. | Frontend Architect | Phase 5 |
+| W-E | `Button size="sm"` is 36px; mitigated by a `pointer: coarse` bump to 44px, but the desktop visual remains below the 44px guidance. | Design System | Phase 4 |
+| W-F | No automated tests for any primitive; T-045's criteria do not require backfilling `src/shared/ui`. | Testing | Phase 7.5 |
+| W-G | `import/no-named-as-default` disabled repo-wide rather than scoped to styled-components importers. | Frontend Architect | Phase 4 |
+| W-H | `Badge` has no `delivered`/`shipped`/`processing` variants, so Phase 13 must extend it rather than fork an `OrderStatusPill`. | Design System | Phase 13 |
+
+### Review outcomes
+
+- **Code review (inward): approved** after two fix rounds. Six blockers filed, all cleared. Round two caught a regression inside my own round-one fix — the Input hover state still dropped the boundary to 1.47:1 and erased the error colour — which is a fair argument for why the "re-review scoped to filed blockers" step exists.
+- **Devil's Advocate (outward): approved** after two fix rounds. Four blockers filed, all cleared. It found the phase's most serious defect (invisible focus ring on the primary and gold CTAs) and successfully changed an implementation decision, moving the `DESIGN_TOKENS.md` amendment from a carried warning into this phase.
+- Neither reviewer could approve its own findings; both verified the fixes against the **built CSS**, not the source.
+
+### QA approval
+
+`/qa-gate 3` — 2026-08-12. **Final status: approved.**
+
+**Preconditions:** phase section present with both review reports · no open blockers (both reviews approved) · `__TODO__` count 0 (`src/i18n/` does not exist until Phase 5).
+
+**Acceptance criteria — `IMPLEMENTATION_PLAN.md` Phase 3, all verified by running the built app, not by reading code:**
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | Demo page renders without FOUC on hard refresh | **PASS** — 26 `data-styled` tags in the SSR payload carrying literal token values (`#08080A`, `#141317`, `#F6F1E4`, the full foil gradient). Styles ship with the document. |
+| 2 | Theme values typed inside styled callbacks | **PASS** — a probe file proved both directions: real tokens resolve with literal types, and an invented token (`text.doesNotExist`) is rejected by the compiler. |
+| 3 | Values match `DESIGN_TOKENS.md`, not the stale casinoshka DS | **PASS** — no `#11261C` in `src/`; zero import statements referencing `_ds` (the single grep hit is prose in a comment warning against it); ESLint blocks it independently. |
+
+**Requirements-doc criteria (§5) beyond the plan's three:** canonical `fontSize` and `radii` scales match the mandated sets byte-for-byte · `mq.up/down/only` verified including the `wide` tail and the exclusive `down` boundary · `space(2,4)` → `'8px 16px'` · Cyrillic subsets emitted (13 font files) · reduced-motion rules present in shipped CSS with the skeleton shimmer and card lift both opting out.
+
+**Validation commands:** `lint` · `typecheck` · `format:check` · `build` · `test` · `test:e2e` — all green. `test`/`test:e2e` remain placeholders (T-045/T-047); this criterion means "the placeholder exits 0", not "unit tests exist".
+
+**Accessibility — WCAG 2.2 AA hard gate:**
+
+- **axe: 0 violations, 33 passes.** One `incomplete` (`color-contrast`, gradient background) resolved by hand: the checkout label `#1A1206` measures 13.37 / 8.81 / **5.09**:1 across the three foil stops — worst case above the 4.5:1 normal-text bar.
+- **Focus visible on all 9 tabbable elements**, none with `outline: none`. Rings measured against their true adjacent colour: ivory variants 16.35:1 (inset), dark-surface variants 11.77:1, gold **5.07:1 worst-case** against the foil stops. A naive audit reports 1.14 for the gold button because a gradient background makes `backgroundColor` transparent — measurement artifact, not a defect.
+- **No keyboard traps:** natural DOM tab order, no positive `tabindex`, no overlays in this phase.
+- **Disabled vs loading behave differently and correctly:** "Unavailable" is natively disabled and out of the tab order; "Saving" stays focusable with `aria-disabled` + `aria-busy`.
+- **Control boundaries (SC 1.4.11):** input resting 3.31 · hover 5.36 · error 4.91 · error+hover 4.91 — every state above 3:1, and hover brightens rather than dims.
+- Semantics: `main` landmark present, heading order h1 → h2 → h3 with no skips, 4 skeletons `aria-hidden`, error text in a `role="alert"` region with `aria-invalid` and a resolving `aria-describedby`.
+
+**No user-visible defects.** Carried warnings are approved to carry per the table above; none is user-visible, and all have a named owner and due phase. **W-B** (overlay a11y primitive ownership) and **W-D** (StyleGuide on the public route past Phase 5) come due next and should be settled before Phase 4 begins.
+
+### Escalations
+
+- None. Every blocker was resolved within the 3-attempt cap (B4 took two; all others one).

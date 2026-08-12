@@ -37,13 +37,17 @@ These tokens will map 1:1 into `src/styles/theme.ts` when Phase 3 of `docs/claud
 | -------------------- | ----------- | ------------------------------------------------ |
 | `colors.text.primary`   | `#F6F1E4` | Body text and headings on dark surfaces          |
 | `colors.text.secondary` | `#C7BFA8` | Softer secondary text (rarely used)              |
-| `colors.text.muted`     | `#9a9ea4` | Muted body text (sub-copy)                       |
-| `colors.text.muted2`    | `#71757B` | Slightly darker muted text (metadata)            |
-| `colors.text.subtle`    | `#5b5f66` | Captions, footer legal, VAT hint                 |
-| `colors.text.disabled`  | `#5b5f66` | Same as subtle; also used on disabled elements   |
+| `colors.text.muted`     | `#9a9ea4` | Muted body text (sub-copy) — **and all captions, footer legal, VAT hints, and metadata** |
+| `colors.text.muted2`    | `#71757B` | Large text only (≥24px, or ≥18.66px bold) — **not body text** |
+| `colors.text.subtle`    | `#5b5f66` | Decorative / non-informational use only — **not text of any size** |
+| `colors.text.disabled`  | `#5b5f66` | Disabled elements only (exempt from contrast minimums, WCAG 1.4.3) |
 | `colors.text.onGold`    | `#15140f` | Dark text on the ivory / gold gradient buttons   |
 | `colors.text.onGoldDeep`| `#1A1206` | Slightly deeper dark text on gold foil gradient  |
 | `colors.text.inverse`   | `#0D0D0F` | Dark text on white "N" logo square               |
+
+> **Amendment 2026-08-12 (Phase 3) — accessibility.** The roles above were re-scoped after the tokens were measured against real surfaces. `text.subtle` renders at **3.12:1** on `pageBase`, **2.88:1** on `surface` and **2.67:1** on `raised`; `text.muted2` at **4.32:1** / **3.99:1**. Both fall below the 4.5:1 AA minimum for normal-size text, and `subtle` fails even the 3:1 large-text bar on `surface` and `raised` — so it is no longer assigned to text at any size. Captions, footer legal, VAT hints and metadata now use `text.muted` (**7.43:1** on `pageBase`, **6.87:1** on `surface`).
+>
+> The hex values are unchanged: this is a role re-scope, not a colour re-pick. Changing the palette is a design decision and remains open if a dimmer informational tone is wanted — it would need values that clear 4.5:1. Accessibility is a hard V1 requirement (`CLAUDE.md` rule 12), so the roles could not keep pointing at failing pairs. Mirrored in `src/styles/theme.ts`; see `docs/reviews/REVIEW_LOG.md` Phase 3.
 
 ### 1.3 Brand — Gold (used sparingly)
 

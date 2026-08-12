@@ -175,6 +175,10 @@ export default defineConfig(
         },
       ],
       'import/no-duplicates': 'error',
+      // styled-components exports `styled` as both its default and a named export, so the
+      // canonical `import styled from 'styled-components'` trips this rule on every styled
+      // file. TypeScript already catches a genuine default/named mix-up at the use site.
+      'import/no-named-as-default': 'off',
       'import/no-restricted-paths': ['error', { zones: moduleBoundaryZones }],
       'no-restricted-imports': noRestrictedImports,
     },
