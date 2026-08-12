@@ -2,14 +2,14 @@
 
 Behavior contract extracted from the Claude Design prototype (`docs/design/novatech/NovaTech Store.dc.html`) and the design intent captured in the Explorations file. Prototype behavior is a **reference**, not shippable code. Do not paste prototype markup into React components.
 
-> **V1 scope note (2026-07-06):** this spec documents the *full* prototype, which includes V2 features. Sections **§17 (Wishlist)** and **§22 "Buy again"** are **V2** — do not implement in V1; their affordances are absent from the V1 DOM (`docs/RELEASE_ROADMAP.md` §6.5). Social sign-in buttons (§21) are likewise absent from the V1 DOM. State-ownership notes mentioning `profile.*` Redux slices predate the 2026-07-06 Redux trim — V1 Redux is exactly `auth` + `cart` + `ui`; profile/orders data is server/API state via hooks (`TECHNICAL_ARCHITECTURE.md` §6.1). Money amounts are integer minor units (cents).
+> **V1 scope note (2026-07-06):** this spec documents the *full* prototype, which includes V2 features. Sections **§17 (Wishlist)** and **§22 "Buy again"** are **V2** — do not implement in V1; their affordances are absent from the V1 DOM (`docs/claude/RELEASE_ROADMAP.md` §6.5). Social sign-in buttons (§21) are likewise absent from the V1 DOM. State-ownership notes mentioning `profile.*` Redux slices predate the 2026-07-06 Redux trim — V1 Redux is exactly `auth` + `cart` + `ui`; profile/orders data is server/API state via hooks (`docs/claude/TECHNICAL_ARCHITECTURE.md` §6.1). Money amounts are integer minor units (cents).
 
 Each section follows the same shape:
 
 - **User action** — what the user does
 - **UI response** — what the interface does
-- **Components involved** — from `DESIGN_IMPLEMENTATION_BRIEF.md` §3
-- **State ownership** — where the state lives (Redux / URL / local / server) per `TECHNICAL_ARCHITECTURE.md` §7
+- **Components involved** — from `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md` §3
+- **State ownership** — where the state lives (Redux / URL / local / server) per `docs/claude/TECHNICAL_ARCHITECTURE.md` §7
 - **Edge cases**
 - **Test coverage**
 
@@ -67,7 +67,7 @@ The state-ownership recommendations align with the Store/State-Management agent 
 **State ownership**
 - `cart.items[]` in Redux (change dispatched via `updateItem({id, color, delta})`).
 - PDP-local quantity is `useState` inside `ProductDetailsFeature` (`pdpQty`).
-- Totals derived from cart via memoized selector in `Cart/store/selectors.ts` (per `TECHNICAL_ARCHITECTURE.md`).
+- Totals derived from cart via memoized selector in `Cart/store/selectors.ts` (per `docs/claude/TECHNICAL_ARCHITECTURE.md`).
 
 **Edge cases**
 - Product has `stock: false`: stepper is not shown (product renders "Sold out" pill instead).
@@ -126,7 +126,7 @@ The state-ownership recommendations align with the Store/State-Management agent 
 - Derived selector `selectCartCount = state => state.cart.items.reduce((a, c) => a + c.qty, 0)`, memoized.
 
 **Edge cases**
-- Cart hydrated from `localStorage` on client mount → to avoid hydration mismatch, render `null` for the badge on the server and show it only after `useEffect` runs on the client. `TECHNICAL_ARCHITECTURE.md` §11 already flags this.
+- Cart hydrated from `localStorage` on client mount → to avoid hydration mismatch, render `null` for the badge on the server and show it only after `useEffect` runs on the client. `docs/claude/TECHNICAL_ARCHITECTURE.md` §11 already flags this.
 - Locale change while count exists: no change (numeric, locale-independent).
 - Accessibility: cart button `aria-label` includes count: `"Cart, {n} items"`.
 
@@ -481,7 +481,7 @@ Each screen has a designed empty state variant.
 **Edge cases**
 - Do not leak stack traces to end users. Log via `src/lib/logger.ts`.
 - Repeated failure (network offline): after 3 failed retries, show "You appear to be offline" message.
-- 401 responses trigger session refresh or logout (see `TECHNICAL_ARCHITECTURE.md` §12).
+- 401 responses trigger session refresh or logout (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §12).
 
 **Tests**
 - MSW: force 500 on `/products` → PLP shows error state → click Try again → recover.
@@ -688,7 +688,7 @@ Each screen has a designed empty state variant.
 - On success: `auth.user` populates; toast "Signed in" (or "Welcome to NovaTech" on register); navigate to `/profile`.
 - On failure: banner above form with server message; leave input values intact.
 - Tab pill switches between Sign in and Create account. Switching preserves the email value.
-- "Continue with Apple / Google" — **absent from the V1 DOM entirely** (V2 with real OAuth; `docs/RELEASE_ROADMAP.md` §6.5). The "or continue with" divider is likewise omitted in V1.
+- "Continue with Apple / Google" — **absent from the V1 DOM entirely** (V2 with real OAuth; `docs/claude/RELEASE_ROADMAP.md` §6.5). The "or continue with" divider is likewise omitted in V1.
 - "Forgot password" — link only (no page in V1).
 
 **Components involved** — `AuthShell`, `AuthTabs`, `LoginForm`, `RegisterForm`, `Toast`.

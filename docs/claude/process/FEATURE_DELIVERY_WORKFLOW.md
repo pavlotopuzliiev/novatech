@@ -2,24 +2,24 @@
 
 This document formalizes how a single feature travels from an idea to a shipped, approved increment. It mirrors a normal product-team process: a business analyst writes requirements, a developer implements, tests are written, QA validates, code is reviewed, a Devil's Advocate challenges scope and architecture, and any problems loop back to the responsible agent before final approval.
 
-It is a **process document**. It does not change technical architecture, does not add scope, and does not authorize implementation of any feature. It relies on the agent definitions, handoff format, and blocker rules in `AGENTS_PLAN.md`.
+It is a **process document**. It does not change technical architecture, does not add scope, and does not authorize implementation of any feature. It relies on the agent definitions, handoff format, and blocker rules in `docs/claude/AGENTS_PLAN.md`.
 
 **Canonical sources**
 
-- Agent definitions, allowed/forbidden files, handoff format, blocker rules → `AGENTS_PLAN.md`
-- Scope (what is V1 / V2 / V3 / backlog) → `docs/RELEASE_ROADMAP.md`
-- Acceptance-level product rules → `PROJECT_SPEC.md`
-- Module boundaries and state strategy → `TECHNICAL_ARCHITECTURE.md`
-- Design references → `docs/design/DESIGN_IMPLEMENTATION_BRIEF.md`, `docs/design/INTERACTION_SPEC.md`
+- Agent definitions, allowed/forbidden files, handoff format, blocker rules → `docs/claude/AGENTS_PLAN.md`
+- Scope (what is V1 / V2 / V3 / backlog) → `docs/claude/RELEASE_ROADMAP.md`
+- Acceptance-level product rules → `docs/claude/PROJECT_SPEC.md`
+- Module boundaries and state strategy → `docs/claude/TECHNICAL_ARCHITECTURE.md`
+- Design references → `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md`, `docs/claude/design/INTERACTION_SPEC.md`
 - The running record of handoffs, reviews, and approvals → `docs/reviews/REVIEW_LOG.md`
 
-If anything here conflicts with `AGENTS_PLAN.md`, `AGENTS_PLAN.md` wins and this document should be corrected.
+If anything here conflicts with `docs/claude/AGENTS_PLAN.md`, `docs/claude/AGENTS_PLAN.md` wins and this document should be corrected.
 
 ---
 
 ## 1. Overview
 
-> **Two tracks (2026-07-06 simplification).** This document describes the **full ceremony — Track B** — which is mandatory only for high-risk phases: **design system foundation, i18n/routing, auth/session, cart, checkout**. Normal feature phases run **Track A** (defined in `AGENTS_PLAN.md` → Orchestration): implement + co-located tests in one development pass → one combined review (Code Review + Devil's Advocate + i18n checklists in a single report) → QA at the phase boundary. Quality bars — blocker rules, the 3-attempt escalation cap, i18n hard blockers, all-UI-states, theme-token discipline, validation commands — are identical on both tracks; only the number of separate passes and handoffs differs. Any reviewer may escalate a Track A phase to Track B; downgrading Track B requires Architect + QA sign-off.
+> **Two tracks (2026-07-06 simplification).** This document describes the **full ceremony — Track B** — which is mandatory only for high-risk phases: **design system foundation, i18n/routing, auth/session, cart, checkout**. Normal feature phases run **Track A** (defined in `docs/claude/AGENTS_PLAN.md` → Orchestration): implement + co-located tests in one development pass → one combined review (Code Review + Devil's Advocate + i18n checklists in a single report) → QA at the phase boundary. Quality bars — blocker rules, the 3-attempt escalation cap, i18n hard blockers, all-UI-states, theme-token discipline, validation commands — are identical on both tracks; only the number of separate passes and handoffs differs. Any reviewer may escalate a Track A phase to Track B; downgrading Track B requires Architect + QA sign-off.
 
 Every Track B feature moves through the same ordered flow. A step cannot begin until the previous one has produced its output and appended a note to `docs/reviews/REVIEW_LOG.md`.
 
@@ -47,7 +47,7 @@ Every Track B feature moves through the same ordered flow. A step cannot begin u
 Plain-language sequence:
 
 1. **BA Requirements** — the Product / BA Requirements Agent writes requirements, user stories, acceptance criteria, business rules, edge cases, out-of-scope items, and a Definition of Ready checklist for the feature.
-2. **Architecture / Scope check** — the Frontend Architect confirms the feature fits the architecture and module boundaries; the Devil's Advocate confirms the scope matches `docs/RELEASE_ROADMAP.md` (no V2/V3/backlog features pulled into V1 without approval).
+2. **Architecture / Scope check** — the Frontend Architect confirms the feature fits the architecture and module boundaries; the Devil's Advocate confirms the scope matches `docs/claude/RELEASE_ROADMAP.md` (no V2/V3/backlog features pulled into V1 without approval).
 3. **Development** — the Feature Module Agent implements the feature against the requirements and design references.
 4. **Automated tests** — the Testing Agent writes/updates unit, component/integration, and E2E tests for the changed behavior; the i18n Agent verifies no static user-facing text.
 5. **QA testing** — the QA / Review Agent validates the feature against acceptance criteria and the manual QA scenarios.
@@ -60,11 +60,11 @@ Plain-language sequence:
 
 ## 2. Roles and responsibilities
 
-Full definitions (scope, inputs, outputs, allowed/forbidden files, review checklists) live in `AGENTS_PLAN.md`. This table is the quick reference for this workflow.
+Full definitions (scope, inputs, outputs, allowed/forbidden files, review checklists) live in `docs/claude/AGENTS_PLAN.md`. This table is the quick reference for this workflow.
 
 | Agent | Owns in this flow | Can it change production code? |
 | --- | --- | --- |
-| **Product / BA Requirements Agent** | Requirements, user stories, acceptance criteria, business rules, edge cases, out-of-scope, UX behavior notes, dependencies/assumptions, Definition of Ready. Produces the requirement doc that starts the flow. | No — docs only (`docs/requirements/**`, `docs/process/**`, `REVIEW_LOG.md`; `PROJECT_SPEC.md` only with explicit approval). |
+| **Product / BA Requirements Agent** | Requirements, user stories, acceptance criteria, business rules, edge cases, out-of-scope, UX behavior notes, dependencies/assumptions, Definition of Ready. Produces the requirement doc that starts the flow. | No — docs only (`docs/requirements/**`, `docs/process/**`, `REVIEW_LOG.md`; `docs/claude/PROJECT_SPEC.md` only with explicit approval). |
 | **Frontend Architect Agent** | Architecture & scope gate. Confirms module boundaries, config, dependencies, and structure. Gatekeeper for new deps, scripts, and tooling. | Config/scaffold only — not feature content. |
 | **Feature Module Agent** | Implements the feature: components, feature views, hooks, helpers, module-local slice, thin page wrappers, translation keys. | Yes — within its module's surface only. |
 | **Testing Agent / QA Automation Agent** | Writes unit / component / integration / E2E tests and test infrastructure. Files blockers for real bugs rather than fixing them. | No — tests and test infra only. |
@@ -118,7 +118,7 @@ A feature may transition to **Ready for development** only if every item below i
 - [ ] Edge cases are listed.
 - [ ] Out-of-scope items are explicit.
 - [ ] Design reference exists (link to `docs/design/**`) **or** it is explicitly stated that no design is needed.
-- [ ] Release scope is confirmed against `docs/RELEASE_ROADMAP.md` (the feature is in the target version; no V2/V3/backlog items smuggled in).
+- [ ] Release scope is confirmed against `docs/claude/RELEASE_ROADMAP.md` (the feature is in the target version; no V2/V3/backlog items smuggled in).
 - [ ] Dependencies are known (other features, API endpoints, slices, primitives, new npm deps flagged for Architect approval).
 - [ ] Test scenarios are listed (the QA scenarios the Testing Agent and QA / Review will exercise).
 
@@ -138,19 +138,19 @@ A feature may be marked **Done** only if every item below is true. The QA / Revi
 - [ ] No hardcoded visual values (all colors/spacing/typography/shadows/radii/breakpoints via theme tokens).
 - [ ] Loading, empty, and error states exist wherever data is fetched.
 - [ ] Responsive checks pass (mobile / tablet / desktop / wide).
-- [ ] Accessibility checks pass — WCAG 2.2 AA per `PROJECT_SPEC.md` §11 (labels, focus order, ARIA, contrast, keyboard navigation, overlay focus management, axe zero serious/critical). Serious a11y issues are blockers and may never be carried forward.
+- [ ] Accessibility checks pass — WCAG 2.2 AA per `docs/claude/PROJECT_SPEC.md` §11 (labels, focus order, ARIA, contrast, keyboard navigation, overlay focus management, axe zero serious/critical). Serious a11y issues are blockers and may never be carried forward.
 - [ ] Code Review Agent approved.
 - [ ] Devil's Advocate review approved.
 - [ ] QA / Review approved.
 - [ ] `docs/reviews/REVIEW_LOG.md` updated with the full handoff chain and all approvals.
 
-Per the blocker rules in `AGENTS_PLAN.md`, user-visible issues (missing states, broken a11y, hardcoded strings/values, broken responsive layout, broken flows) are blockers and may **never** be carried forward past Done.
+Per the blocker rules in `docs/claude/AGENTS_PLAN.md`, user-visible issues (missing states, broken a11y, hardcoded strings/values, broken responsive layout, broken flows) are blockers and may **never** be carried forward past Done.
 
 ---
 
 ## 6. Fix loop
 
-Any reviewer can send a feature back. Each path below starts by moving the feature to **Changes requested**, then to **Retest required** once the fix lands, and finally back to the review stage that raised the blocker. Every blocker names exactly one responsible agent and has a single testable acceptance criterion (per `AGENTS_PLAN.md` → Blocker Rules).
+Any reviewer can send a feature back. Each path below starts by moving the feature to **Changes requested**, then to **Retest required** once the fix lands, and finally back to the review stage that raised the blocker. Every blocker names exactly one responsible agent and has a single testable acceptance criterion (per `docs/claude/AGENTS_PLAN.md` → Blocker Rules).
 
 **If QA finds a bug**
 
@@ -206,13 +206,13 @@ i18n Agent files blocker
 - no blockers remain open across QA, Code Review, Devil's Advocate, Testing, and i18n (the feature proceeds); **or**
 - a blocker hits the attempt cap and is escalated (the feature is paused at **Blocked — escalated** until a decision is made — see §10).
 
-Warnings may carry forward only with explicit QA / Review approval and a logged follow-up owner (see `AGENTS_PLAN.md` → Blocker Rules); user-visible blockers may not.
+Warnings may carry forward only with explicit QA / Review approval and a logged follow-up owner (see `docs/claude/AGENTS_PLAN.md` → Blocker Rules); user-visible blockers may not.
 
 ---
 
 ## 7. Required handoff format
 
-Every status transition and every handoff between agents uses the **Agent Handoff Format** defined at the end of `AGENTS_PLAN.md`. Do not invent a second format here.
+Every status transition and every handoff between agents uses the **Agent Handoff Format** defined at the end of `docs/claude/AGENTS_PLAN.md`. Do not invent a second format here.
 
 Rules for this workflow:
 
@@ -220,13 +220,13 @@ Rules for this workflow:
 - Each handoff must be self-contained: the receiving agent reads it first and should not need to reconstruct context.
 - A transition without a corresponding `REVIEW_LOG.md` note is not considered to have happened — the next agent should push it back.
 
-Minimum note per transition: *from-agent → to-agent, new status, one-line what-changed, link to the fuller handoff entry.* The full handoff (What changed / Files changed / What was intentionally not changed / Known risks / Validation commands run / Open questions / Which agent runs next) follows the template in `AGENTS_PLAN.md`.
+Minimum note per transition: *from-agent → to-agent, new status, one-line what-changed, link to the fuller handoff entry.* The full handoff (What changed / Files changed / What was intentionally not changed / Known risks / Validation commands run / Open questions / Which agent runs next) follows the template in `docs/claude/AGENTS_PLAN.md`.
 
 ---
 
 ## 8. Required commands
 
-These are the same gates defined in `AGENTS_PLAN.md` (Universal Rules) — restated here so the workflow is self-contained.
+These are the same gates defined in `docs/claude/AGENTS_PLAN.md` (Universal Rules) — restated here so the workflow is self-contained.
 
 **For any code change** — all must be green before the change is declared done:
 
@@ -246,7 +246,7 @@ The result of each command (pass/fail) is recorded in the handoff's **Validation
 
 ## 9. Example flow — Cart feature
 
-A concrete walk-through of one feature through the entire process. Cart scope references `docs/RELEASE_ROADMAP.md` §1 (cart drawer, cart page, quantity/remove, shipping logic, `localStorage` persistence, hydration-safe render).
+A concrete walk-through of one feature through the entire process. Cart scope references `docs/claude/RELEASE_ROADMAP.md` §1 (cart drawer, cart page, quantity/remove, shipping logic, `localStorage` persistence, hydration-safe render).
 
 **Status: Draft requirements → Requirements ready**
 The **Product / BA Requirements Agent** writes the Cart requirements under `docs/requirements/`:
@@ -260,7 +260,7 @@ The **Product / BA Requirements Agent** writes the Cart requirements under `docs
 - *Definition of Ready* checklist completed.
 
 **Status: Architecture reviewed → Ready for development**
-The **Frontend Architect** confirms the cart slice lives in the store surface and the drawer respects module boundaries. The **Devil's Advocate** confirms cart state ownership (Redux slice mirrored to `localStorage`, not URL) matches `TECHNICAL_ARCHITECTURE.md` and that no V2 cart features leaked in. Definition of Ready is fully met.
+The **Frontend Architect** confirms the cart slice lives in the store surface and the drawer respects module boundaries. The **Devil's Advocate** confirms cart state ownership (Redux slice mirrored to `localStorage`, not URL) matches `docs/claude/TECHNICAL_ARCHITECTURE.md` and that no V2 cart features leaked in. Definition of Ready is fully met.
 
 **Status: In development → Developer handoff**
 The **Feature Module Agent (Cart)** implements the cart drawer and cart page, the cart slice/selectors, quantity/remove interactions, order-summary math, all loading/empty/error states, and translation keys (default locale real values, others `__TODO__` if needed).
@@ -299,7 +299,7 @@ Escalate — move the item to **Blocked — escalated** and file an Escalation R
 - The fix would require **going outside the responsible agent's allowed files** (e.g. the Feature Module Agent would need to change the API contract, the store architecture, a theme token, or the design).
 - The fix would require **pulling in a new dependency**, changing a package script, or changing tooling (needs Frontend Architect approval).
 - The blocker reveals a **requirements conflict, missing decision, or infeasible acceptance criterion** (needs the Product / BA Agent).
-- The fix would **break an agreed constraint** (module boundary, scope in `docs/RELEASE_ROADMAP.md`, performance budget, accessibility rule) and there is no in-scope alternative.
+- The fix would **break an agreed constraint** (module boundary, scope in `docs/claude/RELEASE_ROADMAP.md`, performance budget, accessibility rule) and there is no in-scope alternative.
 
 Escalating early on a clear dead-end is encouraged — the cap is a ceiling, not a quota to burn through.
 
@@ -326,7 +326,7 @@ The responsible agent appends an Escalation Report to the feature's section in `
 
 **Options — what we could do instead** (at least two, with trade-offs)
 - Option 1 — e.g. change the requirement / acceptance criterion. Cost, risk, who must approve.
-- Option 2 — e.g. adjust the design or scope (defer to V2 per `docs/RELEASE_ROADMAP.md`). Cost, risk, who must approve.
+- Option 2 — e.g. adjust the design or scope (defer to V2 per `docs/claude/RELEASE_ROADMAP.md`). Cost, risk, who must approve.
 - Option 3 — e.g. add a dependency / change architecture (needs Frontend Architect). Cost, risk.
 - Recommended option + why.
 
@@ -348,7 +348,7 @@ An escalation is resolved by a **decision**, not by more retries. The decision-m
 | Design infeasible as drawn | **Product / BA + Architect** (design reference owner) | Adjust the design reference or accept a documented deviation. |
 | Real bug with no in-scope fix | **QA / Review + Architect** | Accept a scoped workaround with a logged follow-up, or descope with sign-off. |
 
-After a decision, the feature leaves **Blocked — escalated**: it returns to **Changes requested / In development** (if there is now a viable fix), to **Ready for development** (if requirements/scope changed), or is explicitly **deferred** per `docs/RELEASE_ROADMAP.md` with sign-off. The decision and the chosen option are recorded in `REVIEW_LOG.md`. A user-visible blocker may **not** be silently dropped — it is either fixed or formally descoped with sign-off (see `AGENTS_PLAN.md` → Blocker Rules).
+After a decision, the feature leaves **Blocked — escalated**: it returns to **Changes requested / In development** (if there is now a viable fix), to **Ready for development** (if requirements/scope changed), or is explicitly **deferred** per `docs/claude/RELEASE_ROADMAP.md` with sign-off. The decision and the chosen option are recorded in `REVIEW_LOG.md`. A user-visible blocker may **not** be silently dropped — it is either fixed or formally descoped with sign-off (see `docs/claude/AGENTS_PLAN.md` → Blocker Rules).
 
 ---
 

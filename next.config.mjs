@@ -13,7 +13,7 @@ const nextConfig = {
   outputFileTracingRoot: projectRoot,
   compiler: {
     // styled-components is the LOCKED V1 styling solution (CLAUDE.md rule 2,
-    // TECHNICAL_ARCHITECTURE.md §10). The SWC transform is enabled here in Phase 1
+    // docs/claude/TECHNICAL_ARCHITECTURE.md §10). The SWC transform is enabled here in Phase 1
     // — before the SSR registry + theme land in Phase 3 (T-010) — so the config
     // never has to be retrofitted. It is a no-op until styled-components code exists.
     styledComponents: {
@@ -23,7 +23,7 @@ const nextConfig = {
   },
   images: {
     // V1 ships placeholder inline-SVG art only; real product photography + an image
-    // CDN arrive in V2 (docs/RELEASE_ROADMAP.md §2). No remote image hosts are
+    // CDN arrive in V2 (docs/claude/RELEASE_ROADMAP.md §2). No remote image hosts are
     // permitted yet — add entries here (e.g. from NEXT_PUBLIC_IMAGE_CDN) when
     // photography lands.
     remotePatterns: [],

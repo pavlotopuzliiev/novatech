@@ -1,6 +1,6 @@
 # RELEASE_ROADMAP.md — NovaTech Store
 
-Scope proposal derived from `PROJECT_SPEC.md`, `TECHNICAL_ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `TASK_BREAKDOWN.md`, `AGENTS_PLAN.md`, and the design handoff docs under `docs/design/`.
+Scope proposal derived from `docs/claude/PROJECT_SPEC.md`, `docs/claude/TECHNICAL_ARCHITECTURE.md`, `docs/claude/IMPLEMENTATION_PLAN.md`, `docs/claude/TASK_BREAKDOWN.md`, `docs/claude/AGENTS_PLAN.md`, and the design handoff docs under `docs/design/`.
 
 **No implementation is proposed here.** This document defines *what belongs in V1 vs V2 vs V3 vs backlog* and — importantly — what is present in the design but should stay out of V1.
 
@@ -63,10 +63,10 @@ Ship a **complete, browsable, purchasable-on-mocks NovaTech store** in EN + UA, 
 - Header (sticky, blur, cart badge), mobile header (hamburger + drawer), footer, toast notifications.
 - Design system primitives (Button, Input, Select, Checkbox, Radio, Chip, Badge, Skeleton, RangeSlider, QuantityStepper, Rating, Card, Tooltip, Modal, Drawer) — every state fully implemented.
 - Placeholder product art (SVG glyphs by category, from prototype's `art()` function) — real photography deferred to V2.
-- Mock API via the fixture-reading data adapter (~20 products, ~3 orders, 1 user), latency simulation, failure toggles; MSW v2 for tests (`TECHNICAL_ARCHITECTURE.md` §15).
+- Mock API via the fixture-reading data adapter (~20 products, ~3 orders, 1 user), latency simulation, failure toggles; MSW v2 for tests (`docs/claude/TECHNICAL_ARCHITECTURE.md` §15).
 - Baseline SEO: per-page metadata, canonical, Open Graph, Twitter Card, `sitemap.xml`, `robots.txt`, Product JSON-LD on PDP, BreadcrumbList JSON-LD on listing pages, locale alternates.
 - Baseline performance: LCP ≤ 2.5s, TTI ≤ 3.5s, CLS ≤ 0.1 (mobile 4G simulated). Bundle budgets: initial JS ≤ 200 KB gz on Home, ≤ 250 KB gz on PDP.
-- A11y — **hard V1 requirement (decision 2026-07-06): WCAG 2.2 AA**, keyboard navigation for all interactive elements (no keyboard traps), focus trap + Escape + focus-return + scroll lock in all overlays, ARIA on icon-only buttons, contrast ≥ 4.5:1, skip-to-content link, announced toasts/form errors, correct `lang` per locale, `prefers-reduced-motion` honored across drawers/toasts/skeletons. Serious a11y issues are blockers and cannot be deferred (`PROJECT_SPEC.md` §11).
+- A11y — **hard V1 requirement (decision 2026-07-06): WCAG 2.2 AA**, keyboard navigation for all interactive elements (no keyboard traps), focus trap + Escape + focus-return + scroll lock in all overlays, ARIA on icon-only buttons, contrast ≥ 4.5:1, skip-to-content link, announced toasts/form errors, correct `lang` per locale, `prefers-reduced-motion` honored across drawers/toasts/skeletons. Serious a11y issues are blockers and cannot be deferred (`docs/claude/PROJECT_SPEC.md` §11).
 - Testing: Vitest + RTL unit and component tests (helpers, selectors, slices, thunks, Zod schemas, cart math, filter parse/serialize); Playwright E2E covering Home, Search, Filters, PDP, Add-to-cart, Cart, Checkout happy + declined-payment path, Auth (login + register + guard redirect), Profile view/edit, Order history, Locale switch.
 
 ### 1.3 Excluded from V1
@@ -93,13 +93,13 @@ Ship a **complete, browsable, purchasable-on-mocks NovaTech store** in EN + UA, 
 - Design handoff docs finalized (`docs/design/*.md`) — done.
 - Approval of the AGENTS_PLAN handoff/blocker rules — done.
 - Node ≥ 20, Next.js 15+ (latest stable major, pinned) + App Router + TypeScript strict.
-- next-intl for i18n (per `TECHNICAL_ARCHITECTURE.md`).
+- next-intl for i18n (per `docs/claude/TECHNICAL_ARCHITECTURE.md`).
 - styled-components with SWC + SSR registry.
 - Redux Toolkit + react-redux.
 - Zod + react-hook-form + `@hookform/resolvers`.
-- Typed fetch wrapper (`apiFetch`) — no Axios (native fetch keeps Next.js caching/ISR working; see `TECHNICAL_ARCHITECTURE.md` §5).
-- Mock data adapter + fixtures for runtime mocking; MSW v2 for tests (see `TECHNICAL_ARCHITECTURE.md` §15).
-- No Ant Design in V1 (custom `shared/ui` primitives only; see `TECHNICAL_ARCHITECTURE.md` §10.3).
+- Typed fetch wrapper (`apiFetch`) — no Axios (native fetch keeps Next.js caching/ISR working; see `docs/claude/TECHNICAL_ARCHITECTURE.md` §5).
+- Mock data adapter + fixtures for runtime mocking; MSW v2 for tests (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §15).
+- No Ant Design in V1 (custom `shared/ui` primitives only; see `docs/claude/TECHNICAL_ARCHITECTURE.md` §10.3).
 - Playwright + Vitest + RTL.
 - Google Fonts CDN (Manrope + Inter with Cyrillic subsets).
 - `lucide-react` for iconography.
@@ -107,27 +107,27 @@ Ship a **complete, browsable, purchasable-on-mocks NovaTech store** in EN + UA, 
 ### 1.5 Implementation complexity
 - **Overall complexity**: Medium-High. Twelve modules, seven route trees, i18n at parity, plus a full testing pyramid.
 - **Highest-risk items**: cart persistence + hydration; SSR of styled-components with Redux provider boundaries; locale-preserving navigation on filter/language change; a11y in the three drawer overlays; making sure gold is used *once per view* and Devil's Advocate does not have to re-open the review.
-- **Effort estimate**: for a solo Feature Module Agent working through the phases in `IMPLEMENTATION_PLAN.md`, ~6–9 phases of substantive work after the foundation phases (1–7). Each feature phase is 0.5–1.5 days of focused implementation + tests + review cycles.
+- **Effort estimate**: for a solo Feature Module Agent working through the phases in `docs/claude/IMPLEMENTATION_PLAN.md`, ~6–9 phases of substantive work after the foundation phases (1–7). Each feature phase is 0.5–1.5 days of focused implementation + tests + review cycles.
 
 ### 1.6 Testing requirements
-- All acceptance criteria in `IMPLEMENTATION_PLAN.md` per phase.
-- Coverage per `INTERACTION_SPEC.md` §27 table (24 interactions, mix of unit / component / E2E / a11y).
+- All acceptance criteria in `docs/claude/IMPLEMENTATION_PLAN.md` per phase.
+- Coverage per `docs/claude/design/INTERACTION_SPEC.md` §27 table (24 interactions, mix of unit / component / E2E / a11y).
 - E2E happy path in **both locales** for at least one full purchase.
 - MSW-driven failure paths for PLP fetch, PDP fetch, payment decline, cart add on sold-out.
 - Axe scan on every route with zero serious/critical issues.
 - Lighthouse on Home, PLP, PDP, Cart in CI (or manually per Phase 16).
 
 ### 1.7 Risks
-1. **Design/spec drift**: the design shows features (Wishlist, Buy Now, OAuth, add-address) that were not in the original `PROJECT_SPEC.md` V1. Without gating, module agents may implement them by default. **Mitigation**: this roadmap is the authoritative scope; module implementations that reach beyond it require the Frontend Architect Agent to sign off.
+1. **Design/spec drift**: the design shows features (Wishlist, Buy Now, OAuth, add-address) that were not in the original `docs/claude/PROJECT_SPEC.md` V1. Without gating, module agents may implement them by default. **Mitigation**: this roadmap is the authoritative scope; module implementations that reach beyond it require the Frontend Architect Agent to sign off.
 2. **Casinoshka DS leakage**: the stale design system in `docs/design/novatech/_ds/` is easy to import by accident. **Mitigation**: `theme.ts` snapshots the NovaTech values directly; do not import the DS at runtime; ESLint restrictedPatterns forbids imports from that path.
 3. **Hardcoded pixel and hex values in the prototype**: if module agents port them verbatim, we lose the ability to theme. **Mitigation**: Devil's Advocate blockers on any raw color/spacing that should be a token.
 4. **Locale-length drift**: Ukrainian strings are typically 15–30% longer than English. **Mitigation**: responsive QA in both locales at Phase 16; layouts must not clip.
-5. **`localStorage` on SSR**: writes/reads must be guarded. **Mitigation**: covered in `TECHNICAL_ARCHITECTURE.md` §6.2 (persistence middleware) — enforce in code review.
+5. **`localStorage` on SSR**: writes/reads must be guarded. **Mitigation**: covered in `docs/claude/TECHNICAL_ARCHITECTURE.md` §6.2 (persistence middleware) — enforce in code review.
 6. **Redux + RSC boundary discipline**: an accidental use of a client-only hook inside a server component crashes the build. **Mitigation**: strict `'use client'` conventions per module.
-7. ~~**MSW bootstrap timing** in the App Router~~ — **resolved 2026-07-06** by the mock-strategy change: runtime mocking is a data adapter behind the API layer (no service worker to bootstrap; works in RSC/build); MSW is used only in tests (`TECHNICAL_ARCHITECTURE.md` §15).
+7. ~~**MSW bootstrap timing** in the App Router~~ — **resolved 2026-07-06** by the mock-strategy change: runtime mocking is a data adapter behind the API layer (no service worker to bootstrap; works in RSC/build); MSW is used only in tests (`docs/claude/TECHNICAL_ARCHITECTURE.md` §15).
 
 ### 1.8 Acceptance criteria (V1 "done")
-- All 17 phases in `IMPLEMENTATION_PLAN.md` completed and signed off by QA/Review Agent per `AGENTS_PLAN.md`.
+- All 17 phases in `docs/claude/IMPLEMENTATION_PLAN.md` completed and signed off by QA/Review Agent per `docs/claude/AGENTS_PLAN.md`.
 - On a fresh clone: `npm install`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`, `npm run test`, `npm run test:e2e` all pass.
 - An unfamiliar user can walk through the full purchase funnel (Home → Search → PLP → PDP → Cart → Checkout → Confirmation) in both `en` and `uk`, on mobile and desktop, without console errors.
 - Lighthouse ≥ 90 for Performance, Accessibility, SEO, Best Practices on Home, PLP, PDP, Cart (mobile preset).
@@ -411,8 +411,8 @@ Wishlist sharing, gift cards, loyalty, compare, bundles, PWA, push notifications
 
 **Ship V1 as defined in §1 as fast as possible.** Everything V1 needs already exists in the current planning + design docs; there is no discovery work remaining. The path is:
 
-1. **Approve this roadmap** (or amend and re-approve). ✅ **Done 2026-07-06** — `PROJECT_SPEC.md` has been reconciled with this roadmap (V1-removed set reflected in §6 and §13; this roadmap is named as the scope authority in the spec's header).
-2. **Begin Phase 1 of `IMPLEMENTATION_PLAN.md`** — scaffold Next.js + TS + tooling. The Frontend Architect Agent runs Phases 1–2, then hands off to Design System Agent (Phase 3) and i18n Agent (Phase 5) working in parallel with API/Data Agent (Phase 6) and Store Agent (Phase 7).
+1. **Approve this roadmap** (or amend and re-approve). ✅ **Done 2026-07-06** — `docs/claude/PROJECT_SPEC.md` has been reconciled with this roadmap (V1-removed set reflected in §6 and §13; this roadmap is named as the scope authority in the spec's header).
+2. **Begin Phase 1 of `docs/claude/IMPLEMENTATION_PLAN.md`** — scaffold Next.js + TS + tooling. The Frontend Architect Agent runs Phases 1–2, then hands off to Design System Agent (Phase 3) and i18n Agent (Phase 5) working in parallel with API/Data Agent (Phase 6) and Store Agent (Phase 7).
 3. **Front-load the Testing Agent's setup** so unit + RTL + Playwright rigs exist by the time the first Feature Module Agent starts on Home (Phase 8). Every feature phase should ship its own tests alongside; there is no "we'll add tests later" mode.
 4. **Enforce the V1-removed list at the code level** by not rendering the removed affordances at all (`Wishlist heart`, `Wishlist tab`, `Buy Now`, `add-address tile`, `social sign-in buttons`, `promo code input`, `Reorder button`). This is a Devil's Advocate hard check — resurrecting these should require the roadmap to change, not a component tweak.
 5. **Do not let translation gaps or missing empty states slip past a phase** — the i18n Agent and QA/Review Agent should hard-block on either.

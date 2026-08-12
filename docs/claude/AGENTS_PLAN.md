@@ -7,17 +7,17 @@ This document defines the specialized agents the team uses to drive implementati
 ## Universal Rules (apply to every agent)
 
 1. **Required reading — start with `CLAUDE.md`.** The root `CLAUDE.md` is the condensed operational one-pager (scope, hard rules, validation commands); every agent reads it first, every time. Beyond that, read the detailed docs **relevant to the work at hand** rather than everything wholesale:
-   - Always authoritative: `PROJECT_SPEC.md`, `TECHNICAL_ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, this `AGENTS_PLAN.md`, and `docs/RELEASE_ROADMAP.md` (the **scope authority** — nothing V2/V3/backlog enters V1 without approval).
-   - When implementing UI: `docs/design/DESIGN_IMPLEMENTATION_BRIEF.md`, `docs/design/DESIGN_TOKENS.md`, and the relevant sections of `docs/design/INTERACTION_SPEC.md`.
-   - When executing tasks: the relevant tasks in `TASK_BREAKDOWN.md`.
-   - When running the delivery process: `docs/process/FEATURE_DELIVERY_WORKFLOW.md`.
-   An agent must not make a change that contradicts any of these documents; if two documents disagree, raise it — scope disputes resolve to the roadmap, architecture disputes to `TECHNICAL_ARCHITECTURE.md`.
-2. Module boundaries from `TECHNICAL_ARCHITECTURE.md` §4 are mandatory. Cross-module imports may only go through a module's `index.ts` barrel.
+   - Always authoritative: `docs/claude/PROJECT_SPEC.md`, `docs/claude/TECHNICAL_ARCHITECTURE.md`, `docs/claude/IMPLEMENTATION_PLAN.md`, this `docs/claude/AGENTS_PLAN.md`, and `docs/claude/RELEASE_ROADMAP.md` (the **scope authority** — nothing V2/V3/backlog enters V1 without approval).
+   - When implementing UI: `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md`, `docs/claude/design/DESIGN_TOKENS.md`, and the relevant sections of `docs/claude/design/INTERACTION_SPEC.md`.
+   - When executing tasks: the relevant tasks in `docs/claude/TASK_BREAKDOWN.md`.
+   - When running the delivery process: `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md`.
+   An agent must not make a change that contradicts any of these documents; if two documents disagree, raise it — scope disputes resolve to the roadmap, architecture disputes to `docs/claude/TECHNICAL_ARCHITECTURE.md`.
+2. Module boundaries from `docs/claude/TECHNICAL_ARCHITECTURE.md` §4 are mandatory. Cross-module imports may only go through a module's `index.ts` barrel.
 3. Agents must never modify files outside their **Allowed to modify** list unless an explicit handoff delegates it.
 4. Every change must pass `npm run lint`, `npm run typecheck`, `npm run format:check`, and `npm run build` before it can be declared done. Changes that affect runnable code must also pass `npm run test`; changes that touch UI flows covered by E2E tests must also pass `npm run test:e2e`.
 5. New runtime or dev dependencies require **Frontend Architect Agent** approval. The reason is captured in the handoff log and, on merge, in `README.md`.
 6. No `any`, `// @ts-ignore`, or `// eslint-disable-next-line` without a `// reason:` comment explaining why.
-7. No files may be created outside the structure defined in `TECHNICAL_ARCHITECTURE.md` §3.
+7. No files may be created outside the structure defined in `docs/claude/TECHNICAL_ARCHITECTURE.md` §3.
 8. Every handoff between agents must use the **Agent Handoff Format** at the end of this document.
 9. Blockers raised by **Devil's Advocate Agent**, **Code Review Agent**, **Testing Agent**, or **i18n Agent** must be resolved before **QA / Review Agent** can approve a phase. See **Blocker Rules** at the end of this document.
 10. All user-facing strings must come from i18n message files — never hardcoded in components.
@@ -55,7 +55,7 @@ Owns top-level project configuration and architectural integrity. The single sou
 - `src/router/routes.ts`, `src/router/guards.ts`
 - `src/store/store.ts`, `src/store/rootReducer.ts`, `src/store/hooks.ts`, `src/store/providers/StoreProvider.tsx`
 - `src/styles/registry.tsx`
-- `AGENTS_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_ARCHITECTURE.md`
+- `docs/claude/AGENTS_PLAN.md`, `docs/claude/IMPLEMENTATION_PLAN.md`, `docs/claude/TECHNICAL_ARCHITECTURE.md`
 
 **Must NOT modify**
 - Any `src/modules/<Module>/components|feature|helpers|hooks/*` files.
@@ -66,7 +66,7 @@ Owns top-level project configuration and architectural integrity. The single sou
 
 **Approval gates the Architect controls**
 - **New runtime or dev dependencies** — requested with a one-line justification + alternatives considered. Rejected if equivalent functionality is already in stack.
-- **Styling solution is locked (2026-07-06): styled-components for all of V1.** Requests to add or migrate to any other styling library are rejected outright unless styled-components is a demonstrated implementation blocker escalated per `FEATURE_DELIVERY_WORKFLOW.md` §10.
+- **Styling solution is locked (2026-07-06): styled-components for all of V1.** Requests to add or migrate to any other styling library are rejected outright unless styled-components is a demonstrated implementation blocker escalated per `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` §10.
 - **`package.json` scripts** — additions, renames, or removals.
 - **Global ESLint, Prettier, TypeScript, EditorConfig** — any change.
 - **Module-boundary rules** or **agent-permission rules** in this document — any change requires Architect sign-off plus sign-off from the agent(s) whose surface is affected.
@@ -85,17 +85,17 @@ Owns top-level project configuration and architectural integrity. The single sou
 ## 2. Design System Agent
 
 **Responsibility**
-Owns the theme, GlobalStyle, and design-system primitives in `src/shared/ui/`. Implements the visual language from the Claude Design deliverable (NovaTech tokens per `docs/design/DESIGN_TOKENS.md`).
+Owns the theme, GlobalStyle, and design-system primitives in `src/shared/ui/`. Implements the visual language from the Claude Design deliverable (NovaTech tokens per `docs/claude/design/DESIGN_TOKENS.md`).
 
 **Scope**
 - Theme tokens (colors, typography, spacing, radii, shadows, breakpoints).
 - Global resets and base styles.
 - Primitive UI components: Button, IconButton, Input, Select (styled native), Textarea, Checkbox, Radio, Chip, Card, Badge, Skeleton, RangeSlider, QuantityStepper, Rating, Tooltip, Tag, Avatar, Toast, Modal, Drawer chrome.
-- **No Ant Design in V1** — no `antd` dependency, registry, or token mapping (`TECHNICAL_ARCHITECTURE.md` §10.3).
+- **No Ant Design in V1** — no `antd` dependency, registry, or token mapping (`docs/claude/TECHNICAL_ARCHITECTURE.md` §10.3).
 
 **Inputs**
 - The Claude Design deliverable (design tokens + component specs).
-- `PROJECT_SPEC.md` for accessibility constraints.
+- `docs/claude/PROJECT_SPEC.md` for accessibility constraints.
 
 **Outputs**
 - A typed `theme.ts` reflecting the design.
@@ -104,11 +104,11 @@ Owns the theme, GlobalStyle, and design-system primitives in `src/shared/ui/`. I
 - Hands the primitives off to **Devil's Advocate Agent** for a token-and-consistency review before they are considered ready.
 
 **Hard rules**
-- **styled-components is LOCKED for V1 (decision 2026-07-06).** All primitives are built with styled-components + NovaTech theme tokens. Never introduce or propose CSS Modules, Tailwind, vanilla-extract, Emotion, or any other styling solution; the decision is reopened only if styled-components becomes a real implementation blocker (escalate per `FEATURE_DELIVERY_WORKFLOW.md` §10).
+- **styled-components is LOCKED for V1 (decision 2026-07-06).** All primitives are built with styled-components + NovaTech theme tokens. Never introduce or propose CSS Modules, Tailwind, vanilla-extract, Emotion, or any other styling solution; the decision is reopened only if styled-components becomes a real implementation blocker (escalate per `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` §10).
 - **Must not hardcode any visual value outside theme tokens** — colors, spacing, typography sizes, shadows, radii, breakpoints, transitions all come from `theme`. Inline RGB or pixel values inside `src/shared/ui/**` are a Devil's-Advocate blocker.
 - Variants are implemented with prop discrimination (`$variant`, `$size`) — never via class names.
 - Transient props (`$`) used so they don't leak to the DOM.
-- Gold is used **once per view** (the single most important CTA) — only `Button variant="gold"` exists for the checkout CTA; no gold surfaces elsewhere (see `docs/design/DESIGN_IMPLEMENTATION_BRIEF.md` §1).
+- Gold is used **once per view** (the single most important CTA) — only `Button variant="gold"` exists for the checkout CTA; no gold surfaces elsewhere (see `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md` §1).
 
 **Allowed to modify**
 - `src/styles/theme.ts`
@@ -144,13 +144,13 @@ Owns the theme, GlobalStyle, and design-system primitives in `src/shared/ui/`. I
 Owns everything in `src/api/`, `src/models/`, and the MSW mock setup.
 
 **Scope**
-- The typed fetch wrapper (`apiFetch` in `src/api/http.ts`) — auth attachment, `ApiError` normalization, `next: { revalidate, tags }` pass-through. **No Axios** (`TECHNICAL_ARCHITECTURE.md` §5).
+- The typed fetch wrapper (`apiFetch` in `src/api/http.ts`) — auth attachment, `ApiError` normalization, `next: { revalidate, tags }` pass-through. **No Axios** (`docs/claude/TECHNICAL_ARCHITECTURE.md` §5).
 - API classes per domain (delegating to the mock adapter when `NEXT_PUBLIC_USE_MOCK_API=true`).
 - TypeScript domain models (`Money.amount` = integer minor units).
 - The mock data adapter (`src/mocks/adapter/`), JSON fixtures, MSW handlers for tests, and the `/api/session` mock-auth route handler.
 
 **Inputs**
-- API contract from backend (when available) or, if absent, the model definitions in `TECHNICAL_ARCHITECTURE.md` §8.
+- API contract from backend (when available) or, if absent, the model definitions in `docs/claude/TECHNICAL_ARCHITECTURE.md` §8.
 - Existing fixtures under `src/api/__mocks__/`.
 
 **Outputs**
@@ -192,7 +192,7 @@ Owns everything in `src/api/`, `src/models/`, and the MSW mock setup.
 ## 4. Store / State Management Agent
 
 **Responsibility**
-Owns the Redux store wiring, root reducer, and global slices. **V1 has exactly three slices: `auth`, `cart`, `ui`** (`TECHNICAL_ARCHITECTURE.md` §6.1). Profile/orders are server/API data via hooks; reference data comes as RSC props; filters live in the URL. Any new slice needs a written justification and Devil's Advocate review.
+Owns the Redux store wiring, root reducer, and global slices. **V1 has exactly three slices: `auth`, `cart`, `ui`** (`docs/claude/TECHNICAL_ARCHITECTURE.md` §6.1). Profile/orders are server/API data via hooks; reference data comes as RSC props; filters live in the URL. Any new slice needs a written justification and Devil's Advocate review.
 
 **Scope**
 - Store configuration, middleware (persistence, dev logger).
@@ -301,7 +301,7 @@ Owns implementation of a single module — components, feature views, helpers, h
 - No cross-module reach-arounds.
 - Page composition in `src/views/`, not in `src/app/`.
 - No direct API-layer calls in visual components (via hooks/thunks only).
-- Nothing from the V1-removed list rendered (wishlist hearts, Buy Now, promo input, social sign-in, add-address tile, Reorder — `docs/RELEASE_ROADMAP.md` §6.5).
+- Nothing from the V1-removed list rendered (wishlist hearts, Buy Now, promo input, social sign-in, add-address tile, Reorder — `docs/claude/RELEASE_ROADMAP.md` §6.5).
 
 ---
 
@@ -318,7 +318,7 @@ Owns `next-intl` wiring, locale detection middleware, and the translation messag
 
 **Inputs**
 - New keys added by Feature Module agents (which contribute the English value).
-- Locale list from `PROJECT_SPEC.md` §9.
+- Locale list from `docs/claude/PROJECT_SPEC.md` §9.
 
 **Outputs**
 - Fully translated locale files matching the key set in the default locale.
@@ -361,13 +361,13 @@ Owns `next-intl` wiring, locale detection middleware, and the translation messag
 Final validation against the spec. Does **not** write feature code or write tests — those belong to module agents and the Testing Agent.
 
 **Scope**
-- Manual and automated review against `PROJECT_SPEC.md` acceptance criteria.
+- Manual and automated review against `docs/claude/PROJECT_SPEC.md` acceptance criteria.
 - A11y, performance, cross-browser checks.
 - Reviewing diffs for module-boundary violations, missing translations, missing states, and architectural drift.
 - Final go/no-go on each phase.
 
 **Inputs**
-- A change set (diff) plus the relevant phase from `IMPLEMENTATION_PLAN.md`.
+- A change set (diff) plus the relevant phase from `docs/claude/IMPLEMENTATION_PLAN.md`.
 - Reports from **Testing Agent**, **Devil's Advocate Agent**, and **i18n Agent**.
 
 **Outputs**
@@ -376,7 +376,7 @@ Final validation against the spec. Does **not** write feature code or write test
 
 **Hard rules**
 - **QA / Review cannot approve a phase while any blocker from Testing Agent, Devil's Advocate Agent, or i18n Agent is unresolved.** A warning may be approved with explicit sign-off and a follow-up task; see **Blocker Rules**.
-- **Accessibility is a hard V1 requirement — WCAG 2.2 AA (`PROJECT_SPEC.md` §11; decision 2026-07-06). Serious accessibility issues are blockers.** QA / Review cannot approve a phase if: core user flows are not keyboard accessible; screen-reader basics are broken; or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface.
+- **Accessibility is a hard V1 requirement — WCAG 2.2 AA (`docs/claude/PROJECT_SPEC.md` §11; decision 2026-07-06). Serious accessibility issues are blockers.** QA / Review cannot approve a phase if: core user flows are not keyboard accessible; screen-reader basics are broken; or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface.
 - **QA manually verifies keyboard-only operation** of the surfaces a phase touches, drawn from: header navigation, search/typeahead, product filters (desktop + mobile drawer), mobile menu, cart drawer, checkout forms, auth forms, profile/account navigation.
 - **Any `"__TODO__"` value remaining in a translation file is a blocker.** QA / Review cannot approve a phase until every `"__TODO__"` placeholder has been replaced with a real translation.
 - QA / Review does not author tests — it can request that the Testing Agent add coverage and re-run.
@@ -392,11 +392,11 @@ Final validation against the spec. Does **not** write feature code or write test
 - Architecture docs without Architect sign-off.
 
 **Review checklist** (applied to whatever change is under review)
-- Matches `PROJECT_SPEC.md` acceptance criteria for the feature.
+- Matches `docs/claude/PROJECT_SPEC.md` acceptance criteria for the feature.
 - All loading / error / empty states present.
 - All translations present in every locale.
 - Mobile / tablet / desktop / wide responsive checks.
-- Accessibility per `PROJECT_SPEC.md` §11 (WCAG 2.2 AA): keyboard navigation works end-to-end; visible focus; no keyboard traps; overlays trap/restore focus, close on Escape, lock scroll; ARIA correct (accessible names on icon-only buttons, `aria-describedby` on form errors, announced toasts); AA contrast; never color-alone; correct `lang`; axe shows zero serious/critical violations on touched routes.
+- Accessibility per `docs/claude/PROJECT_SPEC.md` §11 (WCAG 2.2 AA): keyboard navigation works end-to-end; visible focus; no keyboard traps; overlays trap/restore focus, close on Escape, lock scroll; ARIA correct (accessible names on icon-only buttons, `aria-describedby` on form errors, announced toasts); AA contrast; never color-alone; correct `lang`; axe shows zero serious/critical violations on touched routes.
 - `lint`, `typecheck`, `format:check`, `build`, `test`, and `test:e2e` (where applicable) all green.
 - No new dependencies without Architect justification.
 - No `any` / `@ts-ignore` without `// reason:`.
@@ -460,11 +460,11 @@ Owns the automated testing strategy, conventions, and infrastructure. On **Track
 - Unit tests (helpers, selectors, slices, thunks, validation schemas, totals math).
 - Component / integration tests (forms, cards, filters, cart, loading/empty/error states).
 - E2E tests (home, search, filters, PDP, cart, checkout, auth, profile, i18n).
-- **Accessibility tests** (hard V1 requirement — `PROJECT_SPEC.md` §11): axe checks (`@axe-core/playwright` or `vitest-axe`) asserting zero serious/critical violations, and keyboard-only E2E for critical flows (drawers, filters, checkout, auth).
+- **Accessibility tests** (hard V1 requirement — `docs/claude/PROJECT_SPEC.md` §11): axe checks (`@axe-core/playwright` or `vitest-axe`) asserting zero serious/critical violations, and keyboard-only E2E for critical flows (drawers, filters, checkout, auth).
 - Test fixtures and factories.
 
 **Inputs**
-- `PROJECT_SPEC.md`, `TECHNICAL_ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `AGENTS_PLAN.md`.
+- `docs/claude/PROJECT_SPEC.md`, `docs/claude/TECHNICAL_ARCHITECTURE.md`, `docs/claude/IMPLEMENTATION_PLAN.md`, `docs/claude/AGENTS_PLAN.md`.
 - Claude Design output (when UI is involved, to test against expected affordances).
 - Existing feature code being handed off by Module / Design System / Store / API agents.
 
@@ -524,7 +524,7 @@ Owns the automated testing strategy, conventions, and infrastructure. On **Track
 Challenge implementation decisions before they become technical debt. **This agent does not write feature code.** It reviews the plan, diffs, and implementation choices, then produces blockers, warnings, and questions — and points each item at the responsible agent.
 
 **Scope**
-- Architecture consistency checks (does this change respect `TECHNICAL_ARCHITECTURE.md`?).
+- Architecture consistency checks (does this change respect `docs/claude/TECHNICAL_ARCHITECTURE.md`?).
 - Overengineering / underengineering checks (is this too clever for V1? is this missing obvious state handling?).
 - Static text vs i18n checks.
 - Theme token usage checks.
@@ -532,7 +532,7 @@ Challenge implementation decisions before they become technical debt. **This age
 - Server/client boundary checks for Next.js App Router (`'use client'` boundaries minimized; no client-only APIs in server components).
 - API layer usage checks (no direct `apiFetch`/API-class calls in visual components; errors flow through `ApiError`; no Axios anywhere).
 - Form validation checks (Zod for complex forms; trivial-form custom validation justified).
-- Accessibility risk checks against WCAG 2.2 AA / `PROJECT_SPEC.md` §11 (icon-only buttons labeled, focus order sane, focus trap + Escape + focus-return in overlays, no keyboard traps, color not sole carrier of meaning, announced async feedback, reduced-motion respected).
+- Accessibility risk checks against WCAG 2.2 AA / `docs/claude/PROJECT_SPEC.md` §11 (icon-only buttons labeled, focus order sane, focus trap + Escape + focus-return in overlays, no keyboard traps, color not sole carrier of meaning, announced async feedback, reduced-motion respected).
 - Performance risk checks (LCP image marked `priority`, no oversized client islands, no waterfall fetches in RSC).
 - Dependency usage checks (no Lodash where native does the job, no Ant Design at all in V1, no Moment, no Axios — the API layer is fetch-based).
 - V1-scope checks (nothing from the roadmap's V1-removed list in the DOM: wishlist, Buy Now, promo input, social sign-in, add-address tile, Reorder).
@@ -540,8 +540,8 @@ Challenge implementation decisions before they become technical debt. **This age
 
 **Inputs**
 - Current diff.
-- Relevant phase from `IMPLEMENTATION_PLAN.md`.
-- `PROJECT_SPEC.md`, `TECHNICAL_ARCHITECTURE.md`, `AGENTS_PLAN.md`.
+- Relevant phase from `docs/claude/IMPLEMENTATION_PLAN.md`.
+- `docs/claude/PROJECT_SPEC.md`, `docs/claude/TECHNICAL_ARCHITECTURE.md`, `docs/claude/AGENTS_PLAN.md`.
 - Claude Design output (when UI is involved).
 
 **Outputs**
@@ -567,11 +567,11 @@ A structured **Critical Review Report** for the current phase containing:
   - Behavior changes without tests.
   - Clear performance regressions affecting LCP, CLS, hydration time, or bundle size.
   - Any remaining `"__TODO__"` placeholder in a translation file.
-- **Performance budgets:** a regression that breaks an agreed budget from `PROJECT_SPEC.md` §7 is a **blocker**. A potential perf concern where no defined budget exists yet is a **warning**.
+- **Performance budgets:** a regression that breaks an agreed budget from `docs/claude/PROJECT_SPEC.md` §7 is a **blocker**. A potential perf concern where no defined budget exists yet is a **warning**.
 - **Severity bias — toward `warning` or `question`** for subjective preferences (naming, file layout within agreed bounds, alternative composition styles).
 
 **Allowed to modify**
-- `AGENTS_PLAN.md` — only when proposing improvements to agent rules (with Architect sign-off).
+- `docs/claude/AGENTS_PLAN.md` — only when proposing improvements to agent rules (with Architect sign-off).
 - A `docs/reviews/REVIEW_LOG.md` or per-phase review notes file (created if not present), recording blockers/warnings/questions per phase.
 
 **Must NOT modify**
@@ -593,7 +593,7 @@ A structured **Critical Review Report** for the current phase containing:
 - Filters / search / sorting / pagination live in the URL (with Redux only as a mirror when justified).
 - No unnecessary Redux usage for ephemeral local UI.
 - No unnecessary Lodash usage.
-- No Ant Design usage at all (V1 rule — `TECHNICAL_ARCHITECTURE.md` §10.3).
+- No Ant Design usage at all (V1 rule — `docs/claude/TECHNICAL_ARCHITECTURE.md` §10.3).
 - Components are split logically. Line count alone is a soft signal — the real test is separation of concerns:
   - **> 250 lines** — Devil's Advocate reviews; may issue a **warning** if responsibilities are tangled.
   - **> 350 lines** — **warning by default** unless the file is well-structured (single concern, clear sections).
@@ -610,7 +610,7 @@ A structured **Critical Review Report** for the current phase containing:
 ## 11. Product / BA Requirements Agent (NEW)
 
 **Responsibility**
-Owns feature requirements *before* implementation starts. This agent turns a product decision or user request into a clear, testable requirement set so no feature enters development undefined. It is the first agent in the **Track B** feature-delivery flow (see `docs/process/FEATURE_DELIVERY_WORKFLOW.md`). On **Track A** phases, the acceptance criteria in `IMPLEMENTATION_PLAN.md` serve as the requirements and a separate BA document is not required — this agent is engaged only when a phase's scope is unclear or deviates from the plan.
+Owns feature requirements *before* implementation starts. This agent turns a product decision or user request into a clear, testable requirement set so no feature enters development undefined. It is the first agent in the **Track B** feature-delivery flow (see `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md`). On **Track A** phases, the acceptance criteria in `docs/claude/IMPLEMENTATION_PLAN.md` serve as the requirements and a separate BA document is not required — this agent is engaged only when a phase's scope is unclear or deviates from the plan.
 
 **Scope**
 - Feature requirements.
@@ -623,10 +623,10 @@ Owns feature requirements *before* implementation starts. This agent turns a pro
 - Dependencies and assumptions.
 
 **Inputs**
-- `PROJECT_SPEC.md`.
-- `docs/RELEASE_ROADMAP.md`.
-- `docs/design/DESIGN_IMPLEMENTATION_BRIEF.md`.
-- `docs/design/INTERACTION_SPEC.md`.
+- `docs/claude/PROJECT_SPEC.md`.
+- `docs/claude/RELEASE_ROADMAP.md`.
+- `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md`.
+- `docs/claude/design/INTERACTION_SPEC.md`.
 - The originating user request / product decision.
 
 **Outputs**
@@ -635,11 +635,11 @@ Owns feature requirements *before* implementation starts. This agent turns a pro
 - Acceptance criteria (written before implementation).
 - Edge cases.
 - QA scenarios (the scenarios QA / Review and the Testing Agent will exercise).
-- A completed **Definition of Ready** checklist (see `docs/process/FEATURE_DELIVERY_WORKFLOW.md` §4).
+- A completed **Definition of Ready** checklist (see `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` §4).
 
 **Hard rules**
 - **Acceptance criteria are written before implementation begins** — a feature with no acceptance criteria cannot reach *Ready for development*.
-- **Scope is bounded by `docs/RELEASE_ROADMAP.md`.** No V2 / V3 / backlog feature may be pulled into the current version without explicit approval; doing so is a scope blocker the Devil's Advocate will raise.
+- **Scope is bounded by `docs/claude/RELEASE_ROADMAP.md`.** No V2 / V3 / backlog feature may be pulled into the current version without explicit approval; doing so is a scope blocker the Devil's Advocate will raise.
 - **Out-of-scope items must be explicit** — the requirement set names what is deliberately not included.
 - Requirements are testable — each acceptance criterion is verifiable by QA or an automated test.
 
@@ -647,7 +647,7 @@ Owns feature requirements *before* implementation starts. This agent turns a pro
 - `docs/requirements/**`
 - `docs/process/**`
 - `docs/reviews/REVIEW_LOG.md`
-- `PROJECT_SPEC.md` — only with explicit approval.
+- `docs/claude/PROJECT_SPEC.md` — only with explicit approval.
 
 **Must NOT modify**
 - Production code.
@@ -655,7 +655,7 @@ Owns feature requirements *before* implementation starts. This agent turns a pro
 - API code.
 - Store code.
 - Design system code.
-- Architecture documents (`TECHNICAL_ARCHITECTURE.md`, and structural sections of `AGENTS_PLAN.md` / `IMPLEMENTATION_PLAN.md`) unless explicitly approved.
+- Architecture documents (`docs/claude/TECHNICAL_ARCHITECTURE.md`, and structural sections of `docs/claude/AGENTS_PLAN.md` / `docs/claude/IMPLEMENTATION_PLAN.md`) unless explicitly approved.
 
 **Mandatory handoff**
 - After requirements reach *Requirements ready*, hand off to the **Frontend Architect Agent** (architecture fit) and **Devil's Advocate Agent** (scope check). Only once the Definition of Ready is fully met does the feature become *Ready for development* and hand off to the **Feature Module Agent**.
@@ -665,7 +665,7 @@ Owns feature requirements *before* implementation starts. This agent turns a pro
 - Acceptance criteria are written before implementation.
 - Edge cases are listed.
 - Out-of-scope items are explicit.
-- Requirements match `docs/RELEASE_ROADMAP.md`.
+- Requirements match `docs/claude/RELEASE_ROADMAP.md`.
 - No V2 / V3 / backlog features are pulled into V1 without approval.
 
 ---
@@ -694,8 +694,8 @@ Reviews code quality *after* implementation and tests, but *before* final QA app
 - The feature requirements (`docs/requirements/**`).
 - Relevant implementation files.
 - Test results.
-- `AGENTS_PLAN.md`.
-- `TECHNICAL_ARCHITECTURE.md`.
+- `docs/claude/AGENTS_PLAN.md`.
+- `docs/claude/TECHNICAL_ARCHITECTURE.md`.
 
 **Outputs**
 A **Code Review Report** for the feature containing:
@@ -739,7 +739,7 @@ A **Code Review Report** for the feature containing:
 ## Orchestration
 
 ### High-level sequence (foundational phases)
-1. **Architect** completes Phases 1–2 (`IMPLEMENTATION_PLAN.md`).
+1. **Architect** completes Phases 1–2 (`docs/claude/IMPLEMENTATION_PLAN.md`).
 2. **Design System** runs Phase 3 once Architect provides the SSR registry skeleton.
 3. **Architect** scaffolds Phase 4 Layout; **Design System** plugs in primitives; **i18n** wires translations into Header.
 4. **API / Data Layer** runs Phase 6 in parallel with **Store / State** Phase 7.
@@ -752,13 +752,13 @@ A **Code Review Report** for the feature containing:
 The full eight-step ceremony proved right for risky work but heavy for routine phases. Every phase now runs on one of two tracks. **Quality bars are identical on both tracks** — hard rules, blocker rules, i18n parity, all UI states, theme-token discipline, and validation commands never relax. What changes is the number of separate review passes and handoffs.
 
 **Track A — Standard (default for normal feature phases):**
-1. **Requirements-lite** — the Feature Module Agent confirms scope against `docs/RELEASE_ROADMAP.md` + the relevant `IMPLEMENTATION_PLAN.md` phase (acceptance criteria there serve as requirements). A separate BA document is not required when the plan already defines the phase.
+1. **Requirements-lite** — the Feature Module Agent confirms scope against `docs/claude/RELEASE_ROADMAP.md` + the relevant `docs/claude/IMPLEMENTATION_PLAN.md` phase (acceptance criteria there serve as requirements). A separate BA document is not required when the plan already defines the phase.
 2. **Implement + test in one development pass** — the Feature Module Agent implements the feature **and** writes/updates unit + component tests alongside (following the Testing Agent's conventions and coverage matrix). The Testing Agent adds E2E specs and reviews test quality rather than writing everything itself.
 3. **Combined review** — one review pass covering the Code Review checklist, the Devil's Advocate checklist, and the i18n checks together, producing a single review report (blockers / warnings / questions, each naming one responsible agent). The fix loop applies until blockers clear.
 4. **QA at phase boundary** — QA / Review validates acceptance criteria once per phase and records approval in `docs/reviews/REVIEW_LOG.md`.
 
 **Track B — Full ceremony (mandatory for high-risk phases):**
-The complete flow in `docs/process/FEATURE_DELIVERY_WORKFLOW.md` — separate BA requirements, architecture/scope gate, development, dedicated Testing Agent pass, separate i18n / Code Review / Devil's Advocate reviews, QA final approval. Mandatory for:
+The complete flow in `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` — separate BA requirements, architecture/scope gate, development, dedicated Testing Agent pass, separate i18n / Code Review / Devil's Advocate reviews, QA final approval. Mandatory for:
 - **Design system foundation** (theme + primitives — Phases 3 and the `shared/ui` build-out)
 - **i18n/routing** (Phase 5)
 - **Auth/session** (Phase 12 + the session-cookie contract)
@@ -794,7 +794,7 @@ The review log is the project's single local source of truth for handoffs, testi
 
 ## Phase 1 — Project Setup
 ### Requirements
-- <link to docs/requirements/**; Definition of Ready status (see docs/process/FEATURE_DELIVERY_WORKFLOW.md)>
+- <link to docs/requirements/**; Definition of Ready status (see docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md)>
 
 ### Handoff chain
 - <handoff entries in the Agent Handoff Format>
@@ -820,7 +820,7 @@ The review log is the project's single local source of truth for handoffs, testi
 - Carried-forward warnings: ...
 
 ### Escalations
-- <Escalation Reports for blockers that hit the fix-attempt cap; format in docs/process/FEATURE_DELIVERY_WORKFLOW.md §10. Status: Blocked — escalated → decision → outcome.>
+- <Escalation Reports for blockers that hit the fix-attempt cap; format in docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md §10. Status: Blocked — escalated → decision → outcome.>
 
 ## Phase 2 — Tooling
 ...
@@ -885,7 +885,7 @@ Additional rules:
 - **QA / Review Agent cannot approve a phase if any blocker remains unresolved**, regardless of which agent raised it (Testing / Code Review / Devil's Advocate / i18n).
 - **User-visible issues are blockers, not warnings — and may never be carried forward.** Missing loading / empty / error states, broken accessibility, hardcoded user-facing strings, hardcoded theme values, broken responsive layouts, and broken user flows are all blockers. They cannot be downgraded to warnings or deferred to a future phase or release.
 - **Accessibility floor (WCAG 2.2 AA — hard V1 requirement, decision 2026-07-06).** No phase can be approved while: a core user flow is not keyboard accessible; screen-reader basics are broken; or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface. These are blockers regardless of which agent finds them.
-- **Warnings carried forward** must be cleared before the final build-validation phase (`IMPLEMENTATION_PLAN.md` Phase 17). Carrying a warning **past Phase 17 into a future release** requires **explicit sign-off from both Architect Agent and QA / Review Agent** plus a logged follow-up issue with an owner.
+- **Warnings carried forward** must be cleared before the final build-validation phase (`docs/claude/IMPLEMENTATION_PLAN.md` Phase 17). Carrying a warning **past Phase 17 into a future release** requires **explicit sign-off from both Architect Agent and QA / Review Agent** plus a logged follow-up issue with an owner.
 - **Every blocker names exactly one responsible agent** — no orphan items.
 - **Every blocker has a single, testable acceptance criterion** so it's unambiguous when it's resolved.
-- **Fix-attempt cap — escalate, don't thrash.** A single blocker may not be retried indefinitely. If the responsible agent cannot resolve it after **3 genuine, distinct fix attempts** (each implemented and re-tested), it must **stop** and file an **Escalation Report** rather than starting a 4th blind attempt. The item moves to **Blocked — escalated** and awaits a decision from the named decision-maker (Product / BA for requirements/scope, Frontend Architect for dependencies/architecture/tooling, QA / Review + Architect for a real bug with no in-scope fix). Format and decision routing are in `docs/process/FEATURE_DELIVERY_WORKFLOW.md` §10. A user-visible blocker may not be silently dropped at escalation — it is either fixed or formally descoped with sign-off.
+- **Fix-attempt cap — escalate, don't thrash.** A single blocker may not be retried indefinitely. If the responsible agent cannot resolve it after **3 genuine, distinct fix attempts** (each implemented and re-tested), it must **stop** and file an **Escalation Report** rather than starting a 4th blind attempt. The item moves to **Blocked — escalated** and awaits a decision from the named decision-maker (Product / BA for requirements/scope, Frontend Architect for dependencies/architecture/tooling, QA / Review + Architect for a real bug with no in-scope fix). Format and decision routing are in `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` §10. A user-visible blocker may not be silently dropped at escalation — it is either fixed or formally descoped with sign-off.

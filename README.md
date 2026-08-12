@@ -2,7 +2,7 @@
 
 A premium, dark-first e-commerce demo store (**NovaTech**, electronics) built with **Next.js 15 (App Router)**, **TypeScript (strict)**, **styled-components**, **Redux Toolkit**, and **next-intl** (`en` / `uk`). V1 runs entirely on mock data.
 
-> **Status: Phase 1 — project scaffold.** The app currently renders a placeholder page. Styling/theming, the app shell, i18n, the API/mocks layer, the Redux store, and feature screens land in later phases — see `IMPLEMENTATION_PLAN.md`.
+> **Status: Phase 1 — project scaffold.** The app currently renders a placeholder page. Styling/theming, the app shell, i18n, the API/mocks layer, the Redux store, and feature screens land in later phases — see `docs/claude/IMPLEMENTATION_PLAN.md`.
 
 New to the codebase? Read **`CLAUDE.md`** first (the operational one-pager), then the detailed docs it links.
 
@@ -30,11 +30,11 @@ Active in this phase:
 | `npm run start` | Serve the production build on port 3000 |
 | `npm run typecheck` | TypeScript strict check (`tsc --noEmit`) |
 
-Added by later foundation tasks (deliberately out of the Phase 1 scaffold scope): `lint` / `lint:fix` (ESLint 9 flat config — T-003), `format` / `format:check` (Prettier — T-004), `test` / `test:watch` / `test:coverage` (Vitest — T-045), `test:e2e` / `test:e2e:ui` (Playwright — T-047). The full script set is specified in `TECHNICAL_ARCHITECTURE.md` §17.
+Added by later foundation tasks (deliberately out of the Phase 1 scaffold scope): `lint` / `lint:fix` (ESLint 9 flat config — T-003), `format` / `format:check` (Prettier — T-004), `test` / `test:watch` / `test:coverage` (Vitest — T-045), `test:e2e` / `test:e2e:ui` (Playwright — T-047). The full script set is specified in `docs/claude/TECHNICAL_ARCHITECTURE.md` §17.
 
 ## Environment variables
 
-All client-exposed vars are prefixed `NEXT_PUBLIC_*`. Copy `.env.example` → `.env.local`. Authoritative reference: `TECHNICAL_ARCHITECTURE.md` §14. They will be validated at startup with Zod (`src/lib/env.ts`, T-006).
+All client-exposed vars are prefixed `NEXT_PUBLIC_*`. Copy `.env.example` → `.env.local`. Authoritative reference: `docs/claude/TECHNICAL_ARCHITECTURE.md` §14. They will be validated at startup with Zod (`src/lib/env.ts`, T-006).
 
 | Variable | Purpose |
 | --- | --- |
@@ -47,7 +47,7 @@ All client-exposed vars are prefixed `NEXT_PUBLIC_*`. Copy `.env.example` → `.
 
 ## Project structure
 
-`src/app/` is **routing only** (App Router). Page-level composition lives in **`src/views/`** — never create `src/pages/` (Next.js would activate the Pages Router). Full layout and rationale: `TECHNICAL_ARCHITECTURE.md` §2–§3.
+`src/app/` is **routing only** (App Router). Page-level composition lives in **`src/views/`** — never create `src/pages/` (Next.js would activate the Pages Router). Full layout and rationale: `docs/claude/TECHNICAL_ARCHITECTURE.md` §2–§3.
 
 ```
 src/
@@ -55,7 +55,7 @@ src/
 └── views/      # page-level composition components (NOT src/pages/)
 ```
 
-The remaining directories (`api/`, `models/`, `modules/`, `store/`, `i18n/`, `styles/`, `shared/`, `lib/`, `mocks/`, `router/`, `test/`) are introduced by their respective phases per `IMPLEMENTATION_PLAN.md`.
+The remaining directories (`api/`, `models/`, `modules/`, `store/`, `i18n/`, `styles/`, `shared/`, `lib/`, `mocks/`, `router/`, `test/`) are introduced by their respective phases per `docs/claude/IMPLEMENTATION_PLAN.md`.
 
 ## Key conventions (see `CLAUDE.md` for the full set)
 
@@ -71,8 +71,8 @@ The remaining directories (`api/`, `models/`, `modules/`, `store/`, `i18n/`, `st
 | Doc | Answers |
 | --- | --- |
 | `CLAUDE.md` | Operational one-pager (read first) |
-| `docs/RELEASE_ROADMAP.md` | Scope authority (V1 / V2 / V3 / backlog) |
-| `PROJECT_SPEC.md` | Product requirements, NFRs, budgets |
-| `TECHNICAL_ARCHITECTURE.md` | Folder structure, API, store, i18n, theme |
-| `IMPLEMENTATION_PLAN.md` | Phase order + acceptance criteria |
-| `TASK_BREAKDOWN.md` | Atomic tasks with validation + dependencies |
+| `docs/claude/RELEASE_ROADMAP.md` | Scope authority (V1 / V2 / V3 / backlog) |
+| `docs/claude/PROJECT_SPEC.md` | Product requirements, NFRs, budgets |
+| `docs/claude/TECHNICAL_ARCHITECTURE.md` | Folder structure, API, store, i18n, theme |
+| `docs/claude/IMPLEMENTATION_PLAN.md` | Phase order + acceptance criteria |
+| `docs/claude/TASK_BREAKDOWN.md` | Atomic tasks with validation + dependencies |

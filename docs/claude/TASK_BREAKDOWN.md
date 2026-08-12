@@ -45,7 +45,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 **Files**
 - `.editorconfig` (2-space, LF, trim trailing whitespace, final newline)
-- `.env.example` with the variables from `TECHNICAL_ARCHITECTURE.md` §14
+- `.env.example` with the variables from `docs/claude/TECHNICAL_ARCHITECTURE.md` §14
 - `README.md` (install, scripts, env vars, structure overview)
 
 **Expected result**
@@ -53,7 +53,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 - `.env.example` is the authoritative env reference.
 
 **Validation**
-- Files exist; content matches `TECHNICAL_ARCHITECTURE.md`.
+- Files exist; content matches `docs/claude/TECHNICAL_ARCHITECTURE.md`.
 
 **Dependencies:** T-001.
 
@@ -324,7 +324,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-018. ~~Integrate Ant Design~~ — REMOVED (2026-07-06 reconciliation)
 
-**Ant Design is not part of V1.** No `antd` dependency, no `AntdRegistry`, no `ConfigProvider`, no token mapping. The design uses fully custom primitives (T-014..T-017), native `<select>`s, and a custom Toast/Modal/Drawer. See `TECHNICAL_ARCHITECTURE.md` §10.3. AntD may be reconsidered in V2/V3 only for admin/dashboard/data-table/date-picker/upload surfaces, with Frontend Architect approval. The task number is retained so existing references stay resolvable; there is no work here.
+**Ant Design is not part of V1.** No `antd` dependency, no `AntdRegistry`, no `ConfigProvider`, no token mapping. The design uses fully custom primitives (T-014..T-017), native `<select>`s, and a custom Toast/Modal/Drawer. See `docs/claude/TECHNICAL_ARCHITECTURE.md` §10.3. AntD may be reconsidered in V2/V3 only for admin/dashboard/data-table/date-picker/upload surfaces, with Frontend Architect approval. The task number is retained so existing references stay resolvable; there is no work here.
 
 ---
 
@@ -460,7 +460,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-030. Add typed fetch wrapper (`apiFetch`)
 
-**Goal:** Centralized HTTP client over **native `fetch`** with normalized errors. No Axios — native fetch keeps Next.js server-side caching/ISR/tags working and MSW v2 intercepts it natively (see `TECHNICAL_ARCHITECTURE.md` §5).
+**Goal:** Centralized HTTP client over **native `fetch`** with normalized errors. No Axios — native fetch keeps Next.js server-side caching/ISR/tags working and MSW v2 intercepts it natively (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §5).
 
 **Files**
 - `src/api/http.ts` — `apiFetch<T>(path, options)`: base URL from validated env, query-param serialization, JSON body handling, auth-cookie attachment (server: `next/headers`; client: `document.cookie`), `next: { revalidate, tags }` pass-through, non-OK → `ApiError`.
@@ -517,7 +517,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-033. Add fixtures + mock data adapter + mock session route
 
-**Goal:** Deterministic mock backend that works in **server components, `generateMetadata`, sitemap generation, and builds** — a data adapter behind the API layer, not a network interceptor (see `TECHNICAL_ARCHITECTURE.md` §15).
+**Goal:** Deterministic mock backend that works in **server components, `generateMetadata`, sitemap generation, and builds** — a data adapter behind the API layer, not a network interceptor (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §15).
 
 **Files**
 - `src/api/__mocks__/*.json` (~20 products across 4 categories, 6 brands, ~3 orders, 1 user)
@@ -571,7 +571,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ### T-042. Add `uiSlice`
 
-**Goal:** Global UI state: `mobileMenuOpen`, `cartDrawerOpen`, `filterDrawerOpen`, `toast`. (V1 Redux is exactly `auth` + `cart` + `ui` — see `TECHNICAL_ARCHITECTURE.md` §6.1.)
+**Goal:** Global UI state: `mobileMenuOpen`, `cartDrawerOpen`, `filterDrawerOpen`, `toast`. (V1 Redux is exactly `auth` + `cart` + `ui` — see `docs/claude/TECHNICAL_ARCHITECTURE.md` §6.1.)
 
 **Files**
 - `src/modules/Layout/store/ui.slice.ts`
@@ -587,7 +587,7 @@ For tasks that only touch documentation, validation is "renders correctly in a m
 
 ## Phase E2 — Testing Infrastructure
 
-Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestration), so every feature phase ships tests alongside.
+Stood up **before** any feature module begins (per `docs/claude/AGENTS_PLAN.md` orchestration), so every feature phase ships tests alongside.
 
 ### T-045. Set up Vitest + RTL + jest-dom
 
@@ -630,7 +630,7 @@ Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestratio
 **Files**
 - Dev dependencies: `@playwright/test`, `@axe-core/playwright`.
 - `playwright.config.ts` (chromium project, `webServer` booting `next dev` with `NEXT_PUBLIC_USE_MOCK_API=true`, `tests/e2e/` folder)
-- `tests/e2e/a11y.ts` — shared `expectNoA11yViolations(page)` helper (zero serious/critical axe violations; a11y is a hard V1 requirement per `PROJECT_SPEC.md` §11)
+- `tests/e2e/a11y.ts` — shared `expectNoA11yViolations(page)` helper (zero serious/critical axe violations; a11y is a hard V1 requirement per `docs/claude/PROJECT_SPEC.md` §11)
 - `tests/e2e/smoke.spec.ts` (asserts `/en` renders without console errors and passes the axe check)
 
 **Validation**
@@ -857,7 +857,7 @@ Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestratio
 - `src/modules/Products/feature/ProductDetailsFeature.tsx`
 - `src/modules/Products/components/ColorSwatch/` — swatch row (gold ring on selected; hidden when the product has one color); selection is local state and carries onto the cart line.
 - `src/modules/Products/components/ProductTabs/` — Overview / Specifications / In the box (WAI-ARIA tabs pattern, keyboard arrows).
-- Add-to-cart dispatches to `cartSlice` (T-080) and shows the toast confirmation (the drawer does **not** auto-open — see `docs/design/INTERACTION_SPEC.md` §1/§20).
+- Add-to-cart dispatches to `cartSlice` (T-080) and shows the toast confirmation (the drawer does **not** auto-open — see `docs/claude/design/INTERACTION_SPEC.md` §1/§20).
 
 **Validation**
 - Adding to cart updates counter in header; selected color appears in the cart line payload.
@@ -975,11 +975,11 @@ Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestratio
 ### T-100. Build profile feature (hooks-based — no Redux slice)
 
 **Files**
-- `src/modules/Profile/hooks/useProfile.ts` — fetches via `ProfileAPI`, mutates, refetches; profile data is server/API state, not Redux (see `TECHNICAL_ARCHITECTURE.md` §6.1).
+- `src/modules/Profile/hooks/useProfile.ts` — fetches via `ProfileAPI`, mutates, refetches; profile data is server/API state, not Redux (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §6.1).
 - `src/modules/Profile/validation/profile.schema.ts`, `address.schema.ts`
 - `src/modules/Profile/feature/ProfileFeature.tsx`
 
-**Scope guard (V1):** view + edit the **default address only**. No add/delete, no "add address" tile, no Wishlist tab (all V2 — `docs/RELEASE_ROADMAP.md` §6.5).
+**Scope guard (V1):** view + edit the **default address only**. No add/delete, no "add address" tile, no Wishlist tab (all V2 — `docs/claude/RELEASE_ROADMAP.md` §6.5).
 
 **Validation**
 - Edit + save flows; server response is authoritative after save.
@@ -1088,7 +1088,7 @@ Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestratio
 
 ### T-122. Build search typeahead suggestions
 
-**Goal:** Client-side typeahead in the header search (V1 scope — `docs/RELEASE_ROADMAP.md` §1.2, `docs/design/INTERACTION_SPEC.md` §5).
+**Goal:** Client-side typeahead in the header search (V1 scope — `docs/claude/RELEASE_ROADMAP.md` §1.2, `docs/claude/design/INTERACTION_SPEC.md` §5).
 
 **Files**
 - `src/modules/Layout/components/SearchSuggestions/` — dropdown of up to 5 matches (product tile, name, category, price).
@@ -1148,14 +1148,14 @@ Stood up **before** any feature module begins (per `AGENTS_PLAN.md` orchestratio
 
 ### T-140. A11y audit — verifies a HARD V1 requirement (WCAG 2.2 AA)
 
-Accessibility cannot be deferred from V1 (`PROJECT_SPEC.md` §11, decision 2026-07-06). Serious issues found here are blockers, never carried forward.
+Accessibility cannot be deferred from V1 (`docs/claude/PROJECT_SPEC.md` §11, decision 2026-07-06). Serious issues found here are blockers, never carried forward.
 
 **Activities**
 - Run `axe` (via `@axe-core/playwright`) on every route.
 - Manual **keyboard-only** walkthrough of: header navigation, search/typeahead, product filters (desktop sidebar + mobile drawer), mobile menu, cart drawer, checkout forms, auth forms, profile/account navigation.
 - Verify every overlay (cart drawer, mobile menu, filter drawer, modals, dropdown menus): focus trap, Escape closes, focus returns to trigger, scroll lock; no keyboard traps anywhere.
 - Screen-reader smoke pass (VoiceOver): landmarks/headings, form errors announced via `aria-describedby`/`aria-live`, toasts announced, icon-only buttons named, cart badge labelled with count.
-- Contrast sweep (AA: ≥4.5:1 body, ≥3:1 large/UI) — pay attention to the lightest muted greys flagged in `DESIGN_IMPLEMENTATION_BRIEF.md` §6.
+- Contrast sweep (AA: ≥4.5:1 body, ≥3:1 large/UI) — pay attention to the lightest muted greys flagged in `docs/claude/design/DESIGN_IMPLEMENTATION_BRIEF.md` §6.
 - Verify `prefers-reduced-motion`, `<html lang>` per locale, and color-never-alone (status pills, rating stars).
 - Fix all violations.
 

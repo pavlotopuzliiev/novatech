@@ -77,7 +77,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 **Acceptance criteria**
 - A demo page using a styled `Button` renders without FOUC on hard refresh.
 - Theme values are accessible and typed inside `styled.div`/`styled.button` callbacks.
-- `theme.ts` values match `docs/design/DESIGN_TOKENS.md` (NovaTech), not the stale casinoshka DS.
+- `theme.ts` values match `docs/claude/design/DESIGN_TOKENS.md` (NovaTech), not the stale casinoshka DS.
 
 **Risks**
 - SSR mismatch warning if the registry is misconfigured.
@@ -158,7 +158,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/models/*` (all model files; `Money.amount` = integer minor units)
 - `src/api/__mocks__/*.json` (fixtures: ~20 products across categories, brands, ~3 orders, 1 user)
 - `src/mocks/adapter/*` (mock data adapter reading fixtures directly; latency simulation + failure toggles; used by API classes when `NEXT_PUBLIC_USE_MOCK_API=true`)
-- `src/app/api/session/route.ts` (route handler that sets/clears the mock session cookie — see `TECHNICAL_ARCHITECTURE.md` §15.3/§16)
+- `src/app/api/session/route.ts` (route handler that sets/clears the mock session cookie — see `docs/claude/TECHNICAL_ARCHITECTURE.md` §15.3/§16)
 
 **Acceptance criteria**
 - API classes return typed promises and throw normalized `ApiError`.
@@ -186,7 +186,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/store/middleware/logger.ts` (dev only)
 - `src/store/providers/StoreProvider.tsx` ('use client')
 - Mount `<StoreProvider>` in `src/app/[locale]/layout.tsx`
-- Stub slices (`uiSlice` minimal) — V1 ships exactly three slices: `auth`, `cart`, `ui` (see `TECHNICAL_ARCHITECTURE.md` §6.1)
+- Stub slices (`uiSlice` minimal) — V1 ships exactly three slices: `auth`, `cart`, `ui` (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §6.1)
 
 **Acceptance criteria**
 - Store available throughout the app; typed `useAppSelector`/`useAppDispatch` work.
@@ -201,7 +201,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 ## Phase 7.5 — Testing Infrastructure
 
-**Goal:** Stand up the full test rig **before** any feature module begins, so every feature phase ships its tests alongside (per `AGENTS_PLAN.md` orchestration).
+**Goal:** Stand up the full test rig **before** any feature module begins, so every feature phase ships its tests alongside (per `docs/claude/AGENTS_PLAN.md` orchestration).
 
 **Files**
 - `vitest.config.ts` (jsdom environment, path alias, setup file)
@@ -211,7 +211,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/mocks/handlers/*` (MSW v2 handlers per endpoint, reusing the Phase 6 fixtures)
 - `src/mocks/server.ts` (msw/node for Vitest), `src/mocks/browser.ts` (worker for browser-side test flows)
 - `playwright.config.ts` (chromium project, dev-server integration, `tests/e2e/` folder)
-- `@axe-core/playwright` wired in with a shared `expectNoA11yViolations(page)` helper (a11y is a hard V1 requirement — `PROJECT_SPEC.md` §11)
+- `@axe-core/playwright` wired in with a shared `expectNoA11yViolations(page)` helper (a11y is a hard V1 requirement — `docs/claude/PROJECT_SPEC.md` §11)
 - `tests/e2e/smoke.spec.ts` (boots the app, asserts `/en` renders + passes the axe check)
 - `package.json` test scripts (`test`, `test:watch`, `test:coverage`, `test:e2e`, `test:e2e:ui`)
 
@@ -341,7 +341,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 **Risks**
 - Hydration mismatch when reading from localStorage on first render — render an empty cart on the server and rehydrate on mount (badge renders only after client mount).
-- Money is integer minor units everywhere (`TECHNICAL_ARCHITECTURE.md` §8) — never divide before the display edge.
+- Money is integer minor units everywhere (`docs/claude/TECHNICAL_ARCHITECTURE.md` §8) — never divide before the display edge.
 
 ---
 
@@ -367,7 +367,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `next` query param after login redirects back to the original page.
 
 **Risks**
-- Session cookie is set by the `/api/session` route handler (HttpOnly, SameSite=Lax) — see `TECHNICAL_ARCHITECTURE.md` §15.3/§16. No localStorage token storage.
+- Session cookie is set by the `/api/session` route handler (HttpOnly, SameSite=Lax) — see `docs/claude/TECHNICAL_ARCHITECTURE.md` §15.3/§16. No localStorage token storage.
 - Race condition: in-flight requests after logout should be cancelled or ignored.
 
 ---
@@ -384,7 +384,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/views/Profile/`, `ProfileOrders/`, `ProfileOrderDetail/`
 - `src/modules/Profile/feature/ProfileFeature.tsx`, `OrdersListFeature.tsx`, `OrderDetailFeature.tsx`
 - `src/modules/Profile/validation/profile.schema.ts`, `address.schema.ts`
-- `src/modules/Profile/hooks/useProfile.ts`, `useOrders.ts` (server/API data — no Redux slice, see `TECHNICAL_ARCHITECTURE.md` §6.1)
+- `src/modules/Profile/hooks/useProfile.ts`, `useOrders.ts` (server/API data — no Redux slice, see `docs/claude/TECHNICAL_ARCHITECTURE.md` §6.1)
 
 **Acceptance criteria**
 - Unauthenticated users redirected to `/login?next=/profile`.
@@ -434,7 +434,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 - `src/views/SearchProducts/`
 - Reuse `ProductsListFeature` with `q` parameter
 - Header search input wired to navigate to `/search?q=...` on Enter
-- `src/modules/Layout/components/SearchSuggestions/` — client-side typeahead: up to 5 matches, 300 ms debounce, IME-safe (`compositionend`), mousedown-selection navigates to the PDP (see `docs/design/INTERACTION_SPEC.md` §5)
+- `src/modules/Layout/components/SearchSuggestions/` — client-side typeahead: up to 5 matches, 300 ms debounce, IME-safe (`compositionend`), mousedown-selection navigates to the PDP (see `docs/claude/design/INTERACTION_SPEC.md` §5)
 
 **Acceptance criteria**
 - Typing + submitting in header opens results page.
@@ -452,7 +452,7 @@ A phase is considered done when all acceptance criteria pass **and** `npm run li
 
 **Goal:** Tighten and verify against the spec.
 
-Accessibility here is verification of a **hard V1 requirement (WCAG 2.2 AA — `PROJECT_SPEC.md` §11)**, not polish: serious a11y issues found in this phase are blockers.
+Accessibility here is verification of a **hard V1 requirement (WCAG 2.2 AA — `docs/claude/PROJECT_SPEC.md` §11)**, not polish: serious a11y issues found in this phase are blockers.
 
 **Activities**
 - Run `axe-core` (via `@axe-core/playwright`) over all routes; fix violations.
@@ -490,4 +490,4 @@ Accessibility here is verification of a **hard V1 requirement (WCAG 2.2 AA — `
 **Acceptance criteria**
 - All validation commands pass on a clean clone.
 - `next build` outputs zero warnings (or each warning is documented).
-- Bundle sizes within budgets stated in PROJECT_SPEC.md §7.
+- Bundle sizes within budgets stated in docs/claude/PROJECT_SPEC.md §7.

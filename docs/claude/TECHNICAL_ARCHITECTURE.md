@@ -13,7 +13,7 @@
 - **Future-proof** — All new Next.js features (Partial Pre-Rendering, Server Actions) ship to App Router first.
 
 ### Trade-offs and how we handle them
-- **styled-components — LOCKED for V1 (decision 2026-07-06).** styled-components is the mandatory, approved styling solution for V1. It is **not** to be replaced with CSS Modules, Tailwind, vanilla-extract, Emotion, or anything else, and the decision is not reopened unless styled-components becomes a real implementation blocker (escalate via `FEATURE_DELIVERY_WORKFLOW.md` §10 if so). We accept the RSC/performance trade-off (maintenance mode; client-only — every styled component forces `'use client'`) and control it through: careful server/client boundaries, small client islands, no Ant Design, no unnecessary client state, and strict bundle/performance budgets (`PROJECT_SPEC.md` §7). SSR needs the `StyledComponentsRegistry` server component to flush styles during streaming — documented in §10.
+- **styled-components — LOCKED for V1 (decision 2026-07-06).** styled-components is the mandatory, approved styling solution for V1. It is **not** to be replaced with CSS Modules, Tailwind, vanilla-extract, Emotion, or anything else, and the decision is not reopened unless styled-components becomes a real implementation blocker (escalate via `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` §10 if so). We accept the RSC/performance trade-off (maintenance mode; client-only — every styled component forces `'use client'`) and control it through: careful server/client boundaries, small client islands, no Ant Design, no unnecessary client state, and strict bundle/performance budgets (`docs/claude/PROJECT_SPEC.md` §7). SSR needs the `StyledComponentsRegistry` server component to flush styles during streaming — documented in §10.
 - **Redux + RSC** — Store provider must live in a `'use client'` component mounted under the root layout. Documented in §6.
 - **No Ant Design in V1** — the design requires fully custom NovaTech primitives (`src/shared/ui/`), native `<select>`s, and a custom Toast/Modal/Drawer; AntD would add bundle weight, an SSR registry, and token-mapping for no remaining use case. Reconsider only in V2/V3 if admin/dashboard/data-table/date-picker/upload surfaces appear (Architect approval required).
 
@@ -243,7 +243,18 @@ electronics-store/
 ├── vitest.config.ts
 ├── README.md
 ├── tsconfig.json
-└── PROJECT_SPEC.md (and other planning docs)
+└── docs/
+    ├── claude/                             # Claude/planning docs (read CLAUDE.md at repo root first)
+    │   ├── RELEASE_ROADMAP.md              # V1 scope authority
+    │   ├── PROJECT_SPEC.md
+    │   ├── TECHNICAL_ARCHITECTURE.md       # (this document)
+    │   ├── IMPLEMENTATION_PLAN.md
+    │   ├── TASK_BREAKDOWN.md
+    │   ├── AGENTS_PLAN.md
+    │   ├── OPTIMIZATION_REPORT.md
+    │   ├── process/FEATURE_DELIVERY_WORKFLOW.md
+    │   └── design/                         # DESIGN_TOKENS.md, DESIGN_IMPLEMENTATION_BRIEF.md, INTERACTION_SPEC.md
+    └── design/novatech/                    # design prototype assets (incl. stale casinoshka _ds — never import)
 ```
 
 ---
@@ -273,7 +284,7 @@ electronics-store/
 **Decision: a thin typed wrapper over native `fetch` — no Axios.**
 
 Why not Axios in an App Router project:
-- Next.js instruments only native `fetch` for its server-side caching, ISR revalidation, and tag-based invalidation. Axios calls bypass all of it, which would silently void the "RSC + ISR" rendering strategy in `PROJECT_SPEC.md` §4.
+- Next.js instruments only native `fetch` for its server-side caching, ISR revalidation, and tag-based invalidation. Axios calls bypass all of it, which would silently void the "RSC + ISR" rendering strategy in `docs/claude/PROJECT_SPEC.md` §4.
 - MSW v2 intercepts `fetch` natively in both browser and Node.
 - One less runtime dependency (~30KB) against a 200KB initial-JS budget.
 - Interceptor behavior (auth header, error normalization) is ~40 lines of plain code inside the wrapper.
@@ -615,7 +626,7 @@ Translation keys are used as messages; the form layer resolves them via `useTran
 
 ## 10. Styling Architecture (styled-components)
 
-> **Locked decision (2026-07-06):** styled-components is mandatory for V1. Do not propose or introduce an alternative styling solution (CSS Modules, Tailwind, vanilla-extract, Emotion, …). Reopening requires a real implementation blocker escalated per `FEATURE_DELIVERY_WORKFLOW.md` §10.
+> **Locked decision (2026-07-06):** styled-components is mandatory for V1. Do not propose or introduce an alternative styling solution (CSS Modules, Tailwind, vanilla-extract, Emotion, …). Reopening requires a real implementation blocker escalated per `docs/claude/process/FEATURE_DELIVERY_WORKFLOW.md` §10.
 
 ### 10.1 SSR setup
 - Enable `compiler.styledComponents` in `next.config.mjs`:
@@ -650,7 +661,7 @@ AntD may be reconsidered in V2/V3 **only** if admin/dashboard/data-table/date-pi
 
 ## 11. Theme Structure
 
-**The single source of truth for token values is `docs/design/DESIGN_TOKENS.md` (NovaTech).** The sketch below shows the shape of `theme.ts` with the real NovaTech values — the Design System Agent must transcribe the full token set from DESIGN_TOKENS.md in Phase 3, collapsing near-neighbor values into the canonical scales that document proposes.
+**The single source of truth for token values is `docs/claude/design/DESIGN_TOKENS.md` (NovaTech).** The sketch below shows the shape of `theme.ts` with the real NovaTech values — the Design System Agent must transcribe the full token set from docs/claude/design/DESIGN_TOKENS.md in Phase 3, collapsing near-neighbor values into the canonical scales that document proposes.
 
 `src/styles/theme.ts` (shape + representative NovaTech values):
 ```ts
@@ -683,7 +694,7 @@ export const theme = {
       success: '#5FD79E',
       danger: '#E5484D',
     },
-    line: {                          // hairline scale — full set in DESIGN_TOKENS.md §1.5
+    line: {                          // hairline scale — full set in docs/claude/design/DESIGN_TOKENS.md §1.5
       default: 'rgba(255,255,255,.08)',
       control: 'rgba(255,255,255,.12)',
       strong: 'rgba(255,255,255,.16)',
@@ -696,7 +707,7 @@ export const theme = {
       ui: 'var(--font-ui)',            // Inter via next/font (Cyrillic subset mandatory)
       mono: 'ui-monospace, Menlo, monospace',
     },
-    // canonical size scale per DESIGN_TOKENS.md §2.3 note; display sizes via clamp()
+    // canonical size scale per docs/claude/design/DESIGN_TOKENS.md §2.3 note; display sizes via clamp()
     fontSize: { xxs: 10, xs: 11, sm: 12, md: 13, base: 14, lg: 15, xl: 17, '2xl': 20, '3xl': 24 },
     fontWeight: { regular: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800 },
     lineHeight: { tight: 1.0, snug: 1.05, tightUI: 1.1, normal: 1.5, relaxed: 1.6, loose: 1.7 },
@@ -722,7 +733,7 @@ export const theme = {
 export type AppTheme = typeof theme;
 ```
 
-⚠️ Do **not** import anything from `docs/design/novatech/_ds/` (the stale casinoshka scaffold) at runtime — snapshot NovaTech values only. Where the DS token and the prototype disagree, the prototype wins (see DESIGN_TOKENS.md §14).
+⚠️ Do **not** import anything from `docs/design/novatech/_ds/` (the stale casinoshka scaffold) at runtime — snapshot NovaTech values only. Where the DS token and the prototype disagree, the prototype wins (see docs/claude/design/DESIGN_TOKENS.md §14).
 
 `src/shared/theme/typed.ts`:
 ```ts
@@ -758,12 +769,12 @@ src/i18n/
 src/middleware.ts          # createMiddleware(routing)
 ```
 
-- URL pattern: `/<locale>/<path>` with **`localePrefix: 'always'`** — both locales are always prefixed; `/` redirects to `/en`. (Decision made 2026-07-06: unambiguous canonicals/hreflang, simpler middleware and tests; matches `PROJECT_SPEC.md` §4/§9.)
+- URL pattern: `/<locale>/<path>` with **`localePrefix: 'always'`** — both locales are always prefixed; `/` redirects to `/en`. (Decision made 2026-07-06: unambiguous canonicals/hreflang, simpler middleware and tests; matches `docs/claude/PROJECT_SPEC.md` §4/§9.)
 - Locale switching preserves pathname **and** search params (`usePathname` + `router.replace` from `createNavigation`).
 - Cookie: `NEXT_LOCALE` set on switch for return-visit detection.
 - Default locale: `en`.
 - Server components: `getTranslations`; client components: `useTranslations`.
-- Translation key convention: dot-namespaced (`cart.empty.title`, `auth.login.cta`) — namespaces catalogued in `docs/design/INTERACTION_SPEC.md` §25.
+- Translation key convention: dot-namespaced (`cart.empty.title`, `auth.login.cta`) — namespaces catalogued in `docs/claude/design/INTERACTION_SPEC.md` §25.
 - Missing keys log a dev warning and fall back to the default locale key.
 - Deprecated APIs (`createSharedPathnamesNavigation`, `createLocalizedPathnamesNavigation`) must not be used.
 

@@ -1,6 +1,6 @@
 # PROJECT_SPEC.md — Electronics Store
 
-> **Scope authority:** V1 / V2 / V3 scope is governed by `docs/RELEASE_ROADMAP.md`. If this spec and the roadmap ever disagree on *what ships in which version*, the roadmap wins and this spec must be corrected. This document was reconciled with the roadmap on 2026-07-06.
+> **Scope authority:** V1 / V2 / V3 scope is governed by `docs/claude/RELEASE_ROADMAP.md`. If this spec and the roadmap ever disagree on *what ships in which version*, the roadmap wins and this spec must be corrected. This document was reconciled with the roadmap on 2026-07-06.
 
 ## 1. Project Overview
 
@@ -141,7 +141,7 @@ All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/
 - Login with email + password (against mock API).
 - "Forgot password" link (placeholder — no flow behind it in V1).
 - Logout from header user menu; clears the session.
-- Session via mocked JWT stored in a cookie set by a small Next.js route handler, so server-side guards can read it via `next/headers` (see `TECHNICAL_ARCHITECTURE.md` §16).
+- Session via mocked JWT stored in a cookie set by a small Next.js route handler, so server-side guards can read it via `next/headers` (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §16).
 - Social sign-in (Apple/Google) is **V2** — no social buttons are rendered in V1.
 - Profile and checkout pages are route-guarded; unauthenticated users are redirected to `/login?next=...`.
 
@@ -172,7 +172,7 @@ All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/
 - TTI ≤ 3.5s.
 - CLS ≤ 0.1.
 - Image optimization via `next/image` with explicit width/height.
-- Code-split modules — vendor chunks separated. No Ant Design in V1 (see `TECHNICAL_ARCHITECTURE.md` §10).
+- Code-split modules — vendor chunks separated. No Ant Design in V1 (see `docs/claude/TECHNICAL_ARCHITECTURE.md` §10).
 - RSC for non-interactive content; `'use client'` only where needed.
 
 ### 6.10 States
@@ -221,7 +221,7 @@ All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/
 - All user-facing strings live in `src/i18n/messages/<locale>.json`.
 - Numbers, dates, and currencies are formatted with `Intl.NumberFormat` / `Intl.DateTimeFormat` based on the active locale.
 - Currency is **EUR only** in V1: `en` → `€1,199`; `uk` → `1 199 €`. Multi-currency (UAH) is V2.
-- Money amounts are stored as **integer minor units (cents)** — see `TECHNICAL_ARCHITECTURE.md` §8.
+- Money amounts are stored as **integer minor units (cents)** — see `docs/claude/TECHNICAL_ARCHITECTURE.md` §8.
 - Translation keys use dot-namespaced paths (e.g. `cart.empty.title`).
 - Missing keys fall back to the default locale and log a dev warning.
 - RTL not required for V1 (English/Ukrainian are both LTR).
@@ -246,7 +246,7 @@ All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/
 
 ## 11. Accessibility Requirements — HARD V1 REQUIREMENT (decision 2026-07-06)
 
-**Target: WCAG 2.2 AA.** Accessibility is not optional and cannot be deferred from V1. Serious accessibility issues are **blockers** (QA / Review and Devil's Advocate treat them as such — see `AGENTS_PLAN.md` Blocker Rules). **No phase can be approved if:** core user flows are not keyboard accessible, screen-reader basics are broken, or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface.
+**Target: WCAG 2.2 AA.** Accessibility is not optional and cannot be deferred from V1. Serious accessibility issues are **blockers** (QA / Review and Devil's Advocate treat them as such — see `docs/claude/AGENTS_PLAN.md` Blocker Rules). **No phase can be approved if:** core user flows are not keyboard accessible, screen-reader basics are broken, or focus management is broken in any drawer, modal, menu, filter, cart, or checkout surface.
 
 ### Structure & semantics
 - Semantic HTML first — landmarks (`header`, `nav`, `main`, `footer`), correct heading structure (one `h1`, no skipped levels).
@@ -272,7 +272,7 @@ All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/
 - Product images have meaningful `alt`; decorative images use `alt=""`.
 - `prefers-reduced-motion: reduce` disables non-essential motion (drawer slides, card lifts, skeleton shimmer, toast rise).
 
-### Verification (see also `IMPLEMENTATION_PLAN.md` Phase 16, `TASK_BREAKDOWN.md` T-140)
+### Verification (see also `docs/claude/IMPLEMENTATION_PLAN.md` Phase 16, `docs/claude/TASK_BREAKDOWN.md` T-140)
 - Automated axe checks (zero serious/critical violations) on every route; axe assertions in Playwright where practical.
 - Playwright E2E covers keyboard navigation for critical flows.
 - QA manually verifies **keyboard-only** operation of: header navigation, search/typeahead, product filters (desktop + mobile drawer), mobile menu, cart drawer, checkout forms, auth forms, and profile/account navigation.
@@ -305,7 +305,7 @@ All routes are locale-prefixed for **both** locales: `/<locale>/...` (e.g. `/en/
 
 ## 13. Out of Scope (V1)
 
-Full classification lives in `docs/RELEASE_ROADMAP.md` §5. Summary of what V1 does **not** include:
+Full classification lives in `docs/claude/RELEASE_ROADMAP.md` §5. Summary of what V1 does **not** include:
 
 **Deferred to V2** (must be absent from the V1 DOM, not merely disabled):
 - Promo code input + `NOVA10` mock behavior.

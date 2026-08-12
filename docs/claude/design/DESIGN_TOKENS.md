@@ -2,7 +2,7 @@
 
 **Source of truth.** Values extracted verbatim from `docs/design/novatech/NovaTech Store.dc.html` (inline styles + `<style>` head block) and cross-checked against `docs/design/novatech/NovaTech Explorations.dc.html` and the Casinoshka DS scaffold at `docs/design/novatech/_ds/.../colors_and_type.css`. Where the prototype uses a raw hex that differs from a DS token, we honor the **prototype value** (NovaTech is the target, DS is stale scaffold).
 
-These tokens will map 1:1 into `src/styles/theme.ts` when Phase 3 of `IMPLEMENTATION_PLAN.md` begins.
+These tokens will map 1:1 into `src/styles/theme.ts` when Phase 3 of `docs/claude/IMPLEMENTATION_PLAN.md` begins.
 
 ---
 
@@ -398,7 +398,7 @@ Prototype uses:
 eur(n){ return '€' + Number(n).toLocaleString('en-US'); }
 ```
 
-Production must instead format via `Intl.NumberFormat` bound to the active locale, with `style: 'currency', currency: 'EUR'`. Money amounts are stored as **integer minor units (cents)** per `TECHNICAL_ARCHITECTURE.md` §8 — divide by 100 only at this display edge:
+Production must instead format via `Intl.NumberFormat` bound to the active locale, with `style: 'currency', currency: 'EUR'`. Money amounts are stored as **integer minor units (cents)** per `docs/claude/TECHNICAL_ARCHITECTURE.md` §8 — divide by 100 only at this display edge:
 ```ts
 new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
   .format(money.amount / 100)

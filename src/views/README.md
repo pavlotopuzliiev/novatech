@@ -2,7 +2,7 @@
 
 This directory holds **page-level composition components** (e.g. `Home/index.tsx` exporting `<HomeView/>`), which compose feature modules from `src/modules/*` into a full screen. Each `src/app/<segment>/page.tsx` is a thin wrapper that renders the matching composition from here.
 
-It is intentionally empty at Phase 1 — view compositions are added by their feature phases (see `IMPLEMENTATION_PLAN.md`).
+It is intentionally empty at Phase 1 — view compositions are added by their feature phases (see `docs/claude/IMPLEMENTATION_PLAN.md`).
 
 ## Why not `src/pages/`?
 
@@ -13,4 +13,4 @@ The name `src/pages/` is **forbidden**. Next.js would treat it as a **Pages Rout
 - `src/views/*` may import from multiple modules' `index.ts` barrels.
 - Modules must **not** import from `src/views/`.
 
-See `TECHNICAL_ARCHITECTURE.md` §2–§4.
+See `docs/claude/TECHNICAL_ARCHITECTURE.md` §2–§4.
