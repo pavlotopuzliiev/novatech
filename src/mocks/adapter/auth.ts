@@ -14,8 +14,13 @@ import { user } from './fixtures';
  * the only permitted caller.
  */
 
-/** Fixed, not `Date.now() + n` — the token must be identical across a build's prerenders. */
-const SESSION_EXPIRES_AT = '2027-01-01T00:00:00.000Z';
+/**
+ * Fixed, not `Date.now() + n` — the token must be identical across a build's prerenders.
+ *
+ * Exported because the route handler and `session.server.ts` both answer with a session too, and
+ * three copies of one contract value is three places to forget.
+ */
+export const MOCK_SESSION_EXPIRES_AT = '2027-01-01T00:00:00.000Z';
 
 function toAuthUser(): AuthUser {
   return {
@@ -49,7 +54,7 @@ export const authAdapter = {
       });
     }
 
-    return { user: toAuthUser(), accessToken: issueToken(), expiresAt: SESSION_EXPIRES_AT };
+    return { user: toAuthUser(), accessToken: issueToken(), expiresAt: MOCK_SESSION_EXPIRES_AT };
   },
 
   /**
@@ -77,7 +82,7 @@ export const authAdapter = {
         lastName: input.lastName,
       },
       accessToken: issueToken(),
-      expiresAt: SESSION_EXPIRES_AT,
+      expiresAt: MOCK_SESSION_EXPIRES_AT,
     };
   },
 

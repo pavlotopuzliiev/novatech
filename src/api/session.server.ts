@@ -19,14 +19,14 @@ export async function getServerSession(): Promise<Session | null> {
   if (!token) return null;
 
   if (USE_MOCK_API) {
-    const { authAdapter } = await import('@/mocks/adapter/auth');
+    const { authAdapter, MOCK_SESSION_EXPIRES_AT } = await import('@/mocks/adapter/auth');
 
     if (!authAdapter.isValidToken(token)) return null;
 
     return {
       user: authAdapter.currentUser(),
       accessToken: token,
-      expiresAt: '2027-01-01T00:00:00.000Z',
+      expiresAt: MOCK_SESSION_EXPIRES_AT,
     };
   }
 

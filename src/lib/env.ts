@@ -64,5 +64,9 @@ if (!parsed.success) {
 
 export const env: Env = parsed.data;
 
-/** Convenience flag — V1 runs entirely on the fixture adapter (CLAUDE.md rule 9). */
-export const isMockMode = env.NEXT_PUBLIC_USE_MOCK_API;
+/*
+ * There is deliberately no `isMockMode` re-export here. The flag the API layer branches on is
+ * `USE_MOCK_API` in `src/api/mockMode.ts`, which reads `process.env` literally so the bundler can
+ * see through it; a second exported spelling of the same value would eventually be imported by
+ * mistake. This module stays what it is — the validator that rejects a bad value at boot.
+ */

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { isApiError } from '@/api';
-import { authAdapter } from '@/mocks/adapter/auth';
+import { authAdapter, MOCK_SESSION_EXPIRES_AT } from '@/mocks/adapter/auth';
 import type { Session } from '@/models';
 import { SESSION_COOKIE } from '@/router/guards';
 
@@ -78,7 +78,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   return NextResponse.json({
     user: authAdapter.currentUser(),
     accessToken: token,
-    expiresAt: '2027-01-01T00:00:00.000Z',
+    expiresAt: MOCK_SESSION_EXPIRES_AT,
   } satisfies Session);
 }
 

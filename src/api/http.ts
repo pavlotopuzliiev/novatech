@@ -1,14 +1,14 @@
 import { env } from '@/lib/env';
 
-import { toApiError, toNetworkError } from './apiError';
+import { createApiError, toApiError, toNetworkError } from './apiError';
 
 /**
  * The typed `fetch` wrapper — `docs/claude/TECHNICAL_ARCHITECTURE.md` §5.1. No Axios
  * (CLAUDE.md rule 5): Next instruments only native `fetch` for ISR and tag invalidation, and MSW
  * v2 intercepts it natively in both Node and the browser.
  *
- * Nothing outside `src/api/` performs a fetch. Auth attachment and error normalization are the
- * "interceptors", inlined here.
+ * Nothing outside `src/api/` performs a fetch. Error normalization is the "interceptor" that
+ * lives here; auth attachment could not (see the `authToken` option) and lives in `./server`.
  */
 
 export type QueryValue = string | number | boolean | string[] | number[] | undefined | null;
@@ -29,8 +29,9 @@ export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
    * client — and neither half survives contact:
    *
    *  - `document.cookie` cannot see the session cookie at all. It is `HttpOnly` by contract
-   *    (§16), which is the point of it. Client calls to a same-origin API rely on the browser
-   *    attaching the cookie itself, which `credentials` below already arranges.
+   *    (§16), which is the point of it. A browser call can only rely on the cookie riding along
+   *    by itself, and that happens only when the API is same-origin — which the configured
+   *    `NEXT_PUBLIC_API_URL` is not.
    *  - `next/headers` cannot appear in this module *even behind a dynamic import*. This file is
    *    reachable from client components through the API classes, and Next resolves the module
    *    graph before dead-code elimination, so the `typeof window` guard does not save it — the
@@ -89,7 +90,22 @@ async function readBody<T>(response: Response): Promise<T> {
   const text = await response.text();
   if (text === '') return undefined as T;
 
-  return JSON.parse(text) as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch (cause) {
+    /*
+     * A 2xx carrying something that is not JSON — a proxy's HTML error page, a captive portal.
+     * Left unguarded this escapes as a raw `SyntaxError`, `isApiError(e)` is false, and the UI's
+     * catch renders nothing. AGENTS_PLAN §3 requires every error out of this layer to be an
+     * `ApiError`, and "the server answered 200 with garbage" is still an error.
+     */
+    throw createApiError({
+      status: response.status,
+      code: 'SERVER_ERROR',
+      message: 'The server returned a malformed response.',
+      cause,
+    });
+  }
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
@@ -112,7 +128,12 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: resolveSignal(options),
-      // Same-origin cookies ride along; see `attachAuth` for why this is load-bearing.
+      /*
+       * Only meaningful when the API is same-origin. `NEXT_PUBLIC_API_URL` normally is not, so a
+       * browser call sends no session cookie and no `Authorization` header unless the caller
+       * supplies `authToken` — see that option, and W6 in the Phase 6 review for the wiring that
+       * real mode still owes.
+       */
       credentials: init.credentials ?? 'same-origin',
     });
   } catch (cause) {

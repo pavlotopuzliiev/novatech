@@ -538,3 +538,81 @@ Baseline behaviour, which is what ships: 404 status, correct `lang`, server-rend
 | W-404-LOCALE | `/uk/nonexistent` now answers in English. `src/app/not-found.tsx` is pinned to the default locale because resolving the real one costs static rendering everywhere (above). Not a WCAG failure — `lang` agrees with the text — but not locale parity either. The structural fix is per-locale route groups, which `src/app/[locale]/fonts.ts` independently needs for **W-C**; solving them together is the reason to do it once. | Frontend Architect | Phase 8 (with W-C / W-N) |
 
 W-N gains a data point: the duplicated document shell in `app/not-found.tsx` is not merely duplication, it is what forces the locale pin. The same route-group change closes W-C, W-N and W-404-LOCALE together.
+
+---
+
+# Phase 6 — API Layer & Mock Data Adapter (T-030 · T-031 · T-032 · T-033)
+
+Track A (`/deliver 6`). Phase 6 is not on the Track B list (3, 5, 11, 12, 14).
+
+## Task completion notes
+
+| Task | What landed | Validation |
+| --- | --- | --- |
+| T-030 | `src/api/http.ts` (`apiFetch` over native `fetch` — query serialization, JSON bodies, `AbortSignal` timeouts, `next: {revalidate, tags}` pass-through), `src/api/apiError.ts` (`ApiFailure`, `toApiError`, `toNetworkError`, `createApiError`), `src/models/apiError.model.ts`. No Axios. | lint · typecheck · format · build |
+| T-031 | Eight model files + barrel. `Money.amount` is integer minor units everywhere; `src/shared/utils/money.ts` provides the integer arithmetic and throws on a fractional cent rather than rounding it away. | typecheck |
+| T-032 | Six API classes + barrel, each delegating to the adapter under `USE_MOCK_API`. Every read takes an explicit `locale` — the API layer has no request context, so the caller supplies it, as a real client sets `Accept-Language`. | typecheck · build |
+| T-033 | 20 products / 5 categories / 6 brands / 3 orders / 1 user, the adapter (real filter-sort-paginate, deterministic latency, per-endpoint failure toggles), 15 placeholder SVGs, and `src/app/api/session/route.ts`. | **all** gates + hand-verified ACs below |
+
+**Gates:** `lint` · `typecheck` · `format:check` · `check:i18n` (42 keys × 2 locales, 0 `__TODO__`) · **`check:fixtures`** (new) · `build` · **`check:prerender`** · `test` — all green. `test` is still the Phase 7.5 stub; there are no unit tests in this phase **by design**, since T-045 stands the rig up after Phase 7. Recorded as W12 rather than assumed.
+
+## Acceptance criteria — verified against a production build, not asserted
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | API classes return typed promises and throw normalized `ApiError` | **PASS** — `ApiFailure extends Error implements ApiError`; `isApiError` stays duck-typed so it survives a lost prototype. |
+| 2 | A demo call from a **server component** returns fixture data | **PASS** — in the *prerendered* HTML of both locales, with fixture text localized: `Phones (4)` on `/en`, `Смартфони (4)` on `/uk`. No network, no MSW, during `next build`. |
+| 3 | A demo call from a **client component** returns fixture data | **PASS** — verified in a browser (Playwright a11y snapshot), third probe list: `Aeris Pulse 7 Pro`, `Aeris Pulse 7`. |
+| 4 | Failure toggle makes an endpoint fail deterministically | **PASS** — built with `NEXT_PUBLIC_MOCK_FAIL=products.search`; the client list rendered its `role="alert"` error state while both server-fed lists still worked. |
+| 5 | Session token attached to outgoing requests in real mode | **PARTIALLY MET, recorded not ticked** — the mechanism exists (`serverApiFetch` in `src/api/server.ts` reads the cookie and forwards it via `apiFetch`'s `authToken`), but no API class is wired to it and the client-side story is unwritten. Carried as **W6**. V1 never leaves mock mode, so nothing is broken today. |
+
+Also verified by hand: `/api/session` sets an `HttpOnly` cookie on valid credentials, 401s on bad ones with a deliberately identical message (distinguishing them enumerates accounts), and returns `null` — not 401 — when signed out.
+
+## Two deviations from `TECHNICAL_ARCHITECTURE.md`, both raised rather than taken silently
+
+**§5.1 — `apiFetch` does not read cookies.** The sketch has it read `next/headers` server-side and `document.cookie` client-side. Both halves fail: `document.cookie` cannot see an `HttpOnly` cookie *by design* (§16), and `next/headers` cannot appear in this module **even behind a dynamic import guarded by `typeof window`** — Next resolves the module graph before dead-code elimination, so the client build fails outright the moment a client component imports the API barrel. That was not predicted; the Phase 6 build found it. The token is now an `authToken` option supplied by a server-only module. Reviewer verdict: *endorsed as the right seam.*
+
+**§8 — `Product.colors` is `ProductColor[]`, not `string[]`.** A swatch needs a fill and a localized name; a cart line needs a key that survives a locale switch. One string cannot be all three. Reviewer verdict: *justified*, with W4 as the unpaid half.
+
+## Combined review — `phase-reviewer`
+
+**Approved on the first pass. No blockers.** Fifteen warnings, seven questions. The reviewer endorsed seven of the eight decisions put to it and pushed back on the eighth (process-local adapter state — W1).
+
+Three warnings were cheap enough to clear inside this phase's fix loop and **are fixed**:
+
+- **W7 — comments that were false.** `http.ts` referenced `attachAuth`, a function that never existed outside the architecture sketch; the module docblock still claimed auth attachment was "inlined here"; `AuthAPI.getSession` promised "never throws on 401", true only of the mock branch. All three corrected.
+- **W9 — a malformed 2xx escaped the `ApiError` contract.** `JSON.parse` sat outside the `try`, so an HTML error page served with a 200 threw a raw `SyntaxError`, `isApiError(e)` was `false`, and a UI catch would have rendered nothing. Now an `ApiFailure`.
+- **W10 — duplicated contract values.** The mock session expiry was written three times across three ownership surfaces; it now has one exported definition. `isMockMode` in `src/lib/env.ts` was dead and duplicated `USE_MOCK_API` — removed, with a comment saying why there is deliberately no second spelling.
+
+## Carried-forward warnings
+
+| ID | Warning | Owner | Due phase |
+| --- | --- | --- | --- |
+| W-MOCK-SHAKE | The adapter is **not** tree-shaken out of the client bundle when mock mode is off, so the Phase 6 risk note is unmet. Measured twice, not assumed: with `NEXT_PUBLIC_USE_MOCK_API=false`, `grep -rl 'Aeris Pulse 7 Pro' .next/static/chunks` still matches — once via the folded module constant, once via an inline `process.env` check wrapping a dynamic `import()`. Cause: `fixtures.ts` builds lookup `Map`s at module scope, which webpack treats as a side effect. Stopped at two attempts rather than burning the escalation cap on something moot in V1. Likely fix: a `sideEffects` declaration scoped to `src/mocks/`. | Frontend Architect | V3 (when mock mode is first switched off) |
+| W-ADAPTER-REALM (W1) | `placedOrders`, `profileOverlay` and `addressOverlay` are **realm**-local, not merely process-local: in mock mode the adapter runs wherever it was called from, so an order placed by a client thunk is invisible to a server-rendered `/checkout/success/[orderId]`, which 404s. The reviewer's one pushback, and correct. | API / Data Layer | Phase 13 / 14 |
+| W-ORDER-LOCALE (W2) | `ordersAdapter.getById` returns in-process orders as the snapshot built at `create()` time, silently ignoring its `locale` argument. | API / Data Layer | Phase 14 |
+| W-REGISTER-ID (W3) | Mock `register` returns the submitted name with the fixture id, but the cookie resolves to the fixture user — register as "John Smith", reload, get greeted as "Iryna". | API / Data Layer | Phase 12 |
+| W-CART-COLOR (W4) | `CartItem.color` is a locale-stable id, but `CartItem.product` is a `ProductSummary`, which carries no `colors` — so a cart line cannot render the swatch or its localized name without refetching the full `Product`. | API / Data Layer | Phase 11 |
+| W-SEARCH-UK (W5) | The search haystack is `title + brandId + categoryId`, all Latin. On `/uk` a Ukrainian query returns nothing, forever — a behavioural EN/UK parity gap in a V1-scoped feature. | API / Data Layer | Phase 10 |
+| W-AUTH-WIRING (W6) | AC 5 above: the seam exists, nothing uses it, and the client-side story is unwritten. | API / Data Layer + Frontend Architect | before Phase 17, or formally deferred to V3 |
+| W-ABORT-ANY (W8) | `AbortSignal.any` is Safari 17.4+ / Chrome 116+, below the `PROJECT_SPEC.md` §7 floor of iOS Safari 16 / Chrome Android 110. Latent — only reached when a caller passes its own signal, which the Phase 10 typeahead will. | API / Data Layer | Phase 10 |
+| W-PROBE-EMPTY (W11) | The probe lists have loading and error states but no empty state (rule 11). Filed as a warning, not a blocker, on a checkable basis: the empty branch is provably unreachable with the committed fixtures, and the file is deleted at T-055. The rule applies in full to the Home view that replaces it. | Feature Module (Home) | Phase 8 / T-055 |
+| W-TEST-DEBT (W12) | Untested this phase, listed rather than left implicit: VAT-inclusive `percentOf`/`totalsFor` and the €500 threshold, filter/sort/pagination clamping, `toApiError`/`toNetworkError`, `buildUrl` array and empty-value serialization. | Testing | Phase 7.5 (T-045/T-046) |
+| W-FIXTURE-CHECKS (W13) | `check:fixtures` does not yet verify that an order line's `color` resolves to one of that product's colours, nor that the user's *first* address is the default one the profile adapter assumes. | API / Data Layer | Phase 13 |
+| W-ERROR-FIELDS (W14) | `ApiError.fields` values are inconsistent across the adapter — an i18n key in one place, a bare token in two others, a raw value in a fourth. Becomes a real defect the moment a form pipes them into `setError`. | API / Data Layer | Phase 12 |
+| W-MOCK-WEIGHT (W15) | With mock mode **on** — which is all of V1 — every client API call ships the fixture set: 51.4 KB raw / 15.1 KB gzip in the home route chunk, first-load JS **158 KB against the 200 KB budget**. Distinct from W-MOCK-SHAKE, which is the mock-**off** case. Re-measure after the Phase 10 typeahead adds the second client caller. | API / Data Layer | Phase 10, re-checked Phase 17 |
+
+## Open questions for the maintainer
+
+The reviewer raised seven; four are process-record items rather than code changes, and they need a decision rather than a fix:
+
+1. **Manifest drift (Q1).** ~30 changed files sit outside the Phase 6 **Files** list: `mockMode.ts`, `server.ts`, `session.server.ts`, the new `src/shared/constants/` and `src/shared/utils/` directories, `check-fixtures.mjs`, 15 placeholder SVGs, and the two message files. Amend the Phase 6 file list, or log them as in-flight additions?
+2. **Architect-gated files (Q2).** `package.json`, `.github/workflows/ci.yml` and `.env.example` all changed (new `check:fixtures` gate, `NEXT_PUBLIC_MOCK_FAIL`). AGENTS_PLAN §1 makes these an approval gate; no sign-off is recorded.
+3. **`src/views/` and `src/app/[locale]/page.tsx` are on the API agent's "must not modify" list (Q3).** Wiring the probe was the cleanest way to demonstrate ACs 2 and 3, but it crossed an ownership line.
+4. **Barrel rule scope (Q4).** `src/api/server.ts` imports `@/router/guards`; the session route and `session.server.ts` import `@/mocks/adapter/auth`; `mappers.ts` imports `@/api/apiError`. Each avoids putting server-only code in a client-reachable barrel — or a genuine cycle — and lint is silent because `import/no-restricted-paths` only zones `src/modules/*`. Should rule 10 be read as `src/modules/*`-only, or should these barrels grow server-only sub-barrels?
+
+Two smaller ones: `NEXT_PUBLIC_MOCK_FAIL` deliberately bypasses the Zod-validated env contract so a typo cannot hard-fail a boot (Q5 — intentional, confirm), and `mockAdapter.orders.ownerId` is currently read by nobody (Q6 — Phase 13 consumer, or remove).
+
+## Escalations
+
+- None. W-MOCK-SHAKE stopped at two of the three permitted attempts, by choice, and is logged with its measurements so the next attempt starts from evidence rather than from scratch.

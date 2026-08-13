@@ -85,7 +85,14 @@ export class AuthAPI {
     return apiFetch<void>('/auth/logout', { method: 'POST' });
   }
 
-  /** Current session, or `null` when the cookie is absent or stale. Never throws on 401. */
+  /**
+   * Current session, or `null` when the cookie is absent or stale.
+   *
+   * The mock branch never throws — `/api/session` answers `null` with a 200, because "signed out"
+   * is an answer rather than a failure. The real branch does throw on a 401, since that is what
+   * `apiFetch` does with any non-OK status; a real backend would need the same `null`-on-401
+   * contract for callers to treat the two identically.
+   */
   static getSession(): Promise<Session | null> {
     if (USE_MOCK_API) return sessionRequest<Session | null>({ method: 'GET' });
 
