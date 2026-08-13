@@ -503,3 +503,38 @@ Phase 4 did fix its own share: `useSearchParams` now sits inside a `Suspense` bo
 ### Escalations
 
 - None. No blocker exceeded the 3-attempt cap.
+
+---
+
+## W-PRERENDER — resolved (2026-08-13, before Phase 6)
+
+**Status: closed.** `/en` and `/uk` are statically prerendered again, and ISR is verified working — a temporary `export const revalidate = 600` on `[locale]/page.tsx` produced `initialRevalidateSeconds: 600` for both routes in `prerender-manifest.json`, which is the mechanism Phase 8 needs for Home. The probe was reverted; Phase 8 sets the real value.
+
+### Two causes, not one
+
+The Phase 4 candidate list named four suspects and missed the first of these. Both are the same mistake in two places: **a server component rendered as a route boundary, reading its locale from a header.**
+
+1. **`src/app/[locale]/loading.tsx`** — the segment's Suspense fallback. React renders a fallback element without waiting for the layout body to resolve, so it ran *before* `[locale]/layout.tsx` reached `setRequestLocale(locale)`. next-intl found no request locale cached and fell back to the `X-NEXT-INTL-LOCALE` header. **Fixed** with `'use client'`: messages now arrive through `NextIntlClientProvider`, no header is read. Verified against `next start` with a deliberately slow route — the fallback still streams "Loading…" on `/en` and "Завантаження…" on `/uk`.
+2. **`src/app/not-found.tsx`** — `getLocale()`. Next renders the root not-found boundary into the RSC payload of *every* route beneath it (visible in the payload as `"notFound":[...]`), so one dynamic API here is a dynamic API everywhere. **Fixed** by pinning to `routing.defaultLocale`. This one has a cost — see W-404-LOCALE.
+
+Either cause alone was sufficient, which is why fixing only the first left the build red.
+
+### Why it hid for three phases
+
+`next build` reports intent, not outcome. It printed `●  (SSG)` and listed `/en` and `/uk` under it while writing no HTML and leaving `prerender-manifest.json` empty. **`scripts/check-prerender.mjs`** now asserts the artifacts instead of the summary — HTML on disk *and* a manifest entry per route — and runs in CI directly after `build` (`npm run check:prerender`). Add routes to its `REQUIRED` list as prerenderable pages land in Phases 9–10, whose `generateStaticParams` output has exactly the same failure mode.
+
+Diagnostic worth reusing: `export const dynamic = 'error'` on the page turns the silent bail into `Route /[locale] with 'dynamic = "error"' couldn't be rendered statically because it used 'headers'`. That named the API in one build after four bisect builds had only narrowed the file.
+
+### Rejected fix, recorded so it is not retried
+
+A `[locale]/[...rest]/page.tsx` catch-all — next-intl's documented shape, and the obvious way to keep 404s localized *and* inside the app shell — **does not work in this app** and was backed out. Next builds `notFound()` documents from the **root** layout, and `src/app/layout.tsx` is a pass-through that deliberately renders no `<html>` (so that `<html lang>` can vary per locale). The result was `<html id="__next_error__">` with an essentially empty server-rendered body: no `lang`, no `<h1>`, all content deferred to the RSC payload. Tested with the boundary as a server component and as a client component, and with the root not-found both present and deleted — all four broken the same way. With `[locale]/loading.tsx` present it was worse still: the shell flushed first, so the 404 returned **HTTP 200**.
+
+Baseline behaviour, which is what ships: 404 status, correct `lang`, server-rendered localized `<h1>`.
+
+### New warning
+
+| ID | Warning | Owner | Due phase |
+| --- | --- | --- | --- |
+| W-404-LOCALE | `/uk/nonexistent` now answers in English. `src/app/not-found.tsx` is pinned to the default locale because resolving the real one costs static rendering everywhere (above). Not a WCAG failure — `lang` agrees with the text — but not locale parity either. The structural fix is per-locale route groups, which `src/app/[locale]/fonts.ts` independently needs for **W-C**; solving them together is the reason to do it once. | Frontend Architect | Phase 8 (with W-C / W-N) |
+
+W-N gains a data point: the duplicated document shell in `app/not-found.tsx` is not merely duplication, it is what forces the locale pin. The same route-group change closes W-C, W-N and W-404-LOCALE together.

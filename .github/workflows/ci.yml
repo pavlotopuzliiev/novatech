@@ -52,5 +52,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Asserts the locale routes actually emitted static HTML. The build summary claims
+      # `● (SSG)` even when a dynamic API silently discarded the prerender — see
+      # scripts/check-prerender.mjs. Phase 8 needs ISR for Home, which depends on this.
+      - name: Prerender guard
+        run: npm run check:prerender
+
       - name: Unit & component tests
         run: npm run test
