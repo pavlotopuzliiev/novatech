@@ -49,6 +49,11 @@ jobs:
       - name: i18n message parity
         run: npm run check:i18n
 
+      # Referential integrity, locale parity and integer-money rules across the JSON fixtures.
+      # `tsc` cannot see these: fixtures are asserted into their types at the adapter boundary.
+      - name: Fixture integrity
+        run: npm run check:fixtures
+
       - name: Build
         run: npm run build
 

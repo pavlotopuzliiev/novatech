@@ -55,5 +55,10 @@
       "title": "Something went wrong",
       "body": "An unexpected error occurred. Please try again."
     }
+  },
+  "probe": {
+    "categories": "Categories (server component)",
+    "serverCall": "Featured products (server component)",
+    "clientCall": "Search “pulse” (client component)"
   }
 }

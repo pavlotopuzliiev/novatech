@@ -1,0 +1,21 @@
+{
+  "id": "u-001",
+  "email": "demo@novatech.example",
+  "password": "novatech2026",
+  "firstName": "Iryna",
+  "lastName": "Marchenko",
+  "phone": "+380 44 555 0142",
+  "addresses": [
+    {
+      "id": "addr-001",
+      "firstName": "Iryna",
+      "lastName": "Marchenko",
+      "phone": "+380 44 555 0142",
+      "country": "UA",
+      "city": "Kyiv",
+      "street": "Vasylkivska Street 24, apt. 7",
+      "postalCode": "03040",
+      "isDefault": true
+    }
+  ]
+}

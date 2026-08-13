@@ -1,0 +1,1303 @@
+[
+  {
+    "id": "p-001",
+    "slug": "aeris-pulse-7-pro",
+    "title": "Aeris Pulse 7 Pro",
+    "brandId": "aeris",
+    "categoryId": "phones",
+    "price": 119900,
+    "originalPrice": 129900,
+    "rating": { "average": 4.8, "count": 312 },
+    "inStock": true,
+    "badges": ["featured", "sale"],
+    "releasedAt": "2026-03-14",
+    "featuredRank": 1,
+    "description": {
+      "en": "The flagship Pulse, rebuilt around a 6.7″ OLED panel that stays readable in direct sun. A titanium frame keeps it under 190 grams, and the three-lens system finally makes low light look deliberate rather than noisy.",
+      "uk": "Флагманський Pulse, побудований навколо 6,7″ OLED-екрана, який лишається читабельним під прямим сонцем. Титанова рамка утримує вагу нижче 190 грамів, а система з трьох об'єктивів робить зйомку в темряві осмисленою, а не шумною."
+    },
+    "colors": [
+      { "id": "midnight", "name": { "en": "Midnight", "uk": "Опівнічний" }, "hex": "#1B1D23" },
+      { "id": "titanium", "name": { "en": "Titanium", "uk": "Титановий" }, "hex": "#8E8B85" },
+      { "id": "sea-glass", "name": { "en": "Sea glass", "uk": "Морське скло" }, "hex": "#7FA7A0" }
+    ],
+    "inBox": [
+      { "en": "Pulse 7 Pro handset", "uk": "Смартфон Pulse 7 Pro" },
+      { "en": "USB-C to USB-C cable (1 m)", "uk": "Кабель USB-C — USB-C (1 м)" },
+      { "en": "SIM tool and quick-start guide", "uk": "Скріпка для SIM та коротка інструкція" }
+    ],
+    "attributes": { "releaseYear": 2026, "sim": "eSIM + nano-SIM", "os": "NovaOS 12" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "6.7″ OLED" },
+          { "labelId": "resolution", "value": "2796 × 1290" },
+          { "labelId": "refreshRate", "value": "1–120 Hz" },
+          { "labelId": "brightness", "value": "2600 nits" }
+        ]
+      },
+      {
+        "groupId": "camera",
+        "entries": [
+          { "labelId": "mainCamera", "value": "48 MP + 12 MP + 12 MP" },
+          { "labelId": "frontCamera", "value": "12 MP" },
+          { "labelId": "video", "value": "4K 60 fps" }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [
+          { "labelId": "capacity", "value": "4800 mAh" },
+          { "labelId": "charging", "value": "45 W" },
+          {
+            "labelId": "batteryLife",
+            "value": { "en": "Up to 29 h video", "uk": "До 29 год відео" }
+          }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-001-1",
+        "url": "/images/products/phones-1.svg",
+        "alt": {
+          "en": "Aeris Pulse 7 Pro seen from the front",
+          "uk": "Aeris Pulse 7 Pro, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-001-2",
+        "url": "/images/products/phones-2.svg",
+        "alt": {
+          "en": "Aeris Pulse 7 Pro rear panel and camera array",
+          "uk": "Задня панель і блок камер Aeris Pulse 7 Pro"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-001-3",
+        "url": "/images/products/phones-3.svg",
+        "alt": {
+          "en": "Aeris Pulse 7 Pro at an angle, showing the titanium edge",
+          "uk": "Aeris Pulse 7 Pro під кутом, видно титанову грань"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-002",
+    "slug": "aeris-pulse-7",
+    "title": "Aeris Pulse 7",
+    "brandId": "aeris",
+    "categoryId": "phones",
+    "price": 89900,
+    "rating": { "average": 4.6, "count": 508 },
+    "inStock": true,
+    "badges": ["new"],
+    "releasedAt": "2026-03-14",
+    "featuredRank": 5,
+    "description": {
+      "en": "The Pro's panel and processor in an aluminium body, with two lenses instead of three. For most people this is the one — the differences show up in low light, not in daily use.",
+      "uk": "Екран і процесор від Pro в алюмінієвому корпусі, з двома об'єктивами замість трьох. Для більшості це саме той варіант — різниця помітна в темряві, а не в щоденному користуванні."
+    },
+    "colors": [
+      { "id": "midnight", "name": { "en": "Midnight", "uk": "Опівнічний" }, "hex": "#1B1D23" },
+      { "id": "chalk", "name": { "en": "Chalk", "uk": "Крейдяний" }, "hex": "#E8E4DC" }
+    ],
+    "inBox": [
+      { "en": "Pulse 7 handset", "uk": "Смартфон Pulse 7" },
+      { "en": "USB-C to USB-C cable (1 m)", "uk": "Кабель USB-C — USB-C (1 м)" }
+    ],
+    "attributes": { "releaseYear": 2026, "sim": "eSIM + nano-SIM", "os": "NovaOS 12" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "6.3″ OLED" },
+          { "labelId": "resolution", "value": "2556 × 1179" },
+          { "labelId": "refreshRate", "value": "120 Hz" }
+        ]
+      },
+      {
+        "groupId": "camera",
+        "entries": [
+          { "labelId": "mainCamera", "value": "48 MP + 12 MP" },
+          { "labelId": "frontCamera", "value": "12 MP" },
+          { "labelId": "video", "value": "4K 60 fps" }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [
+          { "labelId": "capacity", "value": "4400 mAh" },
+          { "labelId": "charging", "value": "30 W" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-002-1",
+        "url": "/images/products/phones-2.svg",
+        "alt": {
+          "en": "Aeris Pulse 7 seen from the front",
+          "uk": "Aeris Pulse 7, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-002-2",
+        "url": "/images/products/phones-3.svg",
+        "alt": {
+          "en": "Aeris Pulse 7 rear panel in chalk",
+          "uk": "Задня панель Aeris Pulse 7 у крейдяному кольорі"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-003",
+    "slug": "kestrel-nova-x",
+    "title": "Kestrel Nova X",
+    "brandId": "kestrel",
+    "categoryId": "phones",
+    "price": 74900,
+    "originalPrice": 82900,
+    "rating": { "average": 4.4, "count": 221 },
+    "inStock": true,
+    "badges": ["sale"],
+    "releasedAt": "2025-11-02",
+    "featuredRank": 9,
+    "description": {
+      "en": "Kestrel's mid-range workhorse. Nothing here is showy, but the battery genuinely lasts two days and the software ships without a single pre-installed game.",
+      "uk": "Надійний середній клас від Kestrel. Нічого показного, але акумулятор справді тримає два дні, а в системі немає жодної попередньо встановленої гри."
+    },
+    "colors": [
+      { "id": "slate", "name": { "en": "Slate", "uk": "Графітовий" }, "hex": "#3A3F47" },
+      { "id": "ember", "name": { "en": "Ember", "uk": "Жаристий" }, "hex": "#B4552F" }
+    ],
+    "inBox": [
+      { "en": "Nova X handset", "uk": "Смартфон Nova X" },
+      { "en": "USB-C cable and 25 W charger", "uk": "Кабель USB-C та зарядний пристрій 25 Вт" }
+    ],
+    "attributes": { "releaseYear": 2025, "sim": "Dual nano-SIM", "os": "NovaOS 11" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "6.5″ AMOLED" },
+          { "labelId": "resolution", "value": "2400 × 1080" },
+          { "labelId": "refreshRate", "value": "90 Hz" }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [
+          { "labelId": "capacity", "value": "5500 mAh" },
+          { "labelId": "charging", "value": "25 W" },
+          {
+            "labelId": "batteryLife",
+            "value": { "en": "Up to 2 days mixed use", "uk": "До 2 днів змішаного використання" }
+          }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-003-1",
+        "url": "/images/products/phones-3.svg",
+        "alt": {
+          "en": "Kestrel Nova X seen from the front",
+          "uk": "Kestrel Nova X, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-003-2",
+        "url": "/images/products/phones-1.svg",
+        "alt": {
+          "en": "Kestrel Nova X rear panel in ember",
+          "uk": "Задня панель Kestrel Nova X у жаристому кольорі"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-004",
+    "slug": "orbita-ray-5",
+    "title": "Orbita Ray 5",
+    "brandId": "orbita",
+    "categoryId": "phones",
+    "price": 42900,
+    "rating": { "average": 4.2, "count": 97 },
+    "inStock": false,
+    "releasedAt": "2025-08-19",
+    "featuredRank": 16,
+    "description": {
+      "en": "An entry-level phone that resists the usual compromises: the screen is properly bright, the fingerprint reader works first time, and updates are promised for four years.",
+      "uk": "Смартфон початкового рівня, який уникає звичних компромісів: екран достатньо яскравий, сканер відбитка спрацьовує з першого разу, а оновлення обіцяні на чотири роки."
+    },
+    "colors": [
+      { "id": "graphite", "name": { "en": "Graphite", "uk": "Графіт" }, "hex": "#2E3238" }
+    ],
+    "attributes": { "releaseYear": 2025, "sim": "Dual nano-SIM", "os": "NovaOS 11" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "6.1″ LCD" },
+          { "labelId": "resolution", "value": "2340 × 1080" },
+          { "labelId": "refreshRate", "value": "60 Hz" }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [
+          { "labelId": "capacity", "value": "4200 mAh" },
+          { "labelId": "charging", "value": "18 W" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-004-1",
+        "url": "/images/products/phones-1.svg",
+        "alt": {
+          "en": "Orbita Ray 5 seen from the front",
+          "uk": "Orbita Ray 5, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-005",
+    "slug": "lumen-slate-14",
+    "title": "Lumen Slate 14",
+    "brandId": "lumen",
+    "categoryId": "laptops",
+    "price": 139900,
+    "rating": { "average": 4.7, "count": 184 },
+    "inStock": true,
+    "badges": ["featured"],
+    "releasedAt": "2026-01-22",
+    "featuredRank": 2,
+    "description": {
+      "en": "A 1.2 kg fourteen-inch that runs silent under normal load — there is no fan below 40 watts. The keyboard has real travel, which is rare at this thickness.",
+      "uk": "Чотирнадцятидюймовий ноутбук вагою 1,2 кг, який під звичайним навантаженням працює безшумно — до 40 Вт вентилятор не вмикається. Клавіатура має справжній хід, що рідкість за такої товщини."
+    },
+    "inBox": [
+      { "en": "Slate 14 laptop", "uk": "Ноутбук Slate 14" },
+      { "en": "65 W USB-C power adapter", "uk": "Блок живлення USB-C 65 Вт" }
+    ],
+    "attributes": { "releaseYear": 2026, "os": "NovaOS Desk 6", "keyboard": "Backlit" },
+    "specs": [
+      {
+        "groupId": "performance",
+        "entries": [
+          { "labelId": "processor", "value": "Lumen L7 (10-core)" },
+          { "labelId": "memory", "value": "16 GB" },
+          { "labelId": "storage", "value": "512 GB NVMe" }
+        ]
+      },
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "14″ IPS" },
+          { "labelId": "resolution", "value": "2880 × 1800" },
+          { "labelId": "refreshRate", "value": "90 Hz" }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "weight", "value": "1.2 kg" },
+          {
+            "labelId": "material",
+            "value": { "en": "Recycled aluminium", "uk": "Перероблений алюміній" }
+          },
+          { "labelId": "ports", "value": "2 × USB-C, 1 × USB-A, 3.5 mm" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-005-1",
+        "url": "/images/products/laptops-1.svg",
+        "alt": {
+          "en": "Lumen Slate 14 open, seen from the front",
+          "uk": "Відкритий Lumen Slate 14, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-005-2",
+        "url": "/images/products/laptops-2.svg",
+        "alt": {
+          "en": "Lumen Slate 14 closed, showing the lid",
+          "uk": "Закритий Lumen Slate 14, видно кришку"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-005-3",
+        "url": "/images/products/laptops-3.svg",
+        "alt": {
+          "en": "Lumen Slate 14 keyboard and trackpad",
+          "uk": "Клавіатура і тачпад Lumen Slate 14"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-006",
+    "slug": "lumen-slate-16-pro",
+    "title": "Lumen Slate 16 Pro",
+    "brandId": "lumen",
+    "categoryId": "laptops",
+    "price": 219900,
+    "originalPrice": 239900,
+    "rating": { "average": 4.9, "count": 76 },
+    "inStock": true,
+    "badges": ["sale"],
+    "releasedAt": "2026-02-10",
+    "featuredRank": 3,
+    "description": {
+      "en": "The workstation of the range. Sixteen inches of colour-accurate mini-LED, 32 GB as standard, and enough thermal headroom to hold peak clocks through a full render.",
+      "uk": "Робоча станція серії. Шістнадцять дюймів кольороточного mini-LED, 32 ГБ у базі та запас охолодження, достатній, щоб утримувати пікові частоти впродовж усього рендера."
+    },
+    "inBox": [
+      { "en": "Slate 16 Pro laptop", "uk": "Ноутбук Slate 16 Pro" },
+      { "en": "140 W USB-C power adapter", "uk": "Блок живлення USB-C 140 Вт" }
+    ],
+    "attributes": { "releaseYear": 2026, "os": "NovaOS Desk 6", "keyboard": "Backlit" },
+    "specs": [
+      {
+        "groupId": "performance",
+        "entries": [
+          { "labelId": "processor", "value": "Lumen L9 Pro (14-core)" },
+          { "labelId": "memory", "value": "32 GB" },
+          { "labelId": "storage", "value": "1 TB NVMe" },
+          { "labelId": "graphics", "value": "Lumen G4 (20-core)" }
+        ]
+      },
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "16″ mini-LED" },
+          { "labelId": "resolution", "value": "3456 × 2234" },
+          { "labelId": "refreshRate", "value": "120 Hz" },
+          { "labelId": "brightness", "value": "1600 nits" }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "weight", "value": "2.1 kg" },
+          { "labelId": "ports", "value": "3 × USB-C, HDMI, SD, 3.5 mm" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-006-1",
+        "url": "/images/products/laptops-2.svg",
+        "alt": {
+          "en": "Lumen Slate 16 Pro open, seen from the front",
+          "uk": "Відкритий Lumen Slate 16 Pro, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-006-2",
+        "url": "/images/products/laptops-3.svg",
+        "alt": {
+          "en": "Lumen Slate 16 Pro port selection along the left edge",
+          "uk": "Роз'єми Lumen Slate 16 Pro на лівій грані"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-007",
+    "slug": "vantiq-forge-15",
+    "title": "Vantiq Forge 15",
+    "brandId": "vantiq",
+    "categoryId": "laptops",
+    "price": 174900,
+    "rating": { "average": 4.5, "count": 143 },
+    "inStock": true,
+    "releasedAt": "2025-09-30",
+    "featuredRank": 10,
+    "description": {
+      "en": "Built for games and CAD, and honest about the trade: it is thick, it is heavy, and it will hold 140 watts indefinitely without throttling.",
+      "uk": "Створений для ігор і CAD, і чесний щодо компромісу: він товстий, він важкий і здатний нескінченно тримати 140 Вт без тротлінгу."
+    },
+    "inBox": [
+      { "en": "Forge 15 laptop", "uk": "Ноутбук Forge 15" },
+      { "en": "230 W power adapter", "uk": "Блок живлення 230 Вт" }
+    ],
+    "attributes": { "releaseYear": 2025, "os": "NovaOS Desk 5", "keyboard": "RGB backlit" },
+    "specs": [
+      {
+        "groupId": "performance",
+        "entries": [
+          { "labelId": "processor", "value": "Vantiq V8 (16-core)" },
+          { "labelId": "memory", "value": "32 GB" },
+          { "labelId": "storage", "value": "1 TB NVMe" },
+          { "labelId": "graphics", "value": "Vantiq RX 6800M" }
+        ]
+      },
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "15.6″ IPS" },
+          { "labelId": "resolution", "value": "2560 × 1440" },
+          { "labelId": "refreshRate", "value": "165 Hz" }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [{ "labelId": "weight", "value": "2.6 kg" }]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-007-1",
+        "url": "/images/products/laptops-3.svg",
+        "alt": {
+          "en": "Vantiq Forge 15 open, seen from the front",
+          "uk": "Відкритий Vantiq Forge 15, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-008",
+    "slug": "kestrel-air-13",
+    "title": "Kestrel Air 13",
+    "brandId": "kestrel",
+    "categoryId": "laptops",
+    "price": 98900,
+    "rating": { "average": 4.3, "count": 265 },
+    "inStock": true,
+    "badges": ["new"],
+    "releasedAt": "2026-04-05",
+    "featuredRank": 7,
+    "description": {
+      "en": "The lightest machine we stock, at 990 grams. It is a writing and browsing laptop and does not pretend otherwise — but it does that for eighteen hours.",
+      "uk": "Найлегший ноутбук у нашому асортименті — 990 грамів. Це машина для письма і браузера, і вона не вдає іншого — але робить це вісімнадцять годин поспіль."
+    },
+    "inBox": [
+      { "en": "Air 13 laptop", "uk": "Ноутбук Air 13" },
+      { "en": "45 W USB-C power adapter", "uk": "Блок живлення USB-C 45 Вт" }
+    ],
+    "attributes": { "releaseYear": 2026, "os": "NovaOS Desk 6", "keyboard": "Backlit" },
+    "specs": [
+      {
+        "groupId": "performance",
+        "entries": [
+          { "labelId": "processor", "value": "Kestrel K5 (8-core)" },
+          { "labelId": "memory", "value": "16 GB" },
+          { "labelId": "storage", "value": "512 GB NVMe" }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [
+          { "labelId": "capacity", "value": "58 Wh" },
+          {
+            "labelId": "batteryLife",
+            "value": { "en": "Up to 18 h browsing", "uk": "До 18 год у браузері" }
+          }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "weight", "value": "0.99 kg" },
+          { "labelId": "ports", "value": "2 × USB-C, 3.5 mm" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-008-1",
+        "url": "/images/products/laptops-1.svg",
+        "alt": {
+          "en": "Kestrel Air 13 open, seen from the front",
+          "uk": "Відкритий Kestrel Air 13, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-008-2",
+        "url": "/images/products/laptops-2.svg",
+        "alt": {
+          "en": "Kestrel Air 13 closed, seen edge-on to show thickness",
+          "uk": "Закритий Kestrel Air 13 збоку, видно товщину"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-009",
+    "slug": "aeris-halo-buds",
+    "title": "Aeris Halo Buds",
+    "brandId": "aeris",
+    "categoryId": "audio",
+    "price": 19900,
+    "originalPrice": 24900,
+    "rating": { "average": 4.5, "count": 1204 },
+    "inStock": true,
+    "badges": ["sale", "featured"],
+    "releasedAt": "2025-10-11",
+    "featuredRank": 4,
+    "description": {
+      "en": "Small enough to forget you are wearing them, with noise cancelling that handles an aeroplane cabin rather than just an office. Six hours a charge, twenty-four with the case.",
+      "uk": "Настільки маленькі, що про них забуваєш, із шумозаглушенням, яке впорається із салоном літака, а не лише з офісом. Шість годин на заряді, двадцять чотири — з кейсом."
+    },
+    "colors": [
+      { "id": "chalk", "name": { "en": "Chalk", "uk": "Крейдяний" }, "hex": "#E8E4DC" },
+      { "id": "midnight", "name": { "en": "Midnight", "uk": "Опівнічний" }, "hex": "#1B1D23" }
+    ],
+    "inBox": [
+      { "en": "Halo Buds and charging case", "uk": "Навушники Halo Buds і кейс" },
+      { "en": "Ear tips in three sizes", "uk": "Амбушури трьох розмірів" },
+      { "en": "USB-C charging cable", "uk": "Кабель USB-C для заряджання" }
+    ],
+    "attributes": { "releaseYear": 2025, "formFactor": "In-ear" },
+    "specs": [
+      {
+        "groupId": "sound",
+        "entries": [
+          { "labelId": "driver", "value": "11 mm dynamic" },
+          {
+            "labelId": "noiseCancelling",
+            "value": { "en": "Adaptive, up to 40 dB", "uk": "Адаптивне, до 40 дБ" }
+          },
+          { "labelId": "codecs", "value": "AAC, LDAC" }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [
+          {
+            "labelId": "batteryLife",
+            "value": { "en": "6 h (24 h with case)", "uk": "6 год (24 год із кейсом)" }
+          },
+          { "labelId": "charging", "value": "USB-C, Qi" }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [{ "labelId": "waterResistance", "value": "IPX4" }]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-009-1",
+        "url": "/images/products/audio-1.svg",
+        "alt": {
+          "en": "Aeris Halo Buds beside their charging case",
+          "uk": "Aeris Halo Buds поруч із зарядним кейсом"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-009-2",
+        "url": "/images/products/audio-2.svg",
+        "alt": {
+          "en": "A single Aeris Halo Bud seen close up",
+          "uk": "Один навушник Aeris Halo Buds великим планом"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-010",
+    "slug": "nordhelm-cadence",
+    "title": "Nordhelm Cadence",
+    "brandId": "nordhelm",
+    "categoryId": "audio",
+    "price": 34900,
+    "rating": { "average": 4.8, "count": 431 },
+    "inStock": true,
+    "releasedAt": "2025-12-01",
+    "featuredRank": 8,
+    "description": {
+      "en": "Over-ear headphones tuned flat rather than flattering, with earcups that stay comfortable past the third hour. The cable is detachable and the pads are replaceable.",
+      "uk": "Повнорозмірні навушники з рівним, а не прикрашеним звучанням, і чашками, які лишаються зручними після третьої години. Кабель знімний, амбушури змінні."
+    },
+    "colors": [
+      { "id": "slate", "name": { "en": "Slate", "uk": "Графітовий" }, "hex": "#3A3F47" },
+      { "id": "sand", "name": { "en": "Sand", "uk": "Пісочний" }, "hex": "#C9B79C" }
+    ],
+    "inBox": [
+      { "en": "Cadence headphones", "uk": "Навушники Cadence" },
+      { "en": "Detachable 1.5 m cable", "uk": "Знімний кабель 1,5 м" },
+      { "en": "Hard carry case", "uk": "Жорсткий чохол" }
+    ],
+    "attributes": { "releaseYear": 2025, "formFactor": "Over-ear" },
+    "specs": [
+      {
+        "groupId": "sound",
+        "entries": [
+          { "labelId": "driver", "value": "40 mm dynamic" },
+          { "labelId": "frequencyRange", "value": "8 Hz – 40 kHz" },
+          {
+            "labelId": "noiseCancelling",
+            "value": { "en": "Hybrid, up to 35 dB", "uk": "Гібридне, до 35 дБ" }
+          }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [
+          { "labelId": "batteryLife", "value": { "en": "38 h", "uk": "38 год" } },
+          { "labelId": "charging", "value": "USB-C" }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [{ "labelId": "weight", "value": "254 g" }]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-010-1",
+        "url": "/images/products/audio-2.svg",
+        "alt": {
+          "en": "Nordhelm Cadence headphones seen from the side",
+          "uk": "Навушники Nordhelm Cadence збоку"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-010-2",
+        "url": "/images/products/audio-3.svg",
+        "alt": {
+          "en": "Nordhelm Cadence folded into its carry case",
+          "uk": "Nordhelm Cadence, складені у чохол"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-011",
+    "slug": "lumen-echo-studio",
+    "title": "Lumen Echo Studio",
+    "brandId": "lumen",
+    "categoryId": "audio",
+    "price": 54900,
+    "rating": { "average": 4.6, "count": 89 },
+    "inStock": true,
+    "badges": ["new"],
+    "releasedAt": "2026-05-20",
+    "featuredRank": 6,
+    "description": {
+      "en": "A single-box speaker that fills a large room without a subwoofer. Room correction runs once at setup and then leaves you alone.",
+      "uk": "Акустика в одному корпусі, яка заповнює велику кімнату без сабвуфера. Корекція під приміщення виконується один раз при налаштуванні — і більше вас не турбує."
+    },
+    "inBox": [
+      { "en": "Echo Studio speaker", "uk": "Акустика Echo Studio" },
+      { "en": "Power cable (2 m)", "uk": "Кабель живлення (2 м)" }
+    ],
+    "attributes": { "releaseYear": 2026, "formFactor": "Bookshelf" },
+    "specs": [
+      {
+        "groupId": "sound",
+        "entries": [
+          { "labelId": "driver", "value": "2 × 25 mm + 130 mm" },
+          { "labelId": "channels", "value": "2.1" },
+          { "labelId": "frequencyRange", "value": "35 Hz – 22 kHz" }
+        ]
+      },
+      {
+        "groupId": "connectivity",
+        "entries": [
+          { "labelId": "wireless", "value": "Wi-Fi 6, Bluetooth 5.3" },
+          { "labelId": "ports", "value": "HDMI eARC, optical" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-011-1",
+        "url": "/images/products/audio-3.svg",
+        "alt": {
+          "en": "Lumen Echo Studio speaker seen from the front",
+          "uk": "Акустика Lumen Echo Studio, вигляд спереду"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-012",
+    "slug": "vantiq-boom-200",
+    "title": "Vantiq Boom 200",
+    "brandId": "vantiq",
+    "categoryId": "audio",
+    "price": 12900,
+    "rating": { "average": 4.1, "count": 612 },
+    "inStock": true,
+    "releasedAt": "2025-06-14",
+    "featuredRank": 14,
+    "description": {
+      "en": "A portable speaker built to be dropped. Rubber over the corners, a strap that is actually load-bearing, and eighteen hours between charges.",
+      "uk": "Портативна акустика, розрахована на падіння. Гума на кутах, ремінець, який справді витримує вагу, і вісімнадцять годин між заряджаннями."
+    },
+    "colors": [
+      { "id": "ember", "name": { "en": "Ember", "uk": "Жаристий" }, "hex": "#B4552F" },
+      { "id": "slate", "name": { "en": "Slate", "uk": "Графітовий" }, "hex": "#3A3F47" }
+    ],
+    "inBox": [
+      { "en": "Boom 200 speaker", "uk": "Акустика Boom 200" },
+      { "en": "USB-C charging cable", "uk": "Кабель USB-C для заряджання" },
+      { "en": "Carry strap", "uk": "Ремінець для перенесення" }
+    ],
+    "attributes": { "releaseYear": 2025, "formFactor": "Portable" },
+    "specs": [
+      {
+        "groupId": "sound",
+        "entries": [
+          { "labelId": "driver", "value": "2 × 45 mm" },
+          { "labelId": "frequencyRange", "value": "60 Hz – 20 kHz" }
+        ]
+      },
+      {
+        "groupId": "battery",
+        "entries": [{ "labelId": "batteryLife", "value": { "en": "18 h", "uk": "18 год" } }]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "waterResistance", "value": "IP67" },
+          { "labelId": "weight", "value": "680 g" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-012-1",
+        "url": "/images/products/audio-1.svg",
+        "alt": {
+          "en": "Vantiq Boom 200 portable speaker with its carry strap",
+          "uk": "Портативна акустика Vantiq Boom 200 з ремінцем"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-013",
+    "slug": "nordhelm-cadence-mini",
+    "title": "Nordhelm Cadence Mini",
+    "brandId": "nordhelm",
+    "categoryId": "audio",
+    "price": 8900,
+    "rating": { "average": 3.9, "count": 338 },
+    "inStock": false,
+    "releasedAt": "2025-05-02",
+    "featuredRank": 19,
+    "description": {
+      "en": "The Cadence tuning in a wired on-ear at a quarter of the price. No battery, no app, no pairing — it works the moment it is plugged in.",
+      "uk": "Звучання Cadence у дротових накладних навушниках за чверть ціни. Без акумулятора, без застосунку, без сполучення — працюють щойно ви їх під'єднаєте."
+    },
+    "inBox": [{ "en": "Cadence Mini headphones", "uk": "Навушники Cadence Mini" }],
+    "attributes": { "releaseYear": 2025, "formFactor": "On-ear" },
+    "specs": [
+      {
+        "groupId": "sound",
+        "entries": [
+          { "labelId": "driver", "value": "32 mm dynamic" },
+          { "labelId": "frequencyRange", "value": "20 Hz – 20 kHz" }
+        ]
+      },
+      {
+        "groupId": "connectivity",
+        "entries": [{ "labelId": "ports", "value": "3.5 mm" }]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-013-1",
+        "url": "/images/products/audio-2.svg",
+        "alt": {
+          "en": "Nordhelm Cadence Mini on-ear headphones",
+          "uk": "Накладні навушники Nordhelm Cadence Mini"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-014",
+    "slug": "orbita-chrono-2",
+    "title": "Orbita Chrono 2",
+    "brandId": "orbita",
+    "categoryId": "watches",
+    "price": 44900,
+    "rating": { "average": 4.7, "count": 276 },
+    "inStock": true,
+    "badges": ["featured"],
+    "releasedAt": "2026-02-28",
+    "featuredRank": 11,
+    "description": {
+      "en": "A smartwatch that reads as a watch first. The always-on face is legible at a glance in daylight, and the sapphire crystal has survived everything we have thrown at it.",
+      "uk": "Смартгодинник, який передусім лишається годинником. Постійно увімкнений циферблат читається з одного погляду при денному світлі, а сапфірове скло витримало все, що ми йому влаштували."
+    },
+    "colors": [
+      { "id": "graphite", "name": { "en": "Graphite", "uk": "Графіт" }, "hex": "#2E3238" },
+      { "id": "sand", "name": { "en": "Sand", "uk": "Пісочний" }, "hex": "#C9B79C" }
+    ],
+    "inBox": [
+      { "en": "Chrono 2 watch", "uk": "Годинник Chrono 2" },
+      { "en": "Fluoroelastomer strap", "uk": "Ремінець із фтороеластомеру" },
+      { "en": "Magnetic charging puck", "uk": "Магнітна зарядна база" }
+    ],
+    "attributes": { "releaseYear": 2026, "caseSize": "44 mm" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "1.4″ AMOLED" },
+          { "labelId": "brightness", "value": "2000 nits" }
+        ]
+      },
+      {
+        "groupId": "sensors",
+        "entries": [
+          {
+            "labelId": "healthSensors",
+            "value": {
+              "en": "Heart rate, SpO₂, skin temperature",
+              "uk": "Пульс, SpO₂, температура шкіри"
+            }
+          },
+          { "labelId": "positioning", "value": "Dual-band GNSS" }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "material", "value": { "en": "Sapphire, titanium", "uk": "Сапфір, титан" } },
+          { "labelId": "waterResistance", "value": "10 ATM" },
+          { "labelId": "batteryLife", "value": { "en": "Up to 7 days", "uk": "До 7 днів" } }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-014-1",
+        "url": "/images/products/watches-1.svg",
+        "alt": {
+          "en": "Orbita Chrono 2 seen face-on",
+          "uk": "Orbita Chrono 2, вигляд на циферблат"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-014-2",
+        "url": "/images/products/watches-2.svg",
+        "alt": {
+          "en": "Orbita Chrono 2 at an angle, showing the titanium case",
+          "uk": "Orbita Chrono 2 під кутом, видно титановий корпус"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-015",
+    "slug": "aeris-band-fit",
+    "title": "Aeris Band Fit",
+    "brandId": "aeris",
+    "categoryId": "watches",
+    "price": 14900,
+    "originalPrice": 17900,
+    "rating": { "average": 4.0, "count": 954 },
+    "inStock": true,
+    "badges": ["sale"],
+    "releasedAt": "2025-07-08",
+    "featuredRank": 15,
+    "description": {
+      "en": "A fitness band rather than a small watch, and better for it — 22 grams, two weeks of battery, and no notifications you did not ask for.",
+      "uk": "Радше фітнес-браслет, ніж маленький годинник, і від цього лише виграє — 22 грами, два тижні автономності й жодних сповіщень, яких ви не просили."
+    },
+    "colors": [
+      { "id": "midnight", "name": { "en": "Midnight", "uk": "Опівнічний" }, "hex": "#1B1D23" },
+      { "id": "sea-glass", "name": { "en": "Sea glass", "uk": "Морське скло" }, "hex": "#7FA7A0" }
+    ],
+    "inBox": [
+      { "en": "Band Fit tracker", "uk": "Браслет Band Fit" },
+      { "en": "Charging cable", "uk": "Кабель для заряджання" }
+    ],
+    "attributes": { "releaseYear": 2025, "caseSize": "40 mm" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [{ "labelId": "screenSize", "value": "1.1″ AMOLED" }]
+      },
+      {
+        "groupId": "sensors",
+        "entries": [
+          {
+            "labelId": "healthSensors",
+            "value": { "en": "Heart rate, sleep tracking", "uk": "Пульс, відстеження сну" }
+          }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "weight", "value": "22 g" },
+          { "labelId": "waterResistance", "value": "5 ATM" },
+          { "labelId": "batteryLife", "value": { "en": "Up to 14 days", "uk": "До 14 днів" } }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-015-1",
+        "url": "/images/products/watches-2.svg",
+        "alt": {
+          "en": "Aeris Band Fit seen face-on",
+          "uk": "Aeris Band Fit, вигляд на екран"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-016",
+    "slug": "kestrel-tempo-s",
+    "title": "Kestrel Tempo S",
+    "brandId": "kestrel",
+    "categoryId": "watches",
+    "price": 27900,
+    "rating": { "average": 4.4, "count": 188 },
+    "inStock": true,
+    "releasedAt": "2025-11-19",
+    "featuredRank": 12,
+    "description": {
+      "en": "A running watch with a proper physical lap button, because touchscreens do not work with wet gloves. Route mapping is offline and free.",
+      "uk": "Годинник для бігу зі справжньою фізичною кнопкою кола — бо сенсорні екрани не працюють у мокрих рукавичках. Карти маршрутів офлайнові й безкоштовні."
+    },
+    "colors": [{ "id": "slate", "name": { "en": "Slate", "uk": "Графітовий" }, "hex": "#3A3F47" }],
+    "inBox": [
+      { "en": "Tempo S watch", "uk": "Годинник Tempo S" },
+      { "en": "Charging clip", "uk": "Зарядний кліпс" }
+    ],
+    "attributes": { "releaseYear": 2025, "caseSize": "42 mm" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [{ "labelId": "screenSize", "value": "1.3″ transflective" }]
+      },
+      {
+        "groupId": "sensors",
+        "entries": [
+          { "labelId": "positioning", "value": "GNSS + barometer" },
+          { "labelId": "healthSensors", "value": { "en": "Heart rate", "uk": "Пульс" } }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "waterResistance", "value": "5 ATM" },
+          { "labelId": "batteryLife", "value": { "en": "Up to 21 days", "uk": "До 21 дня" } }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-016-1",
+        "url": "/images/products/watches-3.svg",
+        "alt": {
+          "en": "Kestrel Tempo S seen face-on",
+          "uk": "Kestrel Tempo S, вигляд на циферблат"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-017",
+    "slug": "orbita-chrono-solar",
+    "title": "Orbita Chrono Solar",
+    "brandId": "orbita",
+    "categoryId": "watches",
+    "price": 62900,
+    "rating": { "average": 4.9, "count": 64 },
+    "inStock": true,
+    "badges": ["new"],
+    "releasedAt": "2026-06-03",
+    "featuredRank": 13,
+    "description": {
+      "en": "The Chrono with a solar ring under the bezel. In summer daylight it does not meaningfully discharge, which changes what a smartwatch is for.",
+      "uk": "Той самий Chrono із сонячним кільцем під безелем. За літнього денного світла він практично не розряджається — а це змінює саме призначення смартгодинника."
+    },
+    "colors": [
+      { "id": "titanium", "name": { "en": "Titanium", "uk": "Титановий" }, "hex": "#8E8B85" }
+    ],
+    "inBox": [
+      { "en": "Chrono Solar watch", "uk": "Годинник Chrono Solar" },
+      { "en": "Titanium bracelet", "uk": "Титановий браслет" },
+      { "en": "Magnetic charging puck", "uk": "Магнітна зарядна база" }
+    ],
+    "attributes": { "releaseYear": 2026, "caseSize": "46 mm" },
+    "specs": [
+      {
+        "groupId": "display",
+        "entries": [
+          { "labelId": "screenSize", "value": "1.5″ AMOLED" },
+          { "labelId": "brightness", "value": "2000 nits" }
+        ]
+      },
+      {
+        "groupId": "sensors",
+        "entries": [
+          {
+            "labelId": "healthSensors",
+            "value": { "en": "Heart rate, SpO₂, ECG", "uk": "Пульс, SpO₂, ЕКГ" }
+          },
+          { "labelId": "positioning", "value": "Dual-band GNSS" }
+        ]
+      },
+      {
+        "groupId": "design",
+        "entries": [
+          { "labelId": "material", "value": { "en": "Sapphire, titanium", "uk": "Сапфір, титан" } },
+          { "labelId": "waterResistance", "value": "10 ATM" },
+          {
+            "labelId": "batteryLife",
+            "value": {
+              "en": "Up to 30 days with solar",
+              "uk": "До 30 днів із сонячним заряджанням"
+            }
+          }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-017-1",
+        "url": "/images/products/watches-1.svg",
+        "alt": {
+          "en": "Orbita Chrono Solar seen face-on",
+          "uk": "Orbita Chrono Solar, вигляд на циферблат"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "id": "p-017-2",
+        "url": "/images/products/watches-3.svg",
+        "alt": {
+          "en": "Orbita Chrono Solar bezel showing the solar ring",
+          "uk": "Безель Orbita Chrono Solar із сонячним кільцем"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-018",
+    "slug": "nordhelm-hearth-thermostat",
+    "title": "Nordhelm Hearth",
+    "brandId": "nordhelm",
+    "categoryId": "smarthome",
+    "price": 21900,
+    "rating": { "average": 4.3, "count": 402 },
+    "inStock": true,
+    "releasedAt": "2025-09-05",
+    "featuredRank": 17,
+    "description": {
+      "en": "A thermostat that learns the house rather than the schedule. It works entirely on the local network — the cloud account is optional and the device keeps running without it.",
+      "uk": "Термостат, який вивчає будинок, а не розклад. Працює повністю в локальній мережі — обліковий запис у хмарі необов'язковий, і без нього пристрій продовжує працювати."
+    },
+    "inBox": [
+      { "en": "Hearth thermostat", "uk": "Термостат Hearth" },
+      { "en": "Wall plate and screws", "uk": "Настінна пластина та гвинти" }
+    ],
+    "attributes": { "releaseYear": 2025, "protocol": "Matter" },
+    "specs": [
+      {
+        "groupId": "connectivity",
+        "entries": [
+          { "labelId": "wireless", "value": "Wi-Fi 6, Thread" },
+          { "labelId": "compatibility", "value": "Matter" }
+        ]
+      },
+      {
+        "groupId": "installation",
+        "entries": [
+          { "labelId": "power", "value": "24 V AC" },
+          { "labelId": "mounting", "value": { "en": "Wall", "uk": "На стіну" } }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-018-1",
+        "url": "/images/products/smarthome-1.svg",
+        "alt": {
+          "en": "Nordhelm Hearth thermostat mounted on a wall",
+          "uk": "Термостат Nordhelm Hearth на стіні"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-019",
+    "slug": "lumen-glow-bridge",
+    "title": "Lumen Glow Bridge",
+    "brandId": "lumen",
+    "categoryId": "smarthome",
+    "price": 6900,
+    "rating": { "average": 4.2, "count": 771 },
+    "inStock": true,
+    "releasedAt": "2025-04-16",
+    "featuredRank": 20,
+    "description": {
+      "en": "The hub the rest of the Glow range talks to. Fifty devices, no subscription, and scenes that keep working when the internet does not.",
+      "uk": "Хаб, з яким спілкується решта лінійки Glow. П'ятдесят пристроїв, без підписки, а сценарії працюють навіть тоді, коли інтернет — ні."
+    },
+    "inBox": [
+      { "en": "Glow Bridge hub", "uk": "Хаб Glow Bridge" },
+      { "en": "Ethernet cable and power adapter", "uk": "Кабель Ethernet і блок живлення" }
+    ],
+    "attributes": { "releaseYear": 2025, "protocol": "Matter, Zigbee" },
+    "specs": [
+      {
+        "groupId": "connectivity",
+        "entries": [
+          { "labelId": "wireless", "value": "Zigbee 3.0, Thread" },
+          { "labelId": "ports", "value": "Ethernet, USB-C" },
+          { "labelId": "compatibility", "value": "Matter" }
+        ]
+      },
+      {
+        "groupId": "installation",
+        "entries": [{ "labelId": "power", "value": "USB-C, 5 V" }]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-019-1",
+        "url": "/images/products/smarthome-2.svg",
+        "alt": {
+          "en": "Lumen Glow Bridge hub seen from above",
+          "uk": "Хаб Lumen Glow Bridge, вигляд згори"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "id": "p-020",
+    "slug": "vantiq-sentry-cam",
+    "title": "Vantiq Sentry Cam",
+    "brandId": "vantiq",
+    "categoryId": "smarthome",
+    "price": 15900,
+    "originalPrice": 18900,
+    "rating": { "average": 4.5, "count": 523 },
+    "inStock": true,
+    "badges": ["sale", "new"],
+    "releasedAt": "2026-01-09",
+    "featuredRank": 18,
+    "description": {
+      "en": "An outdoor camera that records to a card by default. Person detection runs on the device, so nothing leaves the house unless you ask it to.",
+      "uk": "Зовнішня камера, яка за замовчуванням пише на карту пам'яті. Розпізнавання людей працює на самому пристрої, тож нічого не залишає дім без вашого дозволу."
+    },
+    "inBox": [
+      { "en": "Sentry Cam", "uk": "Камера Sentry Cam" },
+      { "en": "Mounting bracket and screws", "uk": "Кронштейн і гвинти" },
+      { "en": "USB-C power cable (3 m)", "uk": "Кабель живлення USB-C (3 м)" }
+    ],
+    "attributes": { "releaseYear": 2026, "protocol": "Matter" },
+    "specs": [
+      {
+        "groupId": "camera",
+        "entries": [
+          { "labelId": "resolution", "value": "2K (2560 × 1440)" },
+          { "labelId": "fieldOfView", "value": "140°" },
+          {
+            "labelId": "nightVision",
+            "value": { "en": "Colour, to 10 m", "uk": "Кольоровий, до 10 м" }
+          }
+        ]
+      },
+      {
+        "groupId": "connectivity",
+        "entries": [
+          { "labelId": "wireless", "value": "Wi-Fi 6" },
+          { "labelId": "compatibility", "value": "Matter" }
+        ]
+      },
+      {
+        "groupId": "installation",
+        "entries": [
+          { "labelId": "waterResistance", "value": "IP66" },
+          { "labelId": "power", "value": "USB-C, 5 V" }
+        ]
+      }
+    ],
+    "images": [
+      {
+        "id": "p-020-1",
+        "url": "/images/products/smarthome-3.svg",
+        "alt": {
+          "en": "Vantiq Sentry Cam on its mounting bracket",
+          "uk": "Камера Vantiq Sentry Cam на кронштейні"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ]
+  }
+]

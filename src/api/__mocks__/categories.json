@@ -1,0 +1,27 @@
+[
+  {
+    "id": "phones",
+    "slug": "phones",
+    "name": { "en": "Phones", "uk": "Смартфони" }
+  },
+  {
+    "id": "laptops",
+    "slug": "laptops",
+    "name": { "en": "Laptops", "uk": "Ноутбуки" }
+  },
+  {
+    "id": "audio",
+    "slug": "audio",
+    "name": { "en": "Audio", "uk": "Аудіо" }
+  },
+  {
+    "id": "watches",
+    "slug": "watches",
+    "name": { "en": "Watches", "uk": "Годинники" }
+  },
+  {
+    "id": "smarthome",
+    "slug": "smart-home",
+    "name": { "en": "Smart home", "uk": "Розумний дім" }
+  }
+]
