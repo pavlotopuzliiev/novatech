@@ -7,11 +7,43 @@
     "language": "Мова",
     "switchLanguage": "Змінити мову",
     "loading": "Завантаження…",
-    "retry": "Спробувати ще раз"
+    "retry": "Спробувати ще раз",
+    "signIn": "Увійти",
+    "createAccount": "Створити акаунт",
+    "skipToContent": "Перейти до вмісту"
+  },
+  "nav": {
+    "label": "Головне меню",
+    "phones": "Смартфони",
+    "laptops": "Ноутбуки",
+    "audio": "Аудіо",
+    "watches": "Годинники",
+    "smarthome": "Розумний дім",
+    "allProducts": "Усі товари"
+  },
+  "header": {
+    "home": "NovaTech — на головну",
+    "search": "Пошук товарів",
+    "searchPlaceholder": "Пошук…",
+    "openMenu": "Відкрити меню",
+    "closeMenu": "Закрити меню",
+    "cart": "Кошик",
+    "account": "Акаунт",
+    "menu": "Меню"
+  },
+  "footer": {
+    "tagline": "Преміальна електроніка, дібрана з розумом.",
+    "shop": "Каталог",
+    "currency": "EUR €",
+    "payments": "Visa · Mastercard · PayPal",
+    "copyright": "© {year} NovaTech. Усі права захищено."
   },
   "locale": {
     "en": "English",
-    "uk": "Українська"
+    "uk": "Українська",
+    "shortEn": "EN",
+    "shortUk": "UA",
+    "current": "Мова: {name}"
   },
   "errors": {
     "notFound": {

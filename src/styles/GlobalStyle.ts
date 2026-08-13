@@ -30,6 +30,15 @@ export const GlobalStyle = createGlobalStyle`
     padding: 0;
   }
 
+  html {
+    /*
+     * Clears the sticky header when the browser scrolls a focused element into view. Without
+     * it the header covers the element that just received focus — WCAG 2.2 SC 2.4.11 Focus Not
+     * Obscured (AA), which axe cannot detect.
+     */
+    scroll-padding-top: ${({ theme }) => theme.sizes.stickyOffset}px;
+  }
+
   html:focus-within {
     scroll-behavior: smooth;
   }

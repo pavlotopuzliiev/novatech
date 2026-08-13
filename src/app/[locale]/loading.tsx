@@ -5,8 +5,8 @@ export default function LocaleLoading() {
 
   // role="status" announces the wait without stealing focus.
   return (
-    <main>
+    <div>
       <p role="status">{t('loading')}</p>
-    </main>
+    </div>
   );
 }

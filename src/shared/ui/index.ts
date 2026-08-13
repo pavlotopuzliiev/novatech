@@ -4,6 +4,8 @@ export { Button } from './Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button';
 export { Card } from './Card';
 export type { CardProps } from './Card';
+export { IconButton } from './IconButton';
+export type { IconButtonProps, IconButtonSize } from './IconButton';
 export { Input } from './Input';
 export type { InputProps } from './Input';
 export { Skeleton } from './Skeleton';

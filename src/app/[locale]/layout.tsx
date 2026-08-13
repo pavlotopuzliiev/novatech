@@ -3,6 +3,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { routing } from '@/i18n/routing';
+import { AppShell } from '@/modules/Layout';
 import { StyleProvider } from '@/styles/registry';
 
 import { fontClassNames } from './fonts';
@@ -51,7 +52,9 @@ export default async function LocaleLayout({
     <html lang={locale} className={fontClassNames()}>
       <body>
         <NextIntlClientProvider>
-          <StyleProvider>{children}</StyleProvider>
+          <StyleProvider>
+            <AppShell>{children}</AppShell>
+          </StyleProvider>
         </NextIntlClientProvider>
       </body>
     </html>

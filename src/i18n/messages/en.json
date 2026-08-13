@@ -7,11 +7,43 @@
     "language": "Language",
     "switchLanguage": "Switch language",
     "loading": "Loading…",
-    "retry": "Try again"
+    "retry": "Try again",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "label": "Main",
+    "phones": "Phones",
+    "laptops": "Laptops",
+    "audio": "Audio",
+    "watches": "Watches",
+    "smarthome": "Smart home",
+    "allProducts": "All products"
+  },
+  "header": {
+    "home": "NovaTech home",
+    "search": "Search products",
+    "searchPlaceholder": "Search…",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "cart": "Cart",
+    "account": "Account",
+    "menu": "Menu"
+  },
+  "footer": {
+    "tagline": "Premium electronics, thoughtfully chosen.",
+    "shop": "Shop",
+    "currency": "EUR €",
+    "payments": "Visa · Mastercard · PayPal",
+    "copyright": "© {year} NovaTech. All rights reserved."
   },
   "locale": {
     "en": "English",
-    "uk": "Українська"
+    "uk": "Українська",
+    "shortEn": "EN",
+    "shortUk": "UA",
+    "current": "Language: {name}"
   },
   "errors": {
     "notFound": {

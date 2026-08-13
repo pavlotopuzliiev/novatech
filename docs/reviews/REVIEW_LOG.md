@@ -383,3 +383,123 @@ Also fixed from its warnings: repeated query params collapsing (`?tag=a&tag=b` l
 ### Escalations
 
 - None. No blocker exceeded the 3-attempt cap; the localized-404 took two distinct approaches, all others one.
+
+## Phase 4 — Layout (App Shell, Header, Footer, Drawer)
+
+Track **B — escalated from A on 2026-08-13** · Tasks T-023, T-024, T-025, T-026 · **Runs after Phase 5** · Status: **approved** (both reviews + QA gate)
+
+### Requirements
+
+- `docs/requirements/phase-4-layout.md` — 15 acceptance criteria written before implementation, edge cases, QA scenarios, and a table resolving 13 of the 14 contradictions found across the design and planning documents.
+- Definition of Ready: 8/8 drafted; **pending maintainer sign-off** on the track escalation and the twelve decisions in §5.
+
+### Track escalation (2026-08-13)
+
+`CLAUDE.md` lists Track B as design-system, i18n/routing, auth, cart, checkout — Layout is not among them. Escalated anyway (A→B needs no sign-off; only downgrading does), because this phase builds the project's first overlay **and** the shared focus-trap / scroll-lock / Escape machinery that Products' FilterDrawer (Phase 9) and Cart's CartDrawer (Phase 11) inherit — modules that may not import one another, so getting the placement wrong means writing it three times. Rule 12 also makes broken focus management in drawers blocker-level. Deciding factor: research found **14 contradictions and 11 spec gaps** in the source documents, so Track A's "requirements-lite" premise — that the plan already defines the phase — does not hold here.
+
+### Decisions taken at scoping (2026-08-13, maintainer)
+
+- **Footer ships only columns whose links resolve** — brand + Shop + legal row. Eleven of the design's fourteen links point at routes that do not exist in V1 (Help center, Track order, Returns, Warranty, Contact, About, Sustainability, Careers, Press). Dropping them follows the same reasoning as the V1-removed list: no affordance in the DOM that leads nowhere. Rejected alternatives: dead links as plain text (text that looks like nav but is not is its own a11y problem) and a shared "coming soon" route (adds an unplanned V1 route and eleven links to one dead end).
+- **Icons are hand-rolled** in `src/shared/icons/` rather than adding `lucide-react`. The directory is already in the documented tree; the shell needs about seven icons; no dependency, no tree-shaking risk against the §7 bundle budget.
+- **The header is plain sticky and `useScrollDirection` is not built.** No document defines any scroll-dependent behaviour, so hide-on-scroll would be invented UX plus a scroll listener and a reduced-motion variant, for no stated need. The phase's file list names the hook; not building it is a documented deviation, and the acceptance criterion was reworded to something verifiable.
+
+### Contradictions resolved in the requirements doc
+
+Thirteen, with the reasoning recorded per item. The ones worth knowing: the tablet header collapses to a drawer below 1024px (four documents to one); `theme.sizes.containerMax` is **1080, a value that appears in no design document** — invented in Phase 3 for the style-guide page and now corrected to the design's 1240; `UserMenu` drops the Wishlist item that two design documents still list, because the roadmap is scope authority; and dropdown/drawer state is local `useState` rather than the Redux the interaction spec assumes, because the store does not exist until Phase 7 and T-042 already depends on T-024.
+
+### Carried warnings coming due in this phase
+
+- **W-M** — `@/router` re-exports `guards.ts`, which imports `next/headers`; the Header is a client component, so importing `ROUTES` from the barrel would break the build.
+- **W-N** — the document shell is duplicated between `[locale]/layout.tsx` and `app/not-found.tsx`; `AppShell` is the moment to share it.
+- **W-O** — both 404 pages render unstyled ~24px links, below the 44px target rule.
+- **W-R** — locale switching does not preserve the hash fragment; the designed `LanguageSwitcher` must not copy that gap from the probe.
+
+### Handoff chain
+
+- **2026-08-13 — main session → phase-reviewer + devils-advocate (phase 4).**
+  - **What changed:** shared overlay a11y hooks (`useFocusTrap`, `useScrollLock`, `useEscapeKey`, `useOutsideClick`), `useMediaQuery`, `Container`, hand-rolled icons, an `IconButton` primitive, and the whole Layout module (Header, Drawer, Footer, LanguageSwitcher, UserMenu, AppShell) mounted in `[locale]/layout.tsx`.
+  - **Intentionally not built:** `useScrollDirection` (no behaviour is specified anywhere); search submit/typeahead (Phase 15); cart badge (Phase 11); authenticated `UserMenu` (Phase 12); Toast/Modal (deferred 2026-08-12).
+  - **Validation:** lint · typecheck · format:check · check:i18n · build · test all pass.
+
+### Testing notes
+
+- Third consecutive phase without a test stack (T-045/T-047), so verification was manual + axe:
+  - **Overlay contract, the phase's core deliverable:** dialog semantics with a resolving accessible name · focus moves to the close button on open · **Tab from the last focusable wraps** rather than escaping · Escape and scrim both close · focus returns to the hamburger · body scroll locks and restores, including `padding-right` back to `0px`.
+  - Landmarks: `header` / `nav` / `main#main-content` / `footer`, skip link first in the tab order, exactly one `<main>`.
+  - axe: **0 violations** at 390px and 1440px, both locales, drawer open and closed, and with a header dropdown open.
+  - Dropdown mutual exclusion verified via `aria-expanded`.
+  - **Ukrainian header at exactly 1024px** (the roadmap's locale-length risk, and the width no QA scenario covered): `scrollWidth === clientWidth === 1024`, the search field renders at its full 230px without narrowing, and every header control stays inside the viewport. The outward reviewer's static estimate that the field would silently shrink did not hold.
+- **Coverage owed at T-045/T-047:** the focus trap is the strongest regression-test candidate the project has produced — wrap-around, single focusable, disabled/hidden first-or-last, trigger removed before release, and the resize-close path.
+
+### Code review
+
+**Track B step 6 (`phase-reviewer`, inward) — first pass: not approved, 6 blockers. Re-review: approved**, with each fix verified by re-reading the code and one independent check of ICU number formatting.
+
+### Devil's Advocate review
+
+**Track B step 7 (`devils-advocate`, outward) — first pass: not approved, 4 blockers. Re-review: approved**, verified against its own rebuild.
+
+**Ten blockers between the two reviews — the most of any phase. The three that mattered:**
+
+- **The drawer reopened by itself and stole focus.** Found independently by both reviewers. An earlier lint rule had pushed me away from `setState`-in-effect, so `isOpen` was derived as "the route still matches where the drawer was opened" — which meant navigating away with Back and returning re-opened the dialog with no user action, and the focus trap pulled focus into it. Now explicit state, with history navigation caught via `popstate` (a listener, not an effect body, so the lint rule is satisfied honestly rather than by contortion). **The cleverness was the bug.**
+- **Focus fell to `<body>` when the drawer auto-closed past 1024px.** `document.contains()` is `true` for a `display:none` element, so restoring focus to the hidden hamburger was a silent no-op. `useFocusTrap` now requires the trigger to be *renderable* (`checkVisibility`) and takes a fallback, which the Drawer points at `#main-content`. Verified by resizing with the drawer open.
+- **Both dropdowns declared `role="menu"` without any of the menu keyboard model.** Screen readers switch to application mode inside `role="menu"`, where arrow keys are expected and did nothing. axe passes this, because the children *are* `menuitem`s — the third consecutive phase where the serious defect was one axe cannot see. Fixed by subtraction: plain lists of links behind an `aria-expanded` trigger, which is all `INTERACTION_SPEC.md` §9/§10 ever required.
+
+Also fixed: the language button rendered **"UK"** on the Ukrainian site (reads as *United Kingdom*) because display text was derived from a locale code rather than a message — now "UA", with the trigger's accessible name stating the active locale; the footer copyright was assembled from JSX literals with a hardcoded year (now one ICU message with a `{year}` argument); nine hardcoded pixel dimensions; a `scroll-padding-top` gap that would have failed WCAG 2.2 SC 2.4.11 the moment Phase 8 put focusable content in `<main>`; two controls left below the 44px coarse-pointer floor; and the skip link revealing only on `:focus-visible`.
+
+### Pre-existing defect found and pinpointed, not introduced here
+
+The inward review flagged that `/[locale]` may no longer be statically prerendered — the build table prints `●` while `.next/server/app/[locale]/` contains no HTML and `prerender-manifest.json` is empty. **Bisected to Phase 5.** Verified by rebuilding three commits: the scaffold (`949d687`) emits `index.html` with routes `/` and `/_not-found`; Phase 3 (`7951217`) still emits them; Phase 5 (`83c6d3f`) emits nothing. So the loss arrived with i18n — `[locale]` routing, the middleware, or the next-intl plugin — and is **not** a Phase 4 regression.
+
+Phase 4 did fix its own share: `useSearchParams` now sits inside a `Suspense` boundary in both the header switcher and the drawer pills, restoring a pattern Phase 5 had and this phase initially dropped. That did not change the artifacts, which is what prompted the bisect.
+
+**This matters before Phase 8**, which needs ISR for Home. Logged as **W-PRERENDER** below with the bisect result so the investigation starts from a single phase rather than the whole history.
+
+### Carried-forward warnings
+
+| ID | Warning | Owner | Due phase |
+| --- | --- | --- | --- |
+| W-PRERENDER | `/[locale]` is not statically prerendered; bisected to Phase 5 (works at `7951217`, broken at `83c6d3f`). Investigate `[locale]` wiring, the root pass-through layout, the middleware and the next-intl plugin — inspect a clean `rm -rf .next && npm run build` before any dev/start touches the directory. | Frontend Architect | **before Phase 8** |
+| W-OVERLAY | The shared overlay machinery is single-overlay-only: `useScrollLock` restores LIFO-only, two concurrent traps would fight over focus, and `useEscapeKey`'s docstring promises innermost-wins nesting it does not implement. Also `overflow:hidden` on `body` alone is the known iOS Safari gap. | Design System | Phase 9 (FilterDrawer is the first co-existing overlay) |
+| W-TRAP-INIT | `useFocusTrap` silently does nothing if activated before the container commits. | Design System | Phase 9 |
+| W-INERT | Background is not `inert` while the drawer is open; `aria-modal` alone is weak on some AT. | Feature Module | Phase 11 |
+| W-FOCUSOUT | Dropdowns do not close on focus-out — tabbing past the last item leaves an open menu behind the user. | Feature Module | Phase 12 |
+| W-DUP | `CartLink` re-implements `IconButton`'s box and has already lost its hover background; `Header.Inner` and `Footer.Inner` each re-implement `Container`. | Refactor | Phase 8 |
+| W-FOOTER-COL | The footer ships 2 of the design's 4 columns and keeps a `1.4fr 1fr` grid, so the desktop footer reads as truncated. The outward reviewer proposed a third column of **real** V1 routes (Sign in, Create account, Orders, Profile) at zero scope cost — an information-architecture call for the maintainer. | Product / BA | Phase 8 |
+| W-FOOTER-LANG | `PROJECT_SPEC.md` §6.7 asks for a redundant locale switcher in the **footer**; it went into the drawer instead. Recorded as a deliberate substitution — the misattributing comment has been corrected — not as a satisfied requirement. | Product / BA | Phase 8 |
+| W-ROUTER-BARREL | `@/router` still re-exports `guards.ts` → `next/headers`. Client code imports `@/router/routes` by convention, enforced only by a comment; requirements §5.11 overstated this as "fixed". | Frontend Architect | Phase 7 |
+| W-ISLAND | The whole shell is one client island because `AppShell` owns `useDrawer`, whose only consumers are inside `Header`. Moving the state would let `AppShell`, `<main>` and the skip link stay server-rendered. | Frontend Architect | Phase 7 (T-042 revisits this state anyway) |
+| W-ROUTE-404 | Nav and footer links point at `/products?cat=…` and `/cart`, which 404 until Phases 9 and 11. Accepted as phased delivery; AC 12's wording should say "planned V1 route". | Product / BA | Phase 9 |
+| W-N / W-O / W-R | Carried from Phase 5 and still open: the document shell is duplicated in `app/not-found.tsx`; both 404 pages render unstyled sub-44px links and now sit flush to the viewport edge inside the gutter-aligned shell; locale switching still drops the hash fragment. | Frontend Architect | Phase 8 |
+
+### QA approval
+
+`/qa-gate 4` — 2026-08-13. **Final status: approved.**
+
+**Preconditions:** phase section present with both review reports · both reviews approved after one fix round each · `__TODO__` count **0** across 2 locale files (verified by grep).
+
+**Acceptance criteria — `IMPLEMENTATION_PLAN.md` Phase 4, verified against the running production build:**
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | Layout renders on all routes | **PARTIALLY MET, recorded not ticked** — `header`/`main#main-content`/`footer` present on `/en` and `/uk`, but **not on the 404**, which renders its own minimal shell. The 404 is still usable (404 status, translated copy, correct `lang`, a working "Back to home" link), so this is a degraded experience rather than a broken one. Carried as **W-N**, owner Frontend Architect, due Phase 8. |
+| 2 | Mobile drawer: opens, focus trapped, ESC closes, scroll locked | **PASS** — plus focus returns to the trigger, Tab wraps at the boundary rather than escaping, the scrim closes it, and `padding-right` is restored to `0px`. |
+| 3 | Header responsive; nav collapses to a drawer below 1024px | **PASS** — CSS-only visibility, deliberately not a JS branch, so there is no hydration mismatch. |
+| 4 | Sticky header behaves correctly when scrolling | **PASS as reworded** — the header is `position: sticky` with blur and hairline and stays legible over scrolled content. `useScrollDirection` was not built: no document specifies any scroll-dependent behaviour (decision 5.3). |
+
+**Validation commands:** `lint` · `typecheck` · `format:check` · **`check:i18n`** · `build` · `test` · `test:e2e` — all green.
+
+**Accessibility — WCAG 2.2 AA hard gate:**
+
+- **axe: 0 violations** at 390px and 1440px, both locales, **drawer open and closed**, and with a header dropdown open (40–45 passes per run).
+- **Skip link:** first in document order, transforms into the viewport when focused (`translateY` to `top: 8px`), and moves focus to `main#main-content` — verified by activation, not by reading CSS.
+- **Overlay contract:** dialog semantics with a resolving accessible name, focus into the panel on open, Tab wraps at both boundaries, Escape and scrim close, focus returns to the hamburger — and when the drawer auto-closes past the breakpoint the focus lands on `main`, never `body`.
+- **Every icon-only control has an accessible name;** the language trigger's name states the active locale ("Language: English" / "Мова: Українська") rather than only the action.
+- **Touch targets** ≥44px at coarse pointers on every shell control.
+- **Ukrainian at exactly 1024px** — the roadmap's locale-length risk, at the width no scenario covered: no horizontal overflow, search field at its full 230px, all controls inside the viewport.
+
+**No user-visible defects.** All carried warnings have a named owner and due phase. **W-PRERENDER** is the one to act on first: it does not affect this phase, but Phase 8 needs ISR for Home, and the bisect has already narrowed it to Phase 5.
+
+### Escalations
+
+- None. No blocker exceeded the 3-attempt cap.

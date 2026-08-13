@@ -285,8 +285,41 @@ export const theme = {
     touchMin: 44,
     /** Matches the -360px → 360px sweep of the shimmer keyframe. */
     skeletonSweep: 720,
-    containerMax: 1080,
+
+    /**
+     * Content widths — DESIGN_IMPLEMENTATION_BRIEF.md §4.
+     * `containerMax` previously read 1080, a value that appears in no design document; it was
+     * invented in Phase 3 for the style-guide page. Corrected 2026-08-13.
+     */
+    containerMax: 1240,
+    containerNarrow: 1180,
+    containerWide: 1320,
     formMax: 420,
+
+    /** Sticky header heights, and the sidebar offset that clears the desktop header + 16px. */
+    headerHeight: 68,
+    headerHeightMobile: 56,
+    stickyOffset: 84,
+
+    /** Mobile menu drawer: 80% of the viewport, capped. */
+    drawerWidth: '80%',
+    drawerMaxWidth: 320,
+
+    /** Desktop header search field. */
+    searchWidth: 230,
+
+    /** Round icon buttons — DESIGN_IMPLEMENTATION_BRIEF.md §3. */
+    iconButton: { sm: 32, md: 36, lg: 38 },
+
+    /** Brand mark square, mobile / desktop header and footer. */
+    brandMark: { sm: 26, md: 28, lg: 30 },
+
+    /** Footer brand column measure. */
+    footerBrandMax: 280,
+
+    /** Header dropdown panels. */
+    dropdownMin: 168,
+    dropdownWide: 200,
   },
 
   radii: {

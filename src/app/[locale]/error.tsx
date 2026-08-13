@@ -9,12 +9,12 @@ export default function LocaleError({ reset }: { error: Error; reset: () => void
   const tCommon = useTranslations('common');
 
   return (
-    <main>
+    <div>
       <h1>{t('title')}</h1>
       <p>{t('body')}</p>
       <Button variant="secondary" onClick={reset}>
         {tCommon('retry')}
       </Button>
-    </main>
+    </div>
   );
 }

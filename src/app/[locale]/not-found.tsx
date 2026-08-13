@@ -14,10 +14,10 @@ export default function LocaleNotFound() {
   const t = useTranslations('errors.notFound');
 
   return (
-    <main>
+    <div>
       <h1>{t('title')}</h1>
       <p>{t('body')}</p>
       <Link href={ROUTES.HOME}>{t('cta')}</Link>
-    </main>
+    </div>
   );
 }
